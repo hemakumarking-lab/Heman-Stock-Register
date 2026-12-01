@@ -1,154 +1,51 @@
-name: Build HSR Android APK
+name: Build and Sync HSR Stock Register
 
 on:
   push:
     branches:
       - main
-      - master
-  pull_request:
-    branches:
-      - main
-      - master
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
-  build:
-    name: Build HSR Android APK
+  build-android:
     runs-on: ubuntu-latest
-
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Locate app directory
-        id: locate_app
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ -f "index.html" ] && [ -f "package.json" ]; then
-            echo "APP_DIR=." >> "$GITHUB_ENV"
-          elif [ -f "stock_in_out_register_app/index.html" ] && [ -f "stock_in_out_register_app/package.json" ]; then
-            echo "APP_DIR=stock_in_out_register_app" >> "$GITHUB_ENV"
-          else
-            FOUND_PKG="$(find . -maxdepth 3 -name 'package.json' -not -path '*/node_modules/*' | head -n 1)"
-            if [ -n "$FOUND_PKG" ]; then
-              echo "APP_DIR=$(dirname "$FOUND_PKG")" >> "$GITHUB_ENV"
-            else
-              echo "APP_DIR=." >> "$GITHUB_ENV"
-            fi
-          fi
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20'
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Install required Android SDK packages
-        shell: bash
-        run: |
-          set -euo pipefail
-          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
-          if [ -z "$SDKMANAGER" ]; then
-            echo "Android SDK manager was not found under $ANDROID_HOME/cmdline-tools"
-            exit 1
-          fi
-          (yes || true) | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" --install \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
+          distribution: 'temurin'
+          java-version: '17'
 
       - name: Install dependencies
-        working-directory: ${{ env.APP_DIR }}
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci --legacy-peer-deps
-          else
-            npm install --no-package-lock --no-audit --no-fund --legacy-peer-deps
-          fi
-          npm install --no-save --no-package-lock --no-audit --no-fund --legacy-peer-deps \
-            @capacitor/core@6.2.4 \
-            @capacitor/cli@6.2.4 \
-            @capacitor/android@6.2.4
+        run: npm install
 
-      - name: Prepare web assets
-        working-directory: ${{ env.APP_DIR }}
-        shell: bash
+      - name: Sync web assets to www
         run: |
-          set -euo pipefail
-          mkdir -p www/assets assets
-          cp -f index.html www/index.html
-          if [ -f assets/hsr-icon.png ]; then
-            cp -f assets/hsr-icon.png www/assets/hsr-icon.png
-          fi
+          mkdir -p www
+          cp index.html www/index.html
 
-      - name: Add Android platform if needed & sync Capacitor
-        working-directory: ${{ env.APP_DIR }}
-        shell: bash
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Grant execute permission for Gradle
+        run: chmod +x android/gradlew
+
+      - name: Build Debug APK
         run: |
-          set -euo pipefail
-          if [ ! -f android/gradlew ]; then
-            npx cap add android
-          fi
-          npx cap sync android
+          cd android
+          ./gradlew assembleDebug
 
-      - name: Apply HSR app icon & app name to Android
-        working-directory: ${{ env.APP_DIR }}
-        shell: bash
-        run: |
-          python3 - << 'PY'
-          import os, shutil
-          icon_src = "assets/hsr-icon.png"
-          if os.path.exists(icon_src):
-              for root, dirs, files in os.walk("android/app/src/main/res"):
-                  for fname in files:
-                      if fname in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
-                          shutil.copy2(icon_src, os.path.join(root, fname))
-          strings_path = "android/app/src/main/res/values/strings.xml"
-          if os.path.exists(strings_path):
-              with open(strings_path, "r", encoding="utf-8") as f:
-                  txt = f.read()
-              txt = txt.replace(">Stock IN OUT Register<", ">HSR<")
-              with open(strings_path, "w", encoding="utf-8") as f:
-                  f.write(txt)
-          PY
-
-      - name: Auto-increment build version & re-sync www
-        working-directory: ${{ env.APP_DIR }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ -f scripts/bump-version.js ]; then
-            node scripts/bump-version.js
-          fi
-          cp -f index.html www/index.html
-          npx cap copy android
-
-      - name: Build Android debug APK
-        working-directory: ${{ env.APP_DIR }}/android
-        shell: bash
-        run: |
-          set -euo pipefail
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-
-      - name: Upload HSR Debug APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HSR-Stock-Register-APK
-          path: ${{ env.APP_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
+          name: HSR-Stock-Register-Debug-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
