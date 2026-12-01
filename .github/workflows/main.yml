@@ -28,10 +28,19 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Ensure Capacitor Android is installed
+        run: npm install @capacitor/android
+
       - name: Sync web assets to www
         run: |
           mkdir -p www
           cp index.html www/index.html
+
+      - name: Add Android platform if missing
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
 
       - name: Sync Capacitor Android
         run: npx cap sync android
