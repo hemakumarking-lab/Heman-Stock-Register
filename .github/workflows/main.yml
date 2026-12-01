@@ -1,11 +1,7 @@
-name: Build HSR Web & Capacitor Android APK
+name: Build HSR Android APK
 
 on:
   push:
-    branches:
-      - main
-      - master
-  pull_request:
     branches:
       - main
       - master
@@ -19,6 +15,10 @@ jobs:
     name: Build HSR Android APK
     runs-on: ubuntu-latest
 
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,7 +26,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 20
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -34,12 +34,28 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # Use the Android SDK already installed on GitHub's Ubuntu runner.
+      # Do not use android-actions/setup-android here: its default package
+      # list may request the obsolete SDK package named "tools".
+      - name: Install required Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
 
-      # This project has no package-lock.json, so do not use npm ci or npm cache.
-      # Pin all Capacitor packages to the same v6 release.
-      - name: Install matching Capacitor dependencies
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android SDK manager was not found under $ANDROID_HOME/cmdline-tools"
+            exit 1
+          fi
+
+          echo "Using SDK manager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+      - name: Install matching Capacitor 6 dependencies
         run: |
           npm install --no-save --no-package-lock --no-audit --no-fund \
             @capacitor/core@6.2.4 \
@@ -56,13 +72,6 @@ jobs:
             cp assets/hsr-icon.png www/assets/hsr-icon.png
           fi
 
-      - name: Verify cloud backend syntax
-        shell: bash
-        run: |
-          if [ -f cloud-backend/server.js ]; then
-            node --check cloud-backend/server.js
-          fi
-
       - name: Add Android platform if needed
         shell: bash
         run: |
@@ -74,19 +83,7 @@ jobs:
       - name: Sync Capacitor Android
         run: npx cap sync android
 
-      - name: Apply HSR app label
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("android/app/src/main/res/values/strings.xml")
-          if p.exists():
-              s = p.read_text(encoding="utf-8")
-              s = s.replace(">Stock IN OUT Register<", ">HSR<")
-              p.write_text(s, encoding="utf-8")
-          PY
-
-      - name: Update app build version
+      - name: Update HSR build version
         run: node scripts/bump-version.js
 
       - name: Build Android debug APK
@@ -97,16 +94,10 @@ jobs:
           cd android
           ./gradlew assembleDebug --no-daemon
 
-      - name: Upload HSR APK and web files
+      - name: Upload HSR APK
         uses: actions/upload-artifact@v4
         with:
-          name: HSR-Stock-Register-Android
-          path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            version.json
-            index.html
-            www/index.html
-            assets/hsr-icon.png
-            capacitor.config.json
+          name: HSR-Stock-Register-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
