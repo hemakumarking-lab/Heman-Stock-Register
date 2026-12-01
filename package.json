@@ -1,0 +1,16 @@
+{
+  "name": "hsr-stock-register",
+  "version": "1.0.0",
+  "description": "HSR Stock Register web and Capacitor Android app",
+  "main": "index.html",
+  "scripts": {
+    "serve": "npx --yes http-server . -p 8080 -o",
+    "bump-version": "node scripts/bump-version.js",
+    "cap:android": "npx cap add android && npx cap sync android && npx cap open android",
+    "cap:sync": "npx cap sync"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}

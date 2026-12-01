@@ -1,0 +1,8 @@
+{
+  "appId": "com.hsr.stockregister",
+  "appName": "HSR",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
