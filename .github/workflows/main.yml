@@ -65,6 +65,14 @@ jobs:
 
       - name: Initialize Android platform if missing and sync Capacitor
         run: |
+          if [ ! -d node_modules/@capacitor/android ]; then
+            CAP_VER=$(node -p "try { require('./node_modules/@capacitor/core/package.json').version.split('.')[0] } catch(e) { '' }")
+            if [ -n "$CAP_VER" ]; then
+              npm install --no-save "@capacitor/android@^${CAP_VER}.0.0"
+            else
+              npm install --no-save @capacitor/android
+            fi
+          fi
           if [ ! -d android ]; then
             npx cap add android
           fi
