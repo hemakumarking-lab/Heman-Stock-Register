@@ -1,328 +1,95 @@
-Build HSR Web & Capacitor Android APK
+name: Build and Sync HSR Android
+
 on:
-  push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
   workflow_dispatch:
+    inputs:
+      build_type:
+        description: "Android build type"
+        required: false
+        default: "debug"
+        type: choice
+        options:
+          - debug
+          - release
+  push:
+    branches:
+      - main
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "capacitor.config.json"
+      - "index.html"
+      - "www/**"
+      - "assets/**"
+      - "scripts/**"
+      - ".github/workflows/build-and-sync.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hsr-android-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  verify-and-build:
+  build-and-sync:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "20"
+          cache: "npm"
 
-      - name: Setup Java 17 for Android builds
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Setup Android SDK
-        run: |
-          export ANDROID_HOME=/usr/local/lib/android/sdk
-          export ANDROID_SDK_ROOT=/usr/local/lib/android/sdk
-          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager | sort -V | tail -n 1)
-          echo "Using sdkmanager: $SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Install npm dependencies
+        run: npm ci
 
-      - name: Install dependencies
+      - name: Stage web assets into www
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          elif [ -f yarn.lock ]; then
-            yarn install --frozen-lockfile
-          elif [ -f pnpm-lock.yaml ]; then
-            pnpm install --frozen-lockfile
+          mkdir -p www/assets
+          cp index.html www/index.html
+          if [ -d assets ] && [ "$(ls -A assets)" ]; then
+            cp -r assets/* www/assets/
+          fi
+
+      - name: Bump version if script exists
+        run: |
+          if [ -f scripts/bump-version.js ]; then
+            npm run bump-version
           else
-            npm install
+            echo "No scripts/bump-version.js found; skipping bump"
           fi
 
-      - name: Sync web assets to www/
+      - name: Initialize or sync Capacitor Android
         run: |
-          mkdir -p www assets
-          cp -f index.html www/index.html
-          if [ -f assets/hsr-icon.png ]; then
-            cp -f assets/hsr-icon.png www/assets/hsr-icon.png 2>/dev/null || true
-          fi
-
-      - name: Verify Cloud Backend syntax
-        run: |
-          if [ -f cloud-backend/server.js ]; then
-            node --check cloud-backend/server.js
-          fi
-
-      - name: Initialize Android platform if missing and sync Capacitor
-        run: |
-          if [ ! -d node_modules/@capacitor/android ]; then
-            CAP_VER=$(node -p "try { require('./node_modules/@capacitor/core/package.json').version.split('.')[0] } catch(e) { '' }")
-            if [ -n "$CAP_VER" ]; then
-              npm install --no-save "@capacitor/android@^${CAP_VER}.0.0"
-            else
-              npm install --no-save @capacitor/android
-            fi
-          fi
           if [ ! -d android ]; then
             npx cap add android
           fi
           npx cap sync android
 
-      - name: Apply HSR UI, Theme, Mandatory Fields, Backup/Restore & Gesture Fixes
+      - name: Build Android APK
         run: |
-          python3 - << 'PY'
-          import os, re, shutil
+          cd android
+          chmod +x gradlew
+          if [ "${{ inputs.build_type }}" = "release" ]; then
+            ./gradlew assembleRelease
+          else
+            ./gradlew assembleDebug
+          fi
 
-          def patch_index(path):
-              if not os.path.exists(path):
-                  return
-              with open(path, "r", encoding="utf-8") as f:
-                  html = f.read()
-
-              html = re.sub(r'<img[^>]*alt=["\']?HSR\s*Icon["\']?[^>]*>', '', html, flags=re.IGNORECASE)
-              html = re.sub(r'<img[^>]*src=["\'][^"\']*hsr-icon\.png["\'][^>]*>', '', html, flags=re.IGNORECASE)
-
-              style_block = """
-<style id="hsr-ui-fix-v3">
-:root { color-scheme: light dark; --hsr-bg: #f4f6f9; --hsr-surface: #ffffff; --hsr-surface-alt: #f8fafc; --hsr-text: #0f172a; --hsr-border: #cbd5e1; }
-@media (prefers-color-scheme: dark) {
-  :root { --hsr-bg: #0b1120; --hsr-surface: #111827; --hsr-surface-alt: #1e293b; --hsr-text: #f8fafc; --hsr-border: #334155; }
-}
-html, body { max-width: 100%; overflow-x: hidden; background: var(--hsr-bg); color: var(--hsr-text); -webkit-text-size-adjust: 100%; }
-table { width: 100%; border-collapse: collapse; }
-th, td { white-space: nowrap; padding: 8px 10px; vertical-align: middle; }
-.btn-in, .btn-out, button[data-action="in"], button[data-action="out"], .in-out-btn {
-  min-height: 44px !important; min-width: 64px !important; padding: 10px 16px !important; font-size: 0.95rem !important; font-weight: 700 !important; border-radius: 10px !important;
-}
-.hsr-star { color: #dc2626; font-weight: 700; margin-left: 3px; }
-</style>
-"""
-              script_block = """
-<script id="hsr-logic-fix-v3">
-(function() {
-  const FIELDS = ["sentTo", "receivedFrom", "party", "docketDetails", "binLocation", "machineSlNo", "engineerDetails"];
-  const KEY_MAND = "hsr_mandatory_fields_v1";
-  const KEY_THEME = "hsr_theme_mode_v1";
-
-  function applyTheme() {
-    const mode = localStorage.getItem(KEY_THEME) || "system";
-    const dark = mode === "dark" || (mode === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
-    if (document.body) {
-      document.body.classList.toggle("dark-mode", dark);
-      document.body.classList.toggle("theme-dark", dark);
-    }
-  }
-
-  function norm(s) { return (s || "").replace(/\\*/g, "").replace(/\\(optional\\)/gi, "").trim().toLowerCase().replace(/[^a-z0-9]+/g, ""); }
-  function getMand() {
-    try { const v = JSON.parse(localStorage.getItem(KEY_MAND) || "null"); if (Array.isArray(v)) return v; } catch(e) {}
-    return ["sentTo", "receivedFrom", "party", "docketDetails"];
-  }
-
-  function syncStars() {
-    const set = new Set(getMand().map(norm));
-    document.querySelectorAll("label, .field-label, .form-label").forEach((el) => {
-      const k = norm(el.textContent);
-      const star = el.querySelector(".hsr-star");
-      if (set.has(k) && !star) {
-        const s = document.createElement("span"); s.className = "hsr-star"; s.textContent = "*"; el.appendChild(s);
-      } else if (!set.has(k) && star) {
-        star.remove();
-      }
-    });
-  }
-
-  function wrapTables() {
-    document.querySelectorAll("table").forEach((t) => {
-      if (t.parentElement && !t.parentElement.classList.contains("hsr-tbl-wrap")) {
-        const d = document.createElement("div");
-        d.className = "hsr-tbl-wrap";
-        d.style.cssText = "width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;";
-        t.parentElement.insertBefore(d, t);
-        d.appendChild(t);
-      }
-    });
-  }
-
-  function exportBackup() {
-    const data = {};
-    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); data[k] = localStorage.getItem(k); }
-    const blob = new Blob([JSON.stringify({ app: "HSR", exportedAt: new Date().toISOString(), data }, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "hsr-backup-" + new Date().toISOString().slice(0, 10) + ".json";
-    document.body.appendChild(a); a.click(); a.remove();
-  }
-
-  function importBackup(file) {
-    if (!file) return;
-    const r = new FileReader();
-    r.onload = (e) => {
-      try {
-        const parsed = JSON.parse(e.target.result);
-        const obj = parsed && parsed.data ? parsed.data : parsed;
-        Object.keys(obj).forEach((k) => localStorage.setItem(k, typeof obj[k] === "string" ? obj[k] : JSON.stringify(obj[k])));
-        alert("Backup restored.");
-        location.reload();
-      } catch (err) { alert("Restore failed: " + err.message); }
-    };
-    r.readAsText(file);
-  }
-
-  function injectAdminPanel() {
-    const host = document.querySelector("#settingsModal, #settingsView, .settings-panel, [data-view='settings']");
-    if (!host || host.querySelector("#hsrAdminPanel")) return;
-    const cur = new Set(getMand().map(norm));
-    const theme = localStorage.getItem(KEY_THEME) || "system";
-    const div = document.createElement("div");
-    div.id = "hsrAdminPanel";
-    div.style.cssText = "margin-top:14px;padding:12px;border:1px solid var(--hsr-border);border-radius:10px;";
-    div.innerHTML = `
-      <div style="font-weight:700;margin-bottom:8px;">Admin Mandatory Fields, Theme & Backup</div>
-      <label style="display:block;margin-bottom:8px;">Theme:
-        <select id="hsrThemeSel" style="margin-left:6px;padding:6px;">
-          <option value="system" ${theme==="system"?"selected":""}>System Theme</option>
-          <option value="light" ${theme==="light"?"selected":""}>Light</option>
-          <option value="dark" ${theme==="dark"?"selected":""}>Dark</option>
-        </select>
-      </label>
-      <div>${FIELDS.map((f) => `<label style="display:block;margin:4px 0;"><input type="checkbox" class="hsrFChk" value="${f}" ${cur.has(norm(f))?"checked":""}/> ${f} *</label>`).join("")}</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-        <button type="button" id="hsrSaveMand" style="padding:8px 12px;border-radius:8px;background:#1d4ed8;color:#fff;border:none;">Save Fields</button>
-        <button type="button" id="hsrBackupNow" style="padding:8px 12px;border-radius:8px;background:#0f766e;color:#fff;border:none;">Backup All</button>
-        <label style="padding:8px 12px;border-radius:8px;background:#334155;color:#fff;cursor:pointer;">Restore <input type="file" id="hsrRestoreFile" accept="application/json" style="display:none;"/></label>
-      </div>`;
-    host.appendChild(div);
-    div.querySelector("#hsrThemeSel").onchange = (e) => { localStorage.setItem(KEY_THEME, e.target.value); applyTheme(); };
-    div.querySelector("#hsrSaveMand").onclick = () => {
-      localStorage.setItem(KEY_MAND, JSON.stringify(Array.from(div.querySelectorAll(".hsrFChk:checked")).map(x => x.value)));
-      syncStars(); alert("Saved mandatory fields.");
-    };
-    div.querySelector("#hsrBackupNow").onclick = exportBackup;
-    div.querySelector("#hsrRestoreFile").onchange = (e) => { if (e.target.files[0]) importBackup(e.target.files[0]); };
-  }
-
-  function run() { applyTheme(); syncStars(); wrapTables(); injectAdminPanel(); }
-  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
-  document.addEventListener("DOMContentLoaded", run);
-  new MutationObserver(() => { syncStars(); wrapTables(); injectAdminPanel(); }).observe(document.documentElement, { childList: true, subtree: true });
-})();
-</script>
-"""
-              if "</head>" in html and "hsr-ui-fix-v3" not in html:
-                  html = html.replace("</head>", style_block + "\n</head>", 1)
-              if "</body>" in html and "hsr-logic-fix-v3" not in html:
-                  html = html.replace("</body>", script_block + "\n</body>", 1)
-              with open(path, "w", encoding="utf-8") as f:
-                  f.write(html)
-
-          for p in ("index.html", "www/index.html"):
-              patch_index(p)
-
-          icon_src = "assets/hsr-icon.png"
-          if os.path.exists(icon_src):
-              for root, dirs, files in os.walk("android/app/src/main/res"):
-                  for fname in files:
-                      if fname in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
-                          shutil.copy2(icon_src, os.path.join(root, fname))
-
-          strings_path = "android/app/src/main/res/values/strings.xml"
-          if os.path.exists(strings_path):
-              with open(strings_path, "r", encoding="utf-8") as f:
-                  txt = f.read()
-              txt = txt.replace(">Stock IN OUT Register<", ">HSR<")
-              with open(strings_path, "w", encoding="utf-8") as f:
-                  f.write(txt)
-
-          manifest_path = "android/app/src/main/AndroidManifest.xml"
-          if os.path.exists(manifest_path):
-              with open(manifest_path, "r", encoding="utf-8") as f:
-                  mtxt = f.read()
-              if "enableOnBackInvokedCallback" not in mtxt:
-                  mtxt = mtxt.replace("<application", '<application android:enableOnBackInvokedCallback="true"', 1)
-              if "windowSoftInputMode" not in mtxt:
-                  mtxt = mtxt.replace("<activity", '<activity android:windowSoftInputMode="adjustResize"', 1)
-              with open(manifest_path, "w", encoding="utf-8") as f:
-                  f.write(mtxt)
-
-          for root, _, files in os.walk("android/app/src/main/java"):
-              for fname in files:
-                  if fname == "MainActivity.java":
-                      fpath = os.path.join(root, fname)
-                      with open(fpath, "r", encoding="utf-8") as f:
-                          src = f.read()
-                      if "OnBackPressedCallback" not in src:
-                          java_src = """
-import android.os.Bundle;
-import androidx.activity.OnBackPressedCallback;
-import com.getcapacitor.BridgeActivity;
-
-public class MainActivity extends BridgeActivity {
-  @Override
-  public void onCreate(Bundle savedInstanceState) {
-    super.onCreate(savedInstanceState);
-    getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-      @Override
-      public void handleOnBackPressed() {
-        if (bridge != null && bridge.getWebView() != null && bridge.getWebView().canGoBack()) {
-          bridge.getWebView().goBack();
-        } else {
-          setEnabled(false);
-          MainActivity.super.onBackPressed();
-          setEnabled(true);
-        }
-      }
-    });
-  }
-}
-"""
-                          with open(fpath, "w", encoding="utf-8") as f:
-                              f.write(java_src)
-          PY
-
-      - name: Auto-increment build version & update Settings About
-        run: node scripts/bump-version.js
-
-      - name: Re-sync www/ after version stamp
-        run: |
-          cp -f index.html www/index.html
-          python3 - << 'PY'
-          import os, re
-          p = "www/index.html"
-          if os.path.exists(p):
-              with open(p, "r", encoding="utf-8") as f:
-                  html = f.read()
-              html = re.sub(r'<img[^>]*alt=["\']?HSR\s*Icon["\']?[^>]*>', '', html, flags=re.IGNORECASE)
-              html = re.sub(r'<img[^>]*src=["\'][^"\']*hsr-icon\.png["\'][^>]*>', '', html, flags=re.IGNORECASE)
-              with open(p, "w", encoding="utf-8") as f:
-                  f.write(html)
-          PY
-
-      - name: Assemble Android Debug APK
-        working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
-
-      - name: Upload HSR Android APK & bundle artifacts
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: hsr-register-android-and-web
-          path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            version.json
-            index.html
-            www/index.html
-            assets/hsr-icon.png
-            capacitor.config.json
-            package.json
-            cloud-backend/server.js
-          if-no-files-found: ignore
+          name: hsr-android-apk
+          path: android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: warn
