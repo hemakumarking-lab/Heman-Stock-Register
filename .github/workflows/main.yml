@@ -1,78 +1,114 @@
-name: Build and Sync HSR Stock Register
+name: Build HSR Web & Capacitor Android APK
 
 on:
   push:
-    branches:
-      - main
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
-  build-android:
+  verify-and-build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "22"
 
-      - name: Set up Java 17
+      - name: Setup Java 17 for Android builds
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Install dependencies
-        run: npm install
-
-      - name: Ensure Capacitor Android matches Core version
         run: |
-          CORE_VER=$(node -p "require('./node_modules/@capacitor/core/package.json').version.split('.')[0]")
-          npm install @capacitor/android@^${CORE_VER}.0.0
+          if [ -f package-lock.json ]; then
+            npm ci
+          elif [ -f yarn.lock ]; then
+            yarn install --frozen-lockfile
+          elif [ -f pnpm-lock.yaml ]; then
+            pnpm install --frozen-lockfile
+          else
+            npm install
+          fi
 
-      - name: Sync web assets to www
+      - name: Sync web assets to www/
         run: |
-          mkdir -p www
-          cp index.html www/index.html
-          if [ -d "assets" ]; then cp -r assets www/; fi
+          mkdir -p www assets
+          cp -f index.html www/index.html
+          if [ -f assets/hsr-icon.png ]; then
+            cp -f assets/hsr-icon.png www/assets/hsr-icon.png 2>/dev/null || true
+          fi
 
-      - name: Add Android platform if missing
+      - name: Verify Cloud Backend syntax
         run: |
-          if [ ! -d "android" ]; then
+          if [ -f cloud-backend/server.js ]; then
+            node --check cloud-backend/server.js
+          fi
+
+      - name: Initialize Android platform if missing and sync Capacitor
+        run: |
+          if [ ! -d android ]; then
             npx cap add android
           fi
+          npx cap sync android
 
-      - name: Sync Capacitor Android
-        run: npx cap sync android
-
-      - name: Set Android App Launcher Icon
+      - name: Apply HSR app icon, app name & Android gesture support
         run: |
-          if [ -f "assets/hsr-icon.png" ]; then
-            sudo apt-get update && sudo apt-get install -y imagemagick
-            rm -rf android/app/src/main/res/mipmap-anydpi-v26
-            for density in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-              dir="android/app/src/main/res/mipmap-${density%%:*}"
-              size="${density##*:}"
-              mkdir -p "$dir"
-              convert assets/hsr-icon.png -resize "${size}x${size}" "$dir/ic_launcher.png"
-              convert assets/hsr-icon.png -resize "${size}x${size}" "$dir/ic_launcher_round.png"
-              convert assets/hsr-icon.png -resize "${size}x${size}" "$dir/ic_launcher_foreground.png"
-            done
-          fi
+          python3 - << 'PY'
+          import os, shutil, re
+          icon_src = "assets/hsr-icon.png"
+          if os.path.exists(icon_src):
+              for root, dirs, files in os.walk("android/app/src/main/res"):
+                  for fname in files:
+                      if fname in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                          shutil.copy2(icon_src, os.path.join(root, fname))
+          strings_path = "android/app/src/main/res/values/strings.xml"
+          if os.path.exists(strings_path):
+              with open(strings_path, "r", encoding="utf-8") as f:
+                  txt = f.read()
+              txt = txt.replace(">Stock IN OUT Register<", ">HSR<")
+              with open(strings_path, "w", encoding="utf-8") as f:
+                  f.write(txt)
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          if os.path.exists(manifest_path):
+              with open(manifest_path, "r", encoding="utf-8") as f:
+                  mtxt = f.read()
+              if "enableOnBackInvokedCallback" not in mtxt:
+                  mtxt = mtxt.replace("<application", '<application android:enableOnBackInvokedCallback="true"', 1)
+                  with open(manifest_path, "w", encoding="utf-8") as f:
+                      f.write(mtxt)
+          PY
 
-      - name: Grant execute permission for Gradle
-        run: chmod +x android/gradlew
+      - name: Auto-increment build version & update Settings About
+        run: node scripts/bump-version.js
 
-      - name: Build Debug APK
-        run: |
-          cd android
-          ./gradlew assembleDebug
+      - name: Re-sync www/ after version stamp
+        run: cp -f index.html www/index.html
 
-      - name: Upload APK artifact
+      - name: Assemble Android Debug APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Upload HSR Android APK & bundle artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: HSR-Stock-Register-Debug-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: hsr-register-android-and-web
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            version.json
+            index.html
+            www/index.html
+            assets/hsr-icon.png
+            capacitor.config.json
+            package.json
+            cloud-backend/server.js
+          if-no-files-found: ignore
