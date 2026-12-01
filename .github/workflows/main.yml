@@ -254,7 +254,7 @@ th, td { white-space: nowrap; padding: 8px 10px; vertical-align: middle; }
                   mtxt = f.read()
               if "enableOnBackInvokedCallback" not in mtxt:
                   mtxt = mtxt.replace("<application", '<application android:enableOnBackInvokedCallback="true"', 1)
-              if "windowSoftInputMode" not in mtxt:
+              if "windowSoftInputMode" not in mtxt and 'android:windowSoftInputMode' not in mtxt:
                   mtxt = mtxt.replace("<activity", '<activity android:windowSoftInputMode="adjustResize"', 1)
               with open(manifest_path, "w", encoding="utf-8") as f:
                   f.write(mtxt)
