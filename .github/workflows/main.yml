@@ -17,6 +17,7 @@ jobs:
     env:
       ANDROID_COMPILE_SDK: "35"
       ANDROID_BUILD_TOOLS: "35.0.0"
+      GRADLE_VERSION: "8.11.1"
       JAVA_VERSION: "21"
       NODE_VERSION: "24"
       ANDROID_HOME: "/usr/local/lib/android/sdk"
@@ -119,8 +120,9 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          key: ${{ runner.os }}-gradle-${{ env.GRADLE_VERSION }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: |
+            ${{ runner.os }}-gradle-${{ env.GRADLE_VERSION }}-
             ${{ runner.os }}-gradle-
 
       - name: Build Debug APK
@@ -136,6 +138,9 @@ jobs:
           fi
 
           chmod +x "$ANDROID_DIR/gradlew"
+
+          # Upgrade Gradle wrapper so it supports Java 21 class files (major version 65)
+          (cd "$ANDROID_DIR" && ./gradlew wrapper --gradle-version "${GRADLE_VERSION}" --distribution-type bin --stacktrace)
           (cd "$ANDROID_DIR" && ./gradlew assembleDebug --stacktrace)
           echo "ANDROID_PROJECT_DIR=$ANDROID_DIR" >> "$GITHUB_ENV"
 
