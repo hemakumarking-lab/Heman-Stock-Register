@@ -1,0 +1,2945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>HSR — Stock Register</title>
+  <link rel="icon" type="image/png" href="assets/hsr-icon.png" />
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --hdr-top: #0284c7;
+      --hdr-bot: #0369a1;
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --in-bg: #dcfce7;
+      --in-ink: #166534;
+      --out-bg: #fee2e2;
+      --out-ink: #991b1b;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px -6px rgba(15, 23, 42, 0.10);
+      --shadow-lg: 0 22px 48px -12px rgba(15, 23, 42, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Enable native long-press text selection, copy & paste across app */
+    html, body, td, th, div, span, p, h1, h2, h3, strong, label, input, select, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Premium smooth animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes popScale {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .animate-view {
+      animation: pageEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 15.5px;
+      color: var(--ink);
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 11px;
+      padding: 11px 13px;
+      width: 100%;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .caps-input { text-transform: uppercase; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3.5px rgba(2, 132, 199, 0.16);
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 10px 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: #e2e8f0;
+      color: var(--ink);
+      transition: transform 0.14s ease, box-shadow 0.18s ease, background-color 0.18s ease, opacity 0.18s ease;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    button:hover:not(:disabled) {
+      filter: brightness(1.03);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10);
+    }
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-primary { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; }
+    .btn-accent { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #fff; }
+    .btn-green { background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); color: #fff; }
+    .btn-purple { background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #fff; }
+    .btn-red { background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); color: #fff; }
+    .btn-ghost { background: #fff; border-color: var(--line); color: var(--ink); }
+    .btn-sm { padding: 8px 12px; font-size: 13.5px; border-radius: 9px; }
+
+    .app-icon-img {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      object-fit: cover;
+      border: 1.5px solid rgba(255,255,255,0.28);
+      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.25);
+      flex-shrink: 0;
+    }
+
+    /* Login View (Cloud settings moved to Settings page) */
+    .login-wrap {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top right, #0284c7 0%, #0f172a 55%, #020617 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 450px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 28px 60px rgba(2, 6, 23, 0.45);
+      animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .field-group { margin-bottom: 14px; }
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+    .keep-login-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 11px;
+      cursor: pointer;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #1e293b;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .keep-login-row:hover {
+      border-color: #93c5fd;
+      background: #f0f9ff;
+    }
+    .keep-login-row input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin: 0;
+      accent-color: #0284c7;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* App Shell & Topbar */
+    .topbar {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 4px 18px rgba(2, 6, 23, 0.22);
+    }
+    .topbar-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .user-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      flex-wrap: wrap;
+    }
+    .sync-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      background: rgba(255,255,255,0.14);
+      color: #e2e8f0;
+    }
+    .sync-pill.online { background: #14532d; color: #bbf7d0; border: 1px solid #22c55e; }
+    .sync-pill.local { background: #78350f; color: #fde68a; border: 1px solid #f59e0b; }
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-settings-icon {
+      padding: 8px 12px;
+      font-size: 18px;
+      line-height: 1;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+    .btn-settings-icon.active,
+    .btn-settings-icon:hover {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: clamp(12px, 1.8vw, 22px);
+      width: 100%;
+    }
+    @media (min-width: 1600px) {
+      .container { max-width: 1700px; }
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(8px, 1.2vw, 14px);
+      margin-bottom: 16px;
+    }
+    @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi-card {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      border-radius: 15px;
+      padding: clamp(12px, 1.3vw, 16px) clamp(14px, 1.5vw, 18px);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .kpi-title {
+      font-size: clamp(12px, 0.95vw, 13.5px);
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kpi-val {
+      font-size: clamp(20px, 1.7vw, 24px);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* Enlarged Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: clamp(10px, 1.4vw, 16px);
+      margin-bottom: 16px;
+    }
+    .nav-tabs .pill {
+      padding: clamp(13px, 1.4vw, 16px) clamp(20px, 2.2vw, 28px);
+      font-size: clamp(15px, 1.15vw, 16.5px);
+      font-weight: 800;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      flex: 1 1 240px;
+      max-width: 440px;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav-tabs .pill.active {
+      background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 10px 22px -6px rgba(2, 132, 199, 0.45);
+    }
+    @media (max-width: 640px) {
+      .nav-tabs .pill {
+        max-width: 100%;
+        width: 100%;
+      }
+    }
+
+    .pill {
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1.5px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 18px;
+      padding: clamp(14px, 1.8vw, 22px);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .search-box {
+      flex: 1 1 280px;
+      min-width: 220px;
+      font-size: 15px;
+      padding: 11px 14px;
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Premium Spreadsheet Table with Single Dropdown Arrow per Column */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    table.sheet {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: 760px;
+    }
+    table.sheet th:nth-child(1), table.sheet td:nth-child(1) { width: 21%; min-width: 155px; }
+    table.sheet th:nth-child(2), table.sheet td:nth-child(2) { width: 34%; min-width: 230px; }
+    table.sheet th:nth-child(3), table.sheet td:nth-child(3) { width: 10%; min-width: 78px; }
+    table.sheet th:nth-child(4), table.sheet td:nth-child(4) { width: 10%; min-width: 82px; }
+    table.sheet th:nth-child(5), table.sheet td:nth-child(5) { width: 10%; min-width: 90px; }
+    table.sheet th:nth-child(6), table.sheet td:nth-child(6) { width: 15%; min-width: 132px; }
+
+    table.sheet th {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      border: 1px solid #075985;
+      padding: 11px 8px;
+      text-align: center;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .th-inner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .col-dd-btn {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 11.5px;
+      font-weight: 900;
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+    .col-dd-btn:hover {
+      background: rgba(255, 255, 255, 0.36);
+    }
+    .col-dd-btn.active {
+      background: #0f172a;
+      color: #38bdf8;
+      border-color: #38bdf8;
+    }
+
+    table.sheet td {
+      border: 1px solid #cbd5e1;
+      padding: 10px 8px;
+      font-size: 14.5px;
+      vertical-align: middle;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    table.sheet tbody tr {
+      transition: background-color 0.14s ease;
+    }
+    table.sheet tbody tr:nth-child(even) { background: #f8fafc; }
+    table.sheet tbody tr:hover { background: #f0f9ff; }
+
+    .code-cell {
+      font-weight: 800;
+      font-size: 14.5px;
+      text-align: center;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+    .desc-cell {
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e293b;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+    .num-cell {
+      text-align: center;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding-left: 5px !important;
+      padding-right: 5px !important;
+      font-size: 15px !important;
+    }
+    .loc-cell {
+      text-align: center;
+      font-weight: 700;
+      padding-left: 5px !important;
+      padding-right: 5px !important;
+      font-size: 14px !important;
+      overflow-wrap: anywhere;
+    }
+    .sn-chip {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+    }
+    .status-badge {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .st-avail { background: #dcfce7; color: #166534; }
+    .st-empty { background: #fee2e2; color: #991b1b; }
+
+    .io-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      width: 100%;
+    }
+    .io-pair button {
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      border-radius: 7px;
+    }
+    .btn-in { background: #65a30d; color: #ffffff; border: 1px solid #4d7c0f; }
+    .btn-out { background: #ef4444; color: #ffffff; border: 1px solid #b91c1c; }
+
+    /* Ledger Table Specific Column Sizing */
+    table.ledger-sheet {
+      min-width: 1220px;
+    }
+    table.ledger-sheet th, table.ledger-sheet td {
+      width: auto !important;
+    }
+    table.ledger-sheet th:nth-child(4), table.ledger-sheet td:nth-child(4) { min-width: 210px; }
+    table.ledger-sheet th:nth-child(5), table.ledger-sheet td:nth-child(5) { min-width: 110px; }
+    table.ledger-sheet th:nth-child(6), table.ledger-sheet td:nth-child(6) { min-width: 145px; }
+    table.ledger-sheet th:nth-child(7), table.ledger-sheet td:nth-child(7) { min-width: 140px; }
+    table.ledger-sheet th:nth-child(11), table.ledger-sheet td:nth-child(11) { min-width: 85px; }
+
+    /* Compact Optimized Settings User Accounts Table */
+    table.users-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      min-width: 0 !important;
+    }
+    table.users-table th:nth-child(1), table.users-table td:nth-child(1) { width: 25%; }
+    table.users-table th:nth-child(2), table.users-table td:nth-child(2) { width: 17%; }
+    table.users-table th:nth-child(3), table.users-table td:nth-child(3) { width: 21%; }
+    table.users-table th:nth-child(4), table.users-table td:nth-child(4) { width: 15%; }
+    table.users-table th:nth-child(5), table.users-table td:nth-child(5) { width: 22%; }
+    table.users-table th {
+      background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 800;
+      border: 1px solid #075985;
+      padding: 9px 4px;
+      text-align: center;
+    }
+    table.users-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 4px;
+      font-size: 13.5px;
+      text-align: center;
+      vertical-align: middle;
+      overflow-wrap: anywhere;
+    }
+    table.users-table tbody tr:nth-child(even) { background: #f8fafc; }
+    .user-act-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+    }
+    .user-act-stack button {
+      padding: 5px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+
+    /* Column Filter & Sort Popover */
+    .popover {
+      position: fixed;
+      z-index: 65;
+      width: 285px;
+      max-height: 410px;
+      overflow-y: auto;
+      background: #fff;
+      border: 1.5px solid #475569;
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 12px;
+      animation: popScale 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .pop-sort-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .pop-vals {
+      max-height: 170px;
+      overflow-y: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px;
+      margin: 8px 0;
+      font-size: 13.5px;
+    }
+    .pop-val-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 4px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    .pop-val-item:hover { background: #f1f5f9; }
+    .pop-val-item input { width: 16px; height: 16px; margin: 0; accent-color: #0284c7; }
+
+    /* Dedicated Full Settings Page */
+    .settings-page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+    }
+    .settings-stack { display: flex; flex-direction: column; gap: 18px; }
+    .settings-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .settings-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 720px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(2px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 580px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 26px 56px rgba(0, 0, 0, 0.38);
+      animation: popScale 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .desc-banner {
+      background: #f0f9ff;
+      border: 1px solid #7dd3fc;
+      border-left: 5px solid #0284c7;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .desc-banner-title { font-size: 11.5px; font-weight: 900; color: #0369a1; text-transform: uppercase; }
+    .desc-banner-text { font-size: 15px; font-weight: 800; color: #0f172a; margin-top: 3px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+    .sn-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+    .sn-pick {
+      padding: 6px 10px;
+      font-size: 12.5px;
+      border-radius: 7px;
+      border: 1px solid #94a3b8;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .sn-pick.selected { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .clock-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      margin-top: 7px;
+    }
+    .perm-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 10px 0; }
+    @media (max-width: 520px) { .perm-grid { grid-template-columns: 1fr; } }
+    .perm-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 11px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .perm-item input { width: 17px; height: 17px; margin: 0; accent-color: #0284c7; }
+    .about-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 15px;
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 13.5px;
+    }
+    @media (max-width: 520px) { .about-grid { grid-template-columns: 1fr; } }
+    .about-kv {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .about-kv-label { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; }
+    .about-kv-val { font-size: 14.5px; font-weight: 800; color: #0f172a; margin-top: 3px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 85;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN SCREEN (Cloud settings moved to Settings page) -->
+  <section id="login-screen" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-row">
+        <img src="assets/hsr-icon.png" alt="HSR Icon" class="app-icon-img" onerror="this.style.display='none'" />
+        <div>
+          <h1 style="margin:0;font-size:22px;font-weight:900;letter-spacing:-0.01em;">HSR — Stock Register</h1>
+          <div style="font-size:13.5px;color:#475569;margin-top:2px;">Stock IN / OUT Register • v1.0.2026.12.01.1834</div>
+        </div>
+      </div>
+
+      <form id="login-form">
+        <div class="field-group">
+          <label class="field-label" for="login-user">Operator / User ID</label>
+          <input id="login-user" class="caps-input" type="text" placeholder="E.G. ADMIN OR ENGINEER1" autocomplete="username" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="login-pin">PIN / Passcode</label>
+          <input id="login-pin" type="password" placeholder="Enter PIN" autocomplete="current-password" required />
+        </div>
+
+        <label class="keep-login-row" for="login-keep-signed">
+          <input id="login-keep-signed" type="checkbox" checked />
+          <span>Keep me logged in (Stay signed in after closing app)</span>
+        </label>
+
+        <button type="submit" class="btn-primary" style="width:100%;padding:13px;font-size:16px;">LOGIN</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION -->
+  <section id="app-screen" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="user-line">
+          <img src="assets/hsr-icon.png" alt="HSR Icon" class="app-icon-img" onerror="this.style.display='none'" />
+          <strong style="font-size:17px;letter-spacing:0.02em;">HSR</strong>
+          <span>• User: <strong id="active-user-label">ADMIN</strong></span>
+          <span id="sync-status-pill" class="sync-pill local">LOCAL</span>
+        </div>
+        <div class="actions-bar">
+          <button type="button" class="btn-purple btn-sm" id="btn-open-upload" data-perm="UPLOAD_EXCEL">↑ Upload Excel</button>
+          <button type="button" class="btn-green btn-sm" id="btn-export-excel" data-perm="DOWNLOAD_EXPORT">↓ Export Excel</button>
+          <button type="button" class="btn-accent btn-sm" id="btn-open-add-part" data-perm="ADD_STOCK">+ Add Part</button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-sync-now">↻ Sync</button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-reset-demo" data-perm="DELETE_RECORDS">Reset</button>
+          <button type="button" class="btn-red btn-sm" id="btn-logout">LOGOUT</button>
+          <button type="button" class="btn-settings-icon" id="tab-settings" data-perm="ADMIN_SETTINGS" title="Settings" aria-label="Settings">⚙</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- MAIN WORKSPACE PAGE (Register + Ledger) -->
+      <div id="main-workspace-page" class="animate-view">
+        <!-- KPI CARDS -->
+        <div class="kpi-grid">
+          <div class="kpi-card" id="kpi-skus-card">
+            <div class="kpi-title">TOTAL SKUS</div>
+            <div class="kpi-val" id="kpi-skus">0</div>
+          </div>
+          <div class="kpi-card" id="kpi-good-card">
+            <div class="kpi-title">TOTAL GOOD</div>
+            <div class="kpi-val" style="color:#15803d;" id="kpi-good">0</div>
+          </div>
+          <div class="kpi-card" id="kpi-defect-card">
+            <div class="kpi-title">TOTAL DEFECT</div>
+            <div class="kpi-val" style="color:#b91c1c;" id="kpi-defect">0</div>
+          </div>
+          <div class="kpi-card" id="kpi-logs-card">
+            <div class="kpi-title">IN/OUT LOGS</div>
+            <div class="kpi-val" style="color:#0284c7;" id="kpi-logs">0</div>
+          </div>
+        </div>
+
+        <!-- NAVIGATION TABS -->
+        <div class="nav-tabs">
+          <button type="button" class="pill active" id="tab-register" data-perm="VIEW_REGISTER">Stock Register (Sheet)</button>
+          <button type="button" class="pill" id="tab-ledger" data-perm="VIEW_LEDGER">IN / OUT History Ledger (0)</button>
+        </div>
+
+        <!-- NO ACCESS FALLBACK -->
+        <div id="no-access-panel" class="panel hidden" style="text-align:center;padding:32px;">
+          <h3 style="margin:0 0 8px;font-size:18px;">NO ACCESS PERMISSIONS ASSIGNED</h3>
+          <p style="margin:0;color:#64748b;font-size:14.5px;">Contact your Administrator to grant view or module rights for your account.</p>
+        </div>
+
+        <!-- VIEW 1: STOCK REGISTER -->
+        <div id="view-register" class="panel">
+          <div class="toolbar">
+            <input id="reg-search" class="search-box caps-input" type="text" placeholder="SEARCH PART CODE, DESCRIPTION, SERIAL NO, OR LOCATION..." />
+            <button type="button" class="btn-ghost btn-sm hidden" id="btn-clear-reg-filters">✕ Clear Filters (<span id="reg-filter-count">0</span>)</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="sheet">
+              <thead>
+                <tr>
+                  <th>
+                    <span class="th-inner">
+                      <span>PART CODE</span>
+                      <button type="button" class="col-dd-btn" data-col-menu="register:code" title="Filter or Sort Part Code">▾</button>
+                    </span>
+                  </th>
+                  <th>
+                    <span class="th-inner">
+                      <span>PART DESCRIPTION</span>
+                      <button type="button" class="col-dd-btn" data-col-menu="register:description" title="Filter or Sort Description">▾</button>
+                    </span>
+                  </th>
+                  <th>
+                    <span class="th-inner">
+                      <span>GOOD</span>
+                      <button type="button" class="col-dd-btn" data-col-menu="register:good" title="Filter or Sort Good Stock">▾</button>
+                    </span>
+                  </th>
+                  <th>
+                    <span class="th-inner">
+                      <span>DEFECT</span>
+                      <button type="button" class="col-dd-btn" data-col-menu="register:defect" title="Filter or Sort Defect Stock">▾</button>
+                    </span>
+                  </th>
+                  <th>
+                    <span class="th-inner">
+                      <span>LOCATION</span>
+                      <button type="button" class="col-dd-btn" data-col-menu="register:location" title="Filter or Sort Location">▾</button>
+                    </span>
+                  </th>
+                  <th>
+                    <span class="th-inner">
+                      <span>IN / OUT</span>
+                      <button type="button" class="col-dd-btn" data-col-menu="register:status" title="Filter or Sort Availability">▾</button>
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="register-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- VIEW 2: HISTORY LEDGER -->
+        <div id="view-ledger" class="panel hidden">
+          <div class="toolbar">
+            <input id="ledger-search" class="search-box caps-input" type="text" placeholder="SEARCH PART CODE, SERIAL NO, PARTY, MACHINE SL, ENGINEER, OR DOCKET..." />
+            <div class="filter-pills">
+              <button type="button" class="pill active" data-ledger-type="ALL">All</button>
+              <button type="button" class="pill" data-ledger-type="IN">IN Only</button>
+              <button type="button" class="pill" data-ledger-type="OUT">OUT Only</button>
+              <button type="button" class="btn-ghost btn-sm hidden" id="btn-clear-ledger-filters">✕ Clear Filters (<span id="ledger-filter-count">0</span>)</button>
+              <button type="button" class="btn-red btn-sm" id="btn-clear-ledger" data-perm="DELETE_RECORDS">Clear Log</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="sheet ledger-sheet">
+              <thead>
+                <tr>
+                  <th><span class="th-inner"><span>DATE &amp; TIME</span><button type="button" class="col-dd-btn" data-col-menu="ledger:date">▾</button></span></th>
+                  <th><span class="th-inner"><span>TYPE</span><button type="button" class="col-dd-btn" data-col-menu="ledger:type">▾</button></span></th>
+                  <th><span class="th-inner"><span>PART CODE</span><button type="button" class="col-dd-btn" data-col-menu="ledger:code">▾</button></span></th>
+                  <th><span class="th-inner"><span>PART DESCRIPTION</span><button type="button" class="col-dd-btn" data-col-menu="ledger:description">▾</button></span></th>
+                  <th><span class="th-inner"><span>GOOD / DEFECT</span><button type="button" class="col-dd-btn" data-col-menu="ledger:bucket">▾</button></span></th>
+                  <th><span class="th-inner"><span>PART SERIAL NO</span><button type="button" class="col-dd-btn" data-col-menu="ledger:serials">▾</button></span></th>
+                  <th><span class="th-inner"><span>PARTY</span><button type="button" class="col-dd-btn" data-col-menu="ledger:partyName">▾</button></span></th>
+                  <th><span class="th-inner"><span>MACHINE SL NO</span><button type="button" class="col-dd-btn" data-col-menu="ledger:machineSl">▾</button></span></th>
+                  <th><span class="th-inner"><span>ENGINEER</span><button type="button" class="col-dd-btn" data-col-menu="ledger:engineer">▾</button></span></th>
+                  <th><span class="th-inner"><span>DOCKET</span><button type="button" class="col-dd-btn" data-col-menu="ledger:docket">▾</button></span></th>
+                  <th><span class="th-inner"><span>LOC</span><button type="button" class="col-dd-btn" data-col-menu="ledger:location">▾</button></span></th>
+                  <th><span class="th-inner"><span>USER</span><button type="button" class="col-dd-btn" data-col-menu="ledger:user">▾</button></span></th>
+                  <th>ACTION</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEDICATED SETTINGS PAGE -->
+      <div id="view-settings" class="hidden animate-view">
+        <div class="settings-page-header">
+          <div>
+            <h2 style="margin:0;font-size:19px;font-weight:900;">⚙ Application Settings &amp; Administration</h2>
+            <div style="font-size:13px;color:#cbd5e1;margin-top:2px;">Manage User Accounts, Passwords, Cloud Sync Endpoint &amp; App Version</div>
+          </div>
+          <button type="button" class="btn-accent" id="btn-settings-back">← Back to Register</button>
+        </div>
+
+        <div class="settings-stack">
+          <!-- SECTION 1: CREATE / EDIT USER ACCOUNT & COMPACT USER TABLE -->
+          <section class="settings-card" id="user-management-section">
+            <div class="settings-card-head">
+              <div>
+                <h3 style="margin:0;font-size:17px;">User Accounts — Add, Edit &amp; Delete</h3>
+                <div style="font-size:13.5px;color:#475569;margin-top:2px;">Configure Admin, Backend, Engineer, or Custom accounts and permissions</div>
+              </div>
+              <span class="status-badge" style="background:#e0f2fe;color:#0369a1;">USER ACCOUNTS</span>
+            </div>
+
+            <form id="user-form" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-bottom:16px;">
+              <div class="grid-3">
+                <div class="field-group">
+                  <label class="field-label" for="u-account-type">Account Type</label>
+                  <select id="u-account-type">
+                    <option value="ADMIN">ADMIN</option>
+                    <option value="BACKEND">BACKEND</option>
+                    <option value="ENGINEER" selected>ENGINEER</option>
+                    <option value="CUSTOM">CUSTOM</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="u-username">Username</label>
+                  <input id="u-username" class="caps-input" type="text" placeholder="E.G. STORE_USER" required />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="u-pin">Password / PIN</label>
+                  <input id="u-pin" type="text" placeholder="Enter password or 4+ digit PIN" required />
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Role Permissions</label>
+                <div class="perm-grid" id="perm-checkboxes"></div>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="submit" class="btn-primary" id="btn-save-user">Save Account</button>
+                <button type="button" class="btn-ghost" id="btn-cancel-user-edit">Clear Form</button>
+              </div>
+            </form>
+
+            <div class="table-wrap">
+              <table class="users-table">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>PIN</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- SECTION 2: USER PASSWORD MODIFY & ADMIN OVERWRITE -->
+          <section class="settings-card" id="admin-password-section">
+            <div class="settings-card-head">
+              <div>
+                <h3 style="margin:0;font-size:17px;">Password Management</h3>
+                <div style="font-size:13.5px;color:#475569;margin-top:2px;">Update your own password or overwrite any user password as Admin</div>
+              </div>
+              <span class="status-badge st-avail">PASSWORD CONTROL</span>
+            </div>
+            <form id="admin-pw-form">
+              <div class="grid-3">
+                <div class="field-group" style="margin-bottom:0;">
+                  <label class="field-label" for="admin-target-user">Target Account</label>
+                  <select id="admin-target-user"></select>
+                </div>
+                <div class="field-group" style="margin-bottom:0;" id="current-pw-wrap">
+                  <label class="field-label" for="admin-current-pw">Current Password / PIN</label>
+                  <input id="admin-current-pw" type="password" placeholder="Required for non-admin self change" />
+                </div>
+                <div class="field-group" style="margin-bottom:0;">
+                  <label class="field-label" for="admin-new-pw">New Password / PIN</label>
+                  <input id="admin-new-pw" type="password" placeholder="Min 4 characters" required />
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center;">
+                <button type="submit" class="btn-primary" id="btn-update-admin-pw">Save New Password</button>
+                <span id="admin-pw-feedback" style="font-size:13.5px;color:#475569;"></span>
+              </div>
+            </form>
+          </section>
+
+          <!-- SECTION 3: CLOUD SYNC CONFIGURATION -->
+          <section class="settings-card" id="cloud-sync-section">
+            <div class="settings-card-head">
+              <div>
+                <h3 style="margin:0;font-size:17px;">Internet Cloud Sync Configuration</h3>
+                <div style="font-size:13.5px;color:#475569;margin-top:2px;">Configure local storage or REST JSON API multi-device synchronization</div>
+              </div>
+              <span class="status-badge" style="background:#e0f2fe;color:#0369a1;">CLOUD SYNC</span>
+            </div>
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="cfg-cloud-mode">Sync Mode</label>
+                <select id="cfg-cloud-mode">
+                  <option value="LOCAL">LOCAL / DEVICE STORAGE (DEFAULT)</option>
+                  <option value="REST">REST JSON API ENDPOINT</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="cfg-cloud-url">Endpoint URL (GET / PUT JSON)</label>
+                <input id="cfg-cloud-url" type="url" placeholder="https://your-api.example.com/register" />
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cfg-cloud-key">API Key / Bearer Token (Optional)</label>
+              <input id="cfg-cloud-key" type="password" placeholder="Optional authorization token" />
+            </div>
+            <button type="button" class="btn-accent" id="btn-save-cloud-cfg">Save &amp; Sync Cloud</button>
+          </section>
+
+          <!-- SECTION 4: ABOUT & BUILD VERSION -->
+          <section class="about-box" id="settings-about-version">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <img src="assets/hsr-icon.png" alt="HSR App Icon" class="app-icon-img" onerror="this.style.display='none'" />
+              <div>
+                <h3 style="margin:0;font-size:16px;">About &amp; Build Version</h3>
+                <div style="font-size:13px;color:#475569;">Automatically updated on every build</div>
+              </div>
+            </div>
+            <div class="about-grid">
+              <div class="about-kv">
+                <div class="about-kv-label">App Name</div>
+                <div class="about-kv-val">HSR</div>
+              </div>
+              <div class="about-kv">
+                <div class="about-kv-label">App Version</div>
+                <div class="about-kv-val" id="about-app-version">1.0.2026.12.01.1834</div>
+              </div>
+              <div class="about-kv">
+                <div class="about-kv-label">Build Number</div>
+                <div class="about-kv-val" id="about-build-number">2026.12.01.1834</div>
+              </div>
+              <div class="about-kv">
+                <div class="about-kv-label">Package ID</div>
+                <div class="about-kv-val">com.hsr.stockregister</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- COLUMN FILTER & SORT POPOVER -->
+  <div id="col-popover" class="popover hidden">
+    <div style="font-size:13.5px;font-weight:900;margin-bottom:8px;color:#0f172a;" id="pop-title">COLUMN OPTIONS</div>
+    <div class="pop-sort-row">
+      <button type="button" class="btn-ghost btn-sm" id="pop-sort-asc">▲ Sort Asc</button>
+      <button type="button" class="btn-ghost btn-sm" id="pop-sort-desc">▼ Sort Desc</button>
+    </div>
+    <input id="pop-search" class="caps-input" type="text" placeholder="Search filter values..." style="padding:8px 10px;font-size:13.5px;" />
+    <div style="display:flex;justify-content:space-between;margin-top:8px;">
+      <button type="button" class="btn-ghost btn-sm" id="pop-sel-all">Select All</button>
+      <button type="button" class="btn-ghost btn-sm" id="pop-clr-all">Clear All</button>
+    </div>
+    <div class="pop-vals" id="pop-values"></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:4px;">
+      <button type="button" class="btn-ghost btn-sm" id="pop-reset-col">Reset</button>
+      <button type="button" class="btn-primary btn-sm" id="pop-apply">Apply Filter</button>
+    </div>
+  </div>
+
+  <!-- IN / OUT MODAL -->
+  <div id="io-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="io-modal-title" style="margin:0;font-size:18px;">STOCK IN / OUT</h3>
+        <button type="button" class="btn-ghost btn-sm" id="io-close">✕</button>
+      </div>
+
+      <div class="desc-banner">
+        <div class="desc-banner-title" id="io-part-code-banner">PART CODE</div>
+        <div class="desc-banner-text" id="io-part-desc-banner">PART DESCRIPTION</div>
+      </div>
+
+      <form id="io-form">
+        <div class="grid-2">
+          <div class="field-group">
+            <label class="field-label" for="io-bucket">Stock Bucket</label>
+            <select id="io-bucket">
+              <option value="GOOD">GOOD</option>
+              <option value="DEFECT">DEFECT</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="io-qty">Quantity</label>
+            <input id="io-qty" type="number" min="1" step="1" value="1" required />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="io-date">IN / OUT Date (±1 Day Only)</label>
+          <input id="io-date" type="date" required />
+          <div class="clock-bar">
+            <span>Captured Time (Live):</span>
+            <strong id="io-live-clock">--:--:--</strong>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" id="io-serial-label" for="io-serial">Part Serial No</label>
+          <select id="io-serial" class="hidden"></select>
+          <input id="io-serial-input" class="caps-input hidden" type="text" placeholder="SERIAL NO(S) FOR IN (COMMA SEPARATED)" />
+          <div id="io-serial-chips" class="sn-chips"></div>
+          <div id="io-serial-note" style="font-size:12.5px;color:#64748b;margin-top:5px;"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" id="io-party-type-label">Party Category</label>
+          <div class="cat-pills" id="io-party-pills">
+            <button type="button" class="pill active" data-party-cat="CUSTOMER">CUSTOMER</button>
+            <button type="button" class="pill" data-party-cat="ENGINEER">ENGINEER</button>
+            <button type="button" class="pill" data-party-cat="FACTORY">FACTORY</button>
+            <button type="button" class="pill" data-party-cat="OTHER BRANCH">OTHER BRANCH</button>
+          </div>
+          <label class="field-label" id="io-party-name-label" for="io-party-name">Received From *</label>
+          <input id="io-party-name" class="caps-input" type="text" placeholder="ENTER PARTY NAME" required />
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group">
+            <label class="field-label" for="io-machine-sl">Machine Sl No (Optional)</label>
+            <input id="io-machine-sl" class="caps-input" type="text" placeholder="OPTIONAL" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="io-engineer">Engineer Details</label>
+            <input id="io-engineer" class="caps-input" type="text" placeholder="ENGINEER NAME / ID" required />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group">
+            <label class="field-label" for="io-docket">Docket Details</label>
+            <input id="io-docket" class="caps-input" type="text" placeholder="DOCKET / CHALLAN NO" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="io-location">Bin Location</label>
+            <input id="io-location" class="caps-input" type="text" placeholder="E.G. S-7" required />
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:10px;">
+          <button type="button" class="btn-ghost" id="io-cancel">Cancel</button>
+          <button type="submit" class="btn-primary" id="io-submit">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT PART MODAL -->
+  <div id="part-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="part-modal-title" style="margin:0;font-size:18px;">ADD PART</h3>
+        <button type="button" class="btn-ghost btn-sm" id="part-close">✕</button>
+      </div>
+      <form id="part-form">
+        <div class="field-group">
+          <label class="field-label" for="pm-code">Part Code *</label>
+          <input id="pm-code" class="caps-input" type="text" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="pm-desc">Part Description *</label>
+          <textarea id="pm-desc" class="caps-input" rows="3" required></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field-group">
+            <label class="field-label" for="pm-good">Good Qty</label>
+            <input id="pm-good" type="number" min="0" step="1" value="0" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pm-defect">Defect Qty</label>
+            <input id="pm-defect" type="number" min="0" step="1" value="0" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field-group">
+            <label class="field-label" for="pm-loc">Location *</label>
+            <input id="pm-loc" class="caps-input" type="text" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pm-serials">Serial Numbers (Comma Separated)</label>
+            <input id="pm-serials" class="caps-input" type="text" placeholder="OPTIONAL" />
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:10px;margin-top:10px;">
+          <button type="button" class="btn-red hidden" id="pm-delete" data-perm="DELETE_RECORDS">Delete Part</button>
+          <div style="display:flex;gap:10px;margin-left:auto;">
+            <button type="button" class="btn-ghost" id="pm-cancel">Cancel</button>
+            <button type="submit" class="btn-primary">Save Part</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- UPLOAD EXCEL / CSV MODAL -->
+  <div id="upload-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:18px;">Upload Stock File (.CSV / .TSV)</h3>
+        <button type="button" class="btn-ghost btn-sm" id="upload-close">✕</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:13.5px;color:#475569;">
+        Supports columns: <strong>PART CODE</strong>, <strong>DESCRIPTION</strong>, <strong>GOOD</strong>, <strong>DEFECT</strong>, <strong>SERIAL NO</strong>, <strong>Location</strong>.
+      </p>
+      <input id="upload-file-input" type="file" accept=".csv,.tsv,.txt" style="margin-bottom:12px;" />
+      <div class="field-group">
+        <label class="field-label" for="upload-mode">Import Mode</label>
+        <select id="upload-mode">
+          <option value="MERGE">MERGE / UPDATE EXISTING PART CODES</option>
+          <option value="REPLACE">REPLACE ENTIRE STOCK REGISTER</option>
+        </select>
+      </div>
+      <div id="upload-preview" style="font-size:13px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px;max-height:175px;overflow-y:auto;margin-bottom:12px;">
+        No file selected yet.
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn-ghost" id="upload-cancel">Cancel</button>
+        <button type="button" class="btn-purple" id="upload-apply" disabled>Apply Import</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (function () {
+      const APP_META = {
+        name: "HSR",
+        version: "1.0.2026.12.01.1834",
+        buildNumber: "2026.12.01.1834",
+        packageId: "com.hsr.stockregister"
+      };
+      const STORAGE_KEY = "HSR_STOCK_REG_V1_STORE";
+      const PERSIST_SESSION_KEY = "HSR_STOCK_REG_V1_SESSION";
+      const TEMP_SESSION_KEY = "HSR_STOCK_REG_V1_TEMP_SESSION";
+      const memStore = new Map();
+
+      function safeGet(key) {
+        try {
+          if (window.localStorage) return window.localStorage.getItem(key);
+        } catch (e) {}
+        return memStore.has(key) ? memStore.get(key) : null;
+      }
+
+      function safeSet(key, val) {
+        memStore.set(key, val);
+        try {
+          if (window.localStorage) window.localStorage.setItem(key, val);
+        } catch (e) {}
+      }
+
+      function safeRemove(key) {
+        memStore.delete(key);
+        try {
+          if (window.localStorage) window.localStorage.removeItem(key);
+        } catch (e) {}
+      }
+
+      function sessionGet(key) {
+        try {
+          if (window.sessionStorage) return window.sessionStorage.getItem(key);
+        } catch (e) {}
+        return null;
+      }
+
+      function sessionSet(key, val) {
+        try {
+          if (window.sessionStorage) window.sessionStorage.setItem(key, val);
+        } catch (e) {}
+      }
+
+      function sessionRemove(key) {
+        try {
+          if (window.sessionStorage) window.sessionStorage.removeItem(key);
+        } catch (e) {}
+      }
+
+      const PERMISSIONS = [
+        { key: "VIEW_REGISTER", label: "VIEW REGISTER" },
+        { key: "VIEW_LEDGER", label: "HISTORY LEDGER / LOGS" },
+        { key: "ADD_STOCK", label: "ADD STOCK" },
+        { key: "MODIFY_STOCK", label: "MODIFY STOCK" },
+        { key: "UPDATE_STOCK", label: "UPDATE STOCK (IN/OUT)" },
+        { key: "DELETE_RECORDS", label: "DELETE STOCK / LOGS" },
+        { key: "UPLOAD_EXCEL", label: "UPLOAD FILE" },
+        { key: "DOWNLOAD_EXPORT", label: "DOWNLOAD / EXPORT" },
+        { key: "ADMIN_SETTINGS", label: "ADMIN SETTINGS" }
+      ];
+
+      function allPerms(val) {
+        const obj = {};
+        PERMISSIONS.forEach((p) => { obj[p.key] = Boolean(val); });
+        return obj;
+      }
+
+      function createDefaultItems() {
+        return [
+          { id: "P1", code: "401(0.00)", description: "AC-DC CONVERTERS [ MODEL NO: LS 50-24, 24V 2.2 AMP ]", good: 1, defect: 0, location: "S-7", serials: ["852-43319C02-1270"] },
+          { id: "P2", code: "7278(0.00)", description: "ACTUATOR AL13-F/0650/MO3/CC-24-59-5000/MO/2FC1/FC2/P2/A1/G/0314 [ PART NO PP046.0314 ]", good: 1, defect: 0, location: "R-5", serials: ["20191101201"] },
+          { id: "P3", code: "SO9469(0.00)", description: "ACTUATOR AL13/0450/MO3/CC-24-59-5000/MO/P2/A1/G/1024 [ PART NO PP045.1024 ]", good: 1, defect: 0, location: "R-5", serials: ["2022-1783-01-098"] },
+          { id: "P4", code: "3723(0.00)", description: "ACTUATOR LAS4-1-1-200-24G (FORCE:800N, STROKE:200MM, VOLT:24V DC)", good: 1, defect: 0, location: "S-3", serials: ["510A21120010000177"] },
+          { id: "P5", code: "11243-DL(1.00)", description: "ACTUATOR LINEAR LOD 5000N / SPEED 15MM/SEC, STROKE LENGTH 400MM/INPUT VOLTAGE : 24 DC [ ITEM NO - EL", good: 1, defect: 0, location: "R-5", serials: [] },
+          { id: "P6", code: "SSA63391(0.00)", description: "ASSEMBLY KIT OF FASE FAILURE RELY MOUNTING FOR SOD", good: 1, defect: 0, location: "S-7", serials: [] },
+          { id: "P7", code: "53226(0.00)", description: "BATTERY CHARGER FOR ALLENGERS WI-FI FPD (ACCESSORIES OF PART CODE: 46359)", good: 1, defect: 0, location: "C-6", serials: [] }
+        ];
+      }
+
+      function createDefaultUsers() {
+        return [
+          { username: "ADMIN", pin: "1234", active: true, perms: allPerms(true) },
+          {
+            username: "ENGINEER1",
+            pin: "1111",
+            active: true,
+            perms: {
+              VIEW_REGISTER: true,
+              VIEW_LEDGER: true,
+              ADD_STOCK: false,
+              MODIFY_STOCK: false,
+              UPDATE_STOCK: true,
+              DELETE_RECORDS: false,
+              UPLOAD_EXCEL: false,
+              DOWNLOAD_EXPORT: true,
+              ADMIN_SETTINGS: false
+            }
+          },
+          {
+            username: "VIEWER",
+            pin: "0000",
+            active: true,
+            perms: {
+              VIEW_REGISTER: true,
+              VIEW_LEDGER: false,
+              ADD_STOCK: false,
+              MODIFY_STOCK: false,
+              UPDATE_STOCK: false,
+              DELETE_RECORDS: false,
+              UPLOAD_EXCEL: false,
+              DOWNLOAD_EXPORT: false,
+              ADMIN_SETTINGS: false
+            }
+          }
+        ];
+      }
+
+      const defaultState = {
+        items: createDefaultItems(),
+        ledger: [],
+        users: createDefaultUsers(),
+        cloud: { mode: "LOCAL", url: "", key: "" },
+        updatedAt: Date.now()
+      };
+
+      const uiState = {
+        currentUser: null,
+        activeTab: "register",
+        prevTab: "register",
+        ledgerType: "ALL",
+        searchQuery: "",
+        ledgerQuery: "",
+        regSortCol: null,
+        regSortDir: "asc",
+        regColFilters: {},
+        ledgerSortCol: null,
+        ledgerSortDir: "asc",
+        ledgerColFilters: {},
+        activeMenuTarget: null,
+        ioType: "IN",
+        ioItemId: null,
+        ioPartyCat: "CUSTOMER",
+        ioSelectedSerial: "",
+        editingPartId: null,
+        editingUsername: null,
+        pendingImportRows: []
+      };
+
+      let db = loadInitialDb();
+
+      function normalizeDb(raw) {
+        const base = raw && typeof raw === "object" ? raw : {};
+        const items = Array.isArray(base.items) && base.items.length
+          ? base.items.map((it, idx) => ({
+              id: String(it.id || "P" + (idx + 1)),
+              code: String(it.code || "").toUpperCase(),
+              description: String(it.description || "").toUpperCase(),
+              good: Number.isFinite(Number(it.good)) ? Number(it.good) : 0,
+              defect: Number.isFinite(Number(it.defect)) ? Number(it.defect) : 0,
+              location: String(it.location || "").toUpperCase(),
+              serials: Array.isArray(it.serials) ? it.serials.map((s) => String(s).toUpperCase()).filter(Boolean) : []
+            }))
+          : createDefaultItems();
+
+        const ledger = Array.isArray(base.ledger) ? base.ledger : [];
+        const users = Array.isArray(base.users) && base.users.length
+          ? base.users.map((u) => ({
+              username: String(u.username || "").toUpperCase(),
+              pin: String(u.pin || ""),
+              active: u.active !== false,
+              perms: Object.assign(allPerms(false), u.perms || {})
+            }))
+          : createDefaultUsers();
+
+        const cloud = Object.assign({ mode: "LOCAL", url: "", key: "" }, base.cloud || {});
+        return { items, ledger, users, cloud, updatedAt: Number(base.updatedAt) || Date.now() };
+      }
+
+      function loadInitialDb() {
+        try {
+          const raw = safeGet(STORAGE_KEY);
+          if (raw) return normalizeDb(JSON.parse(raw));
+        } catch (e) {}
+        return normalizeDb(defaultState);
+      }
+
+      function persistDb(pushCloud = true) {
+        db.updatedAt = Date.now();
+        safeSet(STORAGE_KEY, JSON.stringify(db));
+        if (pushCloud && db.cloud && db.cloud.mode === "REST" && db.cloud.url) {
+          pushToCloud().catch(() => {});
+        }
+      }
+
+      function setSyncStatus(modeText, cls) {
+        const el = document.getElementById("sync-status-pill");
+        if (!el) return;
+        el.textContent = modeText;
+        el.className = "sync-pill " + cls;
+      }
+
+      async function pushToCloud() {
+        if (!db.cloud || db.cloud.mode !== "REST" || !db.cloud.url) {
+          setSyncStatus("LOCAL", "local");
+          return;
+        }
+        const headers = { "Content-Type": "application/json" };
+        if (db.cloud.key) headers["Authorization"] = "Bearer " + db.cloud.key;
+        const res = await fetch(db.cloud.url, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(db)
+        });
+        if (!res.ok) throw new Error("Cloud push failed");
+        setSyncStatus("CLOUD SYNCED", "online");
+      }
+
+      async function pullFromCloud(silent = false) {
+        if (!db.cloud || db.cloud.mode !== "REST" || !db.cloud.url) {
+          setSyncStatus("LOCAL", "local");
+          if (!silent) showToast("Using local storage");
+          return;
+        }
+        try {
+          const headers = { Accept: "application/json" };
+          if (db.cloud.key) headers["Authorization"] = "Bearer " + db.cloud.key;
+          const res = await fetch(db.cloud.url, { method: "GET", headers });
+          if (!res.ok) throw new Error("Cloud pull failed");
+          const remote = normalizeDb(await res.json());
+          if (remote.updatedAt > db.updatedAt) {
+            db = remote;
+            safeSet(STORAGE_KEY, JSON.stringify(db));
+            renderAll();
+          }
+          setSyncStatus("CLOUD LIVE", "online");
+          if (!silent) showToast("Synced with cloud");
+        } catch (e) {
+          setSyncStatus("CLOUD OFFLINE", "local");
+          if (!silent) showToast("Cloud unreachable — showing local data");
+        }
+      }
+
+      setInterval(() => {
+        if (uiState.currentUser && db.cloud && db.cloud.mode === "REST" && db.cloud.url) {
+          pullFromCloud(true);
+        }
+      }, 15000);
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add("hidden"), 2500);
+      }
+
+      function hasPerm(permKey) {
+        if (!uiState.currentUser) return false;
+        const u = db.users.find((x) => x.username === uiState.currentUser.toUpperCase() && x.active !== false);
+        if (!u) return false;
+        return Boolean(u.perms && u.perms[permKey]);
+      }
+
+      function applyCapsToInputs() {
+        document.querySelectorAll(".caps-input").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            const start = inp.selectionStart;
+            const end = inp.selectionEnd;
+            const upper = inp.value.toUpperCase();
+            if (inp.value !== upper) {
+              inp.value = upper;
+              try { inp.setSelectionRange(start, end); } catch (e) {}
+            }
+          });
+        });
+      }
+
+      function syncAuthScreen() {
+        const loginScreen = document.getElementById("login-screen");
+        const appScreen = document.getElementById("app-screen");
+        if (!uiState.currentUser) {
+          appScreen.classList.add("hidden");
+          loginScreen.classList.remove("hidden");
+          return;
+        }
+        loginScreen.classList.add("hidden");
+        appScreen.classList.remove("hidden");
+        document.getElementById("active-user-label").textContent = uiState.currentUser;
+
+        document.querySelectorAll("[data-perm]").forEach((el) => {
+          const p = el.getAttribute("data-perm");
+          if (el.id === "tab-settings") {
+            el.classList.remove("hidden");
+            return;
+          }
+          if (hasPerm(p)) el.classList.remove("hidden");
+          else el.classList.add("hidden");
+        });
+
+        const allowedTabs = [];
+        if (hasPerm("VIEW_REGISTER")) allowedTabs.push("register");
+        if (hasPerm("VIEW_LEDGER")) allowedTabs.push("ledger");
+        allowedTabs.push("settings");
+
+        if (!allowedTabs.includes(uiState.activeTab)) {
+          uiState.activeTab = allowedTabs[0] || "settings";
+        }
+
+        const workspacePage = document.getElementById("main-workspace-page");
+        const settingsPage = document.getElementById("view-settings");
+        const noAccess = document.getElementById("no-access-panel");
+        const vReg = document.getElementById("view-register");
+        const vLed = document.getElementById("view-ledger");
+
+        document.getElementById("tab-register").classList.toggle("active", uiState.activeTab === "register");
+        document.getElementById("tab-ledger").classList.toggle("active", uiState.activeTab === "ledger");
+        document.getElementById("tab-settings").classList.toggle("active", uiState.activeTab === "settings");
+
+        if (uiState.activeTab === "settings") {
+          workspacePage.classList.add("hidden");
+          settingsPage.classList.remove("hidden");
+        } else {
+          settingsPage.classList.add("hidden");
+          workspacePage.classList.remove("hidden");
+          vReg.classList.add("hidden");
+          vLed.classList.add("hidden");
+          noAccess.classList.add("hidden");
+
+          if (uiState.activeTab === "register" && hasPerm("VIEW_REGISTER")) {
+            vReg.classList.remove("hidden");
+          } else if (uiState.activeTab === "ledger" && hasPerm("VIEW_LEDGER")) {
+            vLed.classList.remove("hidden");
+          } else {
+            noAccess.classList.remove("hidden");
+          }
+        }
+
+        setSyncStatus(
+          db.cloud && db.cloud.mode === "REST" && db.cloud.url ? "CLOUD LIVE" : "LOCAL",
+          db.cloud && db.cloud.mode === "REST" && db.cloud.url ? "online" : "local"
+        );
+        renderAll();
+      }
+
+      function navigateToTab(targetTab, pushHistory = true) {
+        if (targetTab !== "settings") {
+          uiState.prevTab = targetTab;
+        } else if (uiState.activeTab !== "settings") {
+          uiState.prevTab = uiState.activeTab;
+        }
+        uiState.activeTab = targetTab;
+        document.getElementById("col-popover").classList.add("hidden");
+        if (pushHistory && window.history && window.history.pushState) {
+          try {
+            window.history.pushState({ hsrTab: targetTab }, "", "#view-" + targetTab);
+          } catch (e) {}
+        }
+        syncAuthScreen();
+      }
+
+      function performLogin(username, pin, keepLoggedIn) {
+        const cleanUser = String(username || "").trim().toUpperCase();
+        const cleanPin = String(pin || "").trim();
+        const found = db.users.find((u) => u.username === cleanUser && String(u.pin) === cleanPin);
+        if (!found) {
+          showToast("Invalid username or PIN");
+          return;
+        }
+        if (found.active === false) {
+          showToast("Account is disabled");
+          return;
+        }
+        uiState.currentUser = found.username;
+        uiState.activeTab = "register";
+        uiState.prevTab = "register";
+        uiState.searchQuery = "";
+        uiState.ledgerQuery = "";
+        uiState.ledgerType = "ALL";
+        uiState.regSortCol = null;
+        uiState.regColFilters = {};
+        uiState.ledgerSortCol = null;
+        uiState.ledgerColFilters = {};
+        document.getElementById("reg-search").value = "";
+        document.getElementById("ledger-search").value = "";
+
+        if (keepLoggedIn) {
+          safeSet(PERSIST_SESSION_KEY, found.username);
+          sessionRemove(TEMP_SESSION_KEY);
+        } else {
+          safeRemove(PERSIST_SESSION_KEY);
+          sessionSet(TEMP_SESSION_KEY, found.username);
+        }
+
+        if (window.history && window.history.replaceState) {
+          try { window.history.replaceState({ hsrTab: "register" }, "", "#view-register"); } catch (e) {}
+        }
+
+        syncAuthScreen();
+        showToast("Welcome, " + found.username);
+      }
+
+      function performLogout() {
+        uiState.currentUser = null;
+        uiState.activeMenuTarget = null;
+        document.getElementById("col-popover").classList.add("hidden");
+        document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.add("hidden"));
+        safeRemove(PERSIST_SESSION_KEY);
+        sessionRemove(TEMP_SESSION_KEY);
+        syncAuthScreen();
+      }
+
+      document.getElementById("login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const keepChecked = document.getElementById("login-keep-signed").checked;
+        performLogin(
+          document.getElementById("login-user").value,
+          document.getElementById("login-pin").value,
+          keepChecked
+        );
+        if (db.cloud && db.cloud.mode === "REST" && db.cloud.url) pullFromCloud(true);
+      });
+
+      document.getElementById("btn-logout").addEventListener("click", performLogout);
+      document.getElementById("btn-sync-now").addEventListener("click", () => pullFromCloud(false));
+
+      document.getElementById("btn-reset-demo").addEventListener("click", () => {
+        if (!hasPerm("DELETE_RECORDS")) return showToast("No permission to reset data");
+        if (!confirm("Reset stock items and ledger to default sample data?")) return;
+        db.items = createDefaultItems();
+        db.ledger = [];
+        persistDb(true);
+        renderAll();
+        showToast("Sample stock reset");
+      });
+
+      document.getElementById("tab-register").addEventListener("click", () => navigateToTab("register"));
+      document.getElementById("tab-ledger").addEventListener("click", () => navigateToTab("ledger"));
+      document.getElementById("tab-settings").addEventListener("click", () => {
+        if (uiState.activeTab === "settings") {
+          navigateToTab(uiState.prevTab || "register");
+        } else {
+          navigateToTab("settings");
+        }
+      });
+      document.getElementById("btn-settings-back").addEventListener("click", () => {
+        navigateToTab(uiState.prevTab || "register");
+      });
+
+      /* Android Gesture Back (popstate + right-edge / left-edge horizontal swipe) */
+      function handleBackNavigation() {
+        const popover = document.getElementById("col-popover");
+        if (!popover.classList.contains("hidden")) {
+          popover.classList.add("hidden");
+          return true;
+        }
+        const openModals = Array.from(document.querySelectorAll(".modal-backdrop:not(.hidden)"));
+        if (openModals.length > 0) {
+          openModals[openModals.length - 1].classList.add("hidden");
+          return true;
+        }
+        if (uiState.currentUser) {
+          if (uiState.activeTab === "settings") {
+            navigateToTab(uiState.prevTab || "register", false);
+            return true;
+          }
+          if (uiState.activeTab === "ledger" && hasPerm("VIEW_REGISTER")) {
+            navigateToTab("register", false);
+            return true;
+          }
+        }
+        return false;
+      }
+
+      window.addEventListener("popstate", () => {
+        handleBackNavigation();
+      });
+
+      document.addEventListener("backbutton", (e) => {
+        if (handleBackNavigation()) {
+          e.preventDefault();
+        }
+      }, false);
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchTracking = false;
+      document.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const vw = window.innerWidth;
+        if (t.clientX >= vw - 42 || t.clientX <= 42) {
+          touchStartX = t.clientX;
+          touchStartY = t.clientY;
+          touchTracking = true;
+        } else {
+          touchTracking = false;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", (e) => {
+        if (!touchTracking || !e.changedTouches.length) return;
+        touchTracking = false;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touchStartX;
+        const dy = Math.abs(t.clientY - touchStartY);
+        const vw = window.innerWidth;
+        const isRightToLeftBack = (touchStartX >= vw - 42 && dx < -55 && dy < 75);
+        const isLeftToRightBack = (touchStartX <= 42 && dx > 55 && dy < 75);
+        if (isRightToLeftBack || isLeftToRightBack) {
+          handleBackNavigation();
+        }
+      }, { passive: true });
+
+      /* Register Search & Clear Filters */
+      document.getElementById("reg-search").addEventListener("input", (e) => {
+        uiState.searchQuery = e.target.value.trim().toUpperCase();
+        renderRegisterTable();
+      });
+
+      document.getElementById("btn-clear-reg-filters").addEventListener("click", () => {
+        uiState.regColFilters = {};
+        uiState.regSortCol = null;
+        uiState.searchQuery = "";
+        document.getElementById("reg-search").value = "";
+        renderRegisterTable();
+      });
+
+      document.getElementById("btn-clear-ledger-filters").addEventListener("click", () => {
+        uiState.ledgerColFilters = {};
+        uiState.ledgerSortCol = null;
+        uiState.ledgerType = "ALL";
+        uiState.ledgerQuery = "";
+        document.getElementById("ledger-search").value = "";
+        document.querySelectorAll("[data-ledger-type]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-ledger-type") === "ALL"));
+        renderLedgerTable();
+      });
+
+      function getItemStatusText(it) {
+        const total = (Number(it.good) || 0) + (Number(it.defect) || 0);
+        return total > 0 ? "AVAILABLE" : "OUT OF STOCK";
+      }
+
+      function getRegColumnValue(it, col) {
+        if (col === "code") return it.code;
+        if (col === "description") return it.description;
+        if (col === "good") return Number(it.good) || 0;
+        if (col === "defect") return Number(it.defect) || 0;
+        if (col === "location") return it.location || "-";
+        if (col === "status") return getItemStatusText(it);
+        return "";
+      }
+
+      function getLedgerColumnValue(r, col) {
+        if (col === "date") return `${r.date || ""} ${r.time || ""}`.trim();
+        if (col === "type") return r.type || "";
+        if (col === "code") return r.code || "";
+        if (col === "description") return r.description || "";
+        if (col === "bucket") return `${r.bucket || "GOOD"}: ${Number(r.qty) || 0}`;
+        if (col === "serials") return (r.serials && r.serials.length) ? r.serials.join(", ") : "-";
+        if (col === "partyName") return r.partyName || "-";
+        if (col === "machineSl") return r.machineSl || "-";
+        if (col === "engineer") return r.engineer || "-";
+        if (col === "docket") return r.docket || "-";
+        if (col === "location") return r.location || "-";
+        if (col === "user") return r.user || "-";
+        return "";
+      }
+
+      function getFilteredSortedItems() {
+        let list = db.items.slice();
+        if (uiState.searchQuery) {
+          const q = uiState.searchQuery;
+          list = list.filter((it) =>
+            it.code.includes(q) ||
+            it.description.includes(q) ||
+            it.location.includes(q) ||
+            (it.serials || []).some((sn) => sn.includes(q))
+          );
+        }
+        Object.keys(uiState.regColFilters).forEach((col) => {
+          const allowed = uiState.regColFilters[col];
+          if (Array.isArray(allowed)) {
+            const set = new Set(allowed);
+            list = list.filter((it) => set.has(String(getRegColumnValue(it, col))));
+          }
+        });
+        if (uiState.regSortCol) {
+          const col = uiState.regSortCol;
+          const dir = uiState.regSortDir === "desc" ? -1 : 1;
+          list.sort((a, b) => {
+            const va = getRegColumnValue(a, col);
+            const vb = getRegColumnValue(b, col);
+            if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+            return String(va).localeCompare(String(vb), undefined, { numeric: true }) * dir;
+          });
+        }
+        return list;
+      }
+
+      function getFilteredSortedLedger() {
+        let list = db.ledger.slice();
+        if (uiState.ledgerType !== "ALL") list = list.filter((r) => r.type === uiState.ledgerType);
+        if (uiState.ledgerQuery) {
+          const q = uiState.ledgerQuery;
+          list = list.filter((r) =>
+            (r.code || "").includes(q) || (r.description || "").includes(q) ||
+            (r.partyName || "").includes(q) || (r.partyCategory || "").includes(q) ||
+            (r.machineSl || "").includes(q) || (r.engineer || "").includes(q) ||
+            (r.docket || "").includes(q) || (r.serials || []).some((s) => s.includes(q))
+          );
+        }
+        Object.keys(uiState.ledgerColFilters).forEach((col) => {
+          const allowed = uiState.ledgerColFilters[col];
+          if (Array.isArray(allowed)) {
+            const set = new Set(allowed);
+            list = list.filter((r) => set.has(String(getLedgerColumnValue(r, col))));
+          }
+        });
+        if (uiState.ledgerSortCol) {
+          const col = uiState.ledgerSortCol;
+          const dir = uiState.ledgerSortDir === "desc" ? -1 : 1;
+          list.sort((a, b) => {
+            const va = getLedgerColumnValue(a, col);
+            const vb = getLedgerColumnValue(b, col);
+            return String(va).localeCompare(String(vb), undefined, { numeric: true }) * dir;
+          });
+        }
+        return list;
+      }
+
+      function renderKpis() {
+        const totalSkus = db.items.length;
+        const totalGood = db.items.reduce((s, x) => s + (Number(x.good) || 0), 0);
+        const totalDefect = db.items.reduce((s, x) => s + (Number(x.defect) || 0), 0);
+        document.getElementById("kpi-skus").textContent = totalSkus;
+        document.getElementById("kpi-good").textContent = totalGood;
+        document.getElementById("kpi-defect").textContent = totalDefect;
+        document.getElementById("kpi-logs").textContent = db.ledger.length;
+        document.getElementById("tab-ledger").textContent = "IN / OUT History Ledger (" + db.ledger.length + ")";
+      }
+
+      function updateColumnHeaderBadges() {
+        const activeRegCols = Object.keys(uiState.regColFilters).filter((k) => Array.isArray(uiState.regColFilters[k]));
+        const activeLedCols = Object.keys(uiState.ledgerColFilters).filter((k) => Array.isArray(uiState.ledgerColFilters[k]));
+
+        document.querySelectorAll("[data-col-menu]").forEach((btn) => {
+          const [scope, col] = btn.getAttribute("data-col-menu").split(":");
+          const isFiltered = scope === "register" ? activeRegCols.includes(col) : activeLedCols.includes(col);
+          const isSorted = scope === "register" ? uiState.regSortCol === col : uiState.ledgerSortCol === col;
+          btn.classList.toggle("active", isFiltered || isSorted);
+          if (isSorted) {
+            btn.textContent = (scope === "register" ? uiState.regSortDir : uiState.ledgerSortDir) === "asc" ? "▲" : "▼";
+          } else {
+            btn.textContent = "▾";
+          }
+        });
+
+        const clearRegBtn = document.getElementById("btn-clear-reg-filters");
+        const regCount = activeRegCols.length + (uiState.regSortCol ? 1 : 0);
+        if (regCount > 0) {
+          clearRegBtn.classList.remove("hidden");
+          document.getElementById("reg-filter-count").textContent = regCount;
+        } else {
+          clearRegBtn.classList.add("hidden");
+        }
+
+        const clearLedBtn = document.getElementById("btn-clear-ledger-filters");
+        const ledCount = activeLedCols.length + (uiState.ledgerSortCol ? 1 : 0);
+        if (ledCount > 0) {
+          clearLedBtn.classList.remove("hidden");
+          document.getElementById("ledger-filter-count").textContent = ledCount;
+        } else {
+          clearLedBtn.classList.add("hidden");
+        }
+      }
+
+      function renderRegisterTable() {
+        const tbody = document.getElementById("register-tbody");
+        const rows = getFilteredSortedItems();
+        updateColumnHeaderBadges();
+
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:#64748b;font-size:15px;">No matching parts found</td></tr>';
+          return;
+        }
+        const canIo = hasPerm("UPDATE_STOCK");
+        tbody.innerHTML = rows.map((it) => {
+          const stText = getItemStatusText(it);
+          const stClass = stText === "AVAILABLE" ? "st-avail" : "st-empty";
+          const snHtml = (it.serials && it.serials.length)
+            ? it.serials.map((sn) => '<div class="sn-chip">SN: ' + escapeHtml(sn) + '</div>').join("")
+            : '<div class="sn-chip">SN: AVAILABLE</div>';
+          return `
+            <tr>
+              <td class="code-cell" data-edit-part="${escapeAttr(it.id)}">
+                <div>${escapeHtml(it.code)}</div>
+                ${snHtml}
+                <div><span class="status-badge ${stClass}">${stText}</span></div>
+              </td>
+              <td class="desc-cell" data-edit-part="${escapeAttr(it.id)}">${escapeHtml(it.description)}</td>
+              <td class="num-cell">${Number(it.good) || 0}</td>
+              <td class="num-cell">${Number(it.defect) || 0}</td>
+              <td class="loc-cell">${escapeHtml(it.location || "-")}</td>
+              <td>
+                <div class="io-pair">
+                  <button type="button" class="btn-in" data-io-type="IN" data-io-id="${escapeAttr(it.id)}" ${canIo ? "" : "disabled"}>IN</button>
+                  <button type="button" class="btn-out" data-io-type="OUT" data-io-id="${escapeAttr(it.id)}" ${canIo ? "" : "disabled"}>OUT</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll("[data-edit-part]").forEach((cell) => {
+          cell.addEventListener("click", () => {
+            const sel = window.getSelection && window.getSelection().toString();
+            if (sel && sel.length > 0) return;
+            if (!hasPerm("MODIFY_STOCK")) {
+              showToast("You do not have MODIFY STOCK permission");
+              return;
+            }
+            openEditPartModal(cell.getAttribute("data-edit-part"));
+          });
+        });
+
+        tbody.querySelectorAll("[data-io-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!hasPerm("UPDATE_STOCK")) {
+              showToast("You do not have UPDATE STOCK permission");
+              return;
+            }
+            openIoModal(btn.getAttribute("data-io-id"), btn.getAttribute("data-io-type"));
+          });
+        });
+      }
+
+      /* Single Column Dropdown Popover (Sort + Filter) */
+      const popover = document.getElementById("col-popover");
+      document.querySelectorAll("[data-col-menu]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const target = btn.getAttribute("data-col-menu");
+          if (!popover.classList.contains("hidden") && uiState.activeMenuTarget === target) {
+            popover.classList.add("hidden");
+            uiState.activeMenuTarget = null;
+            return;
+          }
+          openColumnMenu(target, btn.getBoundingClientRect());
+        });
+      });
+
+      function openColumnMenu(target, rect) {
+        uiState.activeMenuTarget = target;
+        const [scope, col] = target.split(":");
+        document.getElementById("pop-title").textContent = "FILTER & SORT: " + col.toUpperCase();
+
+        const rawVals = scope === "register"
+          ? db.items.map((it) => String(getRegColumnValue(it, col)))
+          : db.ledger.map((r) => String(getLedgerColumnValue(r, col)));
+
+        const uniqueVals = Array.from(new Set(rawVals));
+        const filterMap = scope === "register" ? uiState.regColFilters : uiState.ledgerColFilters;
+        const currentSel = Array.isArray(filterMap[col]) ? new Set(filterMap[col]) : new Set(uniqueVals);
+
+        const searchInp = document.getElementById("pop-search");
+        searchInp.value = "";
+        const listEl = document.getElementById("pop-values");
+
+        function drawList() {
+          const q = searchInp.value.trim().toUpperCase();
+          const filtered = uniqueVals.filter((v) => v.toUpperCase().includes(q));
+          listEl.innerHTML = filtered.length
+            ? filtered.map((v) => {
+                const checked = currentSel.has(v) ? "checked" : "";
+                return `<label class="pop-val-item"><input type="checkbox" value="${escapeAttr(v)}" ${checked} /><span>${escapeHtml(v)}</span></label>`;
+              }).join("")
+            : '<div style="padding:8px;color:#64748b;">No values</div>';
+          listEl.querySelectorAll("input[type=checkbox]").forEach((cb) => {
+            cb.addEventListener("change", () => {
+              if (cb.checked) currentSel.add(cb.value);
+              else currentSel.delete(cb.value);
+            });
+          });
+        }
+
+        drawList();
+        searchInp.oninput = drawList;
+        document.getElementById("pop-sel-all").onclick = () => { uniqueVals.forEach((v) => currentSel.add(v)); drawList(); };
+        document.getElementById("pop-clr-all").onclick = () => { currentSel.clear(); drawList(); };
+
+        document.getElementById("pop-sort-asc").onclick = () => {
+          if (scope === "register") {
+            uiState.regSortCol = col;
+            uiState.regSortDir = "asc";
+            renderRegisterTable();
+          } else {
+            uiState.ledgerSortCol = col;
+            uiState.ledgerSortDir = "asc";
+            renderLedgerTable();
+          }
+          popover.classList.add("hidden");
+        };
+
+        document.getElementById("pop-sort-desc").onclick = () => {
+          if (scope === "register") {
+            uiState.regSortCol = col;
+            uiState.regSortDir = "desc";
+            renderRegisterTable();
+          } else {
+            uiState.ledgerSortCol = col;
+            uiState.ledgerSortDir = "desc";
+            renderLedgerTable();
+          }
+          popover.classList.add("hidden");
+        };
+
+        document.getElementById("pop-reset-col").onclick = () => {
+          delete filterMap[col];
+          if (scope === "register" && uiState.regSortCol === col) uiState.regSortCol = null;
+          if (scope === "ledger" && uiState.ledgerSortCol === col) uiState.ledgerSortCol = null;
+          popover.classList.add("hidden");
+          if (scope === "register") renderRegisterTable();
+          else renderLedgerTable();
+        };
+
+        document.getElementById("pop-apply").onclick = () => {
+          if (currentSel.size === uniqueVals.length) {
+            delete filterMap[col];
+          } else {
+            filterMap[col] = Array.from(currentSel);
+          }
+          popover.classList.add("hidden");
+          if (scope === "register") renderRegisterTable();
+          else renderLedgerTable();
+        };
+
+        popover.classList.remove("hidden");
+        const left = Math.min(window.innerWidth - 296, Math.max(8, rect.left - 110));
+        const top = Math.min(window.innerHeight - 420, rect.bottom + 6);
+        popover.style.left = left + "px";
+        popover.style.top = top + "px";
+      }
+
+      document.addEventListener("click", (e) => {
+        if (!popover.classList.contains("hidden") && !popover.contains(e.target) && !e.target.closest("[data-col-menu]")) {
+          popover.classList.add("hidden");
+          uiState.activeMenuTarget = null;
+        }
+      });
+
+      function formatDateInput(d) {
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function updateLiveClock() {
+        const now = new Date();
+        const el = document.getElementById("io-live-clock");
+        if (el) {
+          el.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).toUpperCase();
+        }
+      }
+      setInterval(updateLiveClock, 1000);
+
+      function openIoModal(itemId, type) {
+        const item = db.items.find((x) => x.id === itemId);
+        if (!item) return;
+        uiState.ioItemId = item.id;
+        uiState.ioType = type === "OUT" ? "OUT" : "IN";
+        uiState.ioPartyCat = "CUSTOMER";
+        uiState.ioSelectedSerial = "";
+
+        document.getElementById("io-modal-title").textContent = "STOCK " + uiState.ioType;
+        document.getElementById("io-part-code-banner").textContent = "PART CODE: " + item.code;
+        document.getElementById("io-part-desc-banner").textContent = item.description;
+
+        const today = new Date();
+        const minD = new Date(today); minD.setDate(today.getDate() - 1);
+        const maxD = new Date(today); maxD.setDate(today.getDate() + 1);
+        const dateInp = document.getElementById("io-date");
+        dateInp.min = formatDateInput(minD);
+        dateInp.max = formatDateInput(maxD);
+        dateInp.value = formatDateInput(today);
+        updateLiveClock();
+
+        document.getElementById("io-qty").value = "1";
+        document.getElementById("io-bucket").value = "GOOD";
+        document.getElementById("io-party-name").value = "";
+        document.getElementById("io-machine-sl").value = "";
+        document.getElementById("io-engineer").value = "";
+        document.getElementById("io-docket").value = "";
+        document.getElementById("io-location").value = item.location || "";
+        document.getElementById("io-location").readOnly = !hasPerm("MODIFY_STOCK");
+
+        document.querySelectorAll("#io-party-pills .pill").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-party-cat") === "CUSTOMER");
+        });
+        document.getElementById("io-party-name-label").textContent = uiState.ioType === "IN" ? "Received From *" : "Sent To *";
+        setupSerialControls(item);
+        document.getElementById("io-modal").classList.remove("hidden");
+      }
+
+      document.querySelectorAll("#io-party-pills .pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          uiState.ioPartyCat = btn.getAttribute("data-party-cat");
+          document.querySelectorAll("#io-party-pills .pill").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      function setupSerialControls(item) {
+        const selEl = document.getElementById("io-serial");
+        const inpEl = document.getElementById("io-serial-input");
+        const chipsEl = document.getElementById("io-serial-chips");
+        const noteEl = document.getElementById("io-serial-note");
+        const availSerials = Array.isArray(item.serials) ? item.serials : [];
+        chipsEl.innerHTML = "";
+        selEl.innerHTML = "";
+        inpEl.value = "";
+
+        if (uiState.ioType === "OUT") {
+          inpEl.classList.add("hidden");
+          if (availSerials.length > 0) {
+            selEl.classList.remove("hidden");
+            selEl.disabled = false;
+            selEl.innerHTML = '<option value="">-- SELECT SERIAL FROM STOCK DB --</option>' +
+              availSerials.map((sn) => `<option value="${escapeAttr(sn)}">${escapeHtml(sn)}</option>`).join("");
+            uiState.ioSelectedSerial = availSerials[0];
+            selEl.value = availSerials[0];
+            noteEl.textContent = "Serial numbers are strictly taken from stock database and cannot be modified.";
+            availSerials.forEach((sn) => {
+              const chip = document.createElement("button");
+              chip.type = "button";
+              chip.className = "sn-pick" + (uiState.ioSelectedSerial === sn ? " selected" : "");
+              chip.textContent = sn;
+              chip.addEventListener("click", () => {
+                uiState.ioSelectedSerial = sn;
+                selEl.value = sn;
+                chipsEl.querySelectorAll(".sn-pick").forEach((c) => c.classList.toggle("selected", c === chip));
+              });
+              chipsEl.appendChild(chip);
+            });
+            selEl.onchange = () => {
+              uiState.ioSelectedSerial = selEl.value;
+              chipsEl.querySelectorAll(".sn-pick").forEach((c) => c.classList.toggle("selected", c.textContent === selEl.value));
+            };
+          } else {
+            selEl.classList.remove("hidden");
+            selEl.disabled = true;
+            selEl.innerHTML = '<option value="">NO SERIAL IN STOCK DB</option>';
+            uiState.ioSelectedSerial = "";
+            noteEl.textContent = "Non-serialized stock item in database.";
+          }
+        } else {
+          selEl.classList.add("hidden");
+          inpEl.classList.remove("hidden");
+          noteEl.textContent = "Optional incoming serial number(s) will be added to stock database.";
+        }
+      }
+
+      document.getElementById("io-close").addEventListener("click", () => document.getElementById("io-modal").classList.add("hidden"));
+      document.getElementById("io-cancel").addEventListener("click", () => document.getElementById("io-modal").classList.add("hidden"));
+
+      document.getElementById("io-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!hasPerm("UPDATE_STOCK")) return showToast("Permission denied");
+        const item = db.items.find((x) => x.id === uiState.ioItemId);
+        if (!item) return;
+
+        const chosenDate = document.getElementById("io-date").value;
+        const minD = document.getElementById("io-date").min;
+        const maxD = document.getElementById("io-date").max;
+        if (!chosenDate || chosenDate < minD || chosenDate > maxD) {
+          showToast("Date must be within Today +/- 1 day");
+          return;
+        }
+
+        const qty = Math.max(1, parseInt(document.getElementById("io-qty").value, 10) || 1);
+        const bucket = document.getElementById("io-bucket").value;
+        const partyName = document.getElementById("io-party-name").value.trim().toUpperCase();
+        const machineSl = document.getElementById("io-machine-sl").value.trim().toUpperCase() || "-";
+        const engineer = document.getElementById("io-engineer").value.trim().toUpperCase();
+        const docket = document.getElementById("io-docket").value.trim().toUpperCase();
+        const location = hasPerm("MODIFY_STOCK")
+          ? (document.getElementById("io-location").value.trim().toUpperCase() || item.location)
+          : item.location;
+
+        if (!partyName || !engineer || !docket) return showToast("Please fill required fields");
+
+        if (window.HSR_ADMIN && typeof window.HSR_ADMIN.getMandatoryFields === "function") {
+          const reqFields = window.HSR_ADMIN.getMandatoryFields() || [];
+          const fieldMap = {
+            bucket,
+            qty: String(qty),
+            date: chosenDate,
+            serial: uiState.ioType === "OUT"
+              ? (document.getElementById("io-serial").value || uiState.ioSelectedSerial || "")
+              : document.getElementById("io-serial-input").value.trim(),
+            partyCategory: uiState.ioPartyCat,
+            partyName,
+            machineSl: document.getElementById("io-machine-sl").value.trim(),
+            engineer,
+            docket,
+            location
+          };
+          for (const key of reqFields) {
+            if (!String(fieldMap[key] || "").trim()) {
+              return showToast("Mandatory field required: " + key.toUpperCase());
+            }
+          }
+        }
+
+        let recordedSerials = [];
+        if (uiState.ioType === "OUT") {
+          const avail = Array.isArray(item.serials) ? item.serials : [];
+          if (avail.length > 0) {
+            const chosenSn = (document.getElementById("io-serial").value || uiState.ioSelectedSerial || "").trim().toUpperCase();
+            if (!chosenSn || !avail.includes(chosenSn)) return showToast("Select a valid serial number from stock");
+            if (qty > avail.length) return showToast("Quantity exceeds available serials in stock (" + avail.length + ")");
+            recordedSerials = [chosenSn];
+            item.serials = avail.filter((s) => s !== chosenSn);
+          }
+          if (bucket === "GOOD") {
+            if ((Number(item.good) || 0) < qty) return showToast("Insufficient GOOD stock");
+            item.good = (Number(item.good) || 0) - qty;
+          } else {
+            if ((Number(item.defect) || 0) < qty) return showToast("Insufficient DEFECT stock");
+            item.defect = (Number(item.defect) || 0) - qty;
+          }
+        } else {
+          if (bucket === "GOOD") item.good = (Number(item.good) || 0) + qty;
+          else item.defect = (Number(item.defect) || 0) + qty;
+          const rawSn = document.getElementById("io-serial-input").value.trim().toUpperCase();
+          if (rawSn) {
+            recordedSerials = rawSn.split(",").map((s) => s.trim()).filter(Boolean);
+            item.serials = Array.from(new Set([...(item.serials || []), ...recordedSerials]));
+          }
+        }
+
+        item.location = location;
+        const capturedTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).toUpperCase();
+
+        db.ledger.unshift({
+          id: "L" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          type: uiState.ioType,
+          date: chosenDate,
+          time: capturedTime,
+          itemId: item.id,
+          code: item.code,
+          description: item.description,
+          bucket,
+          qty,
+          serials: recordedSerials,
+          partyCategory: uiState.ioPartyCat,
+          partyName,
+          machineSl,
+          engineer,
+          docket,
+          location,
+          user: uiState.currentUser
+        });
+
+        persistDb(true);
+        document.getElementById("io-modal").classList.add("hidden");
+        renderAll();
+        showToast(uiState.ioType + " recorded for " + item.code);
+      });
+
+      document.getElementById("btn-open-add-part").addEventListener("click", () => {
+        if (!hasPerm("ADD_STOCK")) return showToast("No ADD STOCK permission");
+        uiState.editingPartId = null;
+        document.getElementById("part-modal-title").textContent = "ADD PART";
+        document.getElementById("pm-code").value = "";
+        document.getElementById("pm-desc").value = "";
+        document.getElementById("pm-good").value = "0";
+        document.getElementById("pm-defect").value = "0";
+        document.getElementById("pm-loc").value = "";
+        document.getElementById("pm-serials").value = "";
+        document.getElementById("pm-delete").classList.add("hidden");
+        document.getElementById("part-modal").classList.remove("hidden");
+      });
+
+      function openEditPartModal(partId) {
+        const it = db.items.find((x) => x.id === partId);
+        if (!it) return;
+        uiState.editingPartId = it.id;
+        document.getElementById("part-modal-title").textContent = "MODIFY PART";
+        document.getElementById("pm-code").value = it.code;
+        document.getElementById("pm-desc").value = it.description;
+        document.getElementById("pm-good").value = Number(it.good) || 0;
+        document.getElementById("pm-defect").value = Number(it.defect) || 0;
+        document.getElementById("pm-loc").value = it.location || "";
+        document.getElementById("pm-serials").value = (it.serials || []).join(", ");
+        const delBtn = document.getElementById("pm-delete");
+        if (hasPerm("DELETE_RECORDS")) delBtn.classList.remove("hidden");
+        else delBtn.classList.add("hidden");
+        document.getElementById("part-modal").classList.remove("hidden");
+      }
+
+      document.getElementById("part-close").addEventListener("click", () => document.getElementById("part-modal").classList.add("hidden"));
+      document.getElementById("pm-cancel").addEventListener("click", () => document.getElementById("part-modal").classList.add("hidden"));
+
+      document.getElementById("part-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = document.getElementById("pm-code").value.trim().toUpperCase();
+        const description = document.getElementById("pm-desc").value.trim().toUpperCase();
+        const good = Math.max(0, parseInt(document.getElementById("pm-good").value, 10) || 0);
+        const defect = Math.max(0, parseInt(document.getElementById("pm-defect").value, 10) || 0);
+        const location = document.getElementById("pm-loc").value.trim().toUpperCase();
+        const serials = document.getElementById("pm-serials").value.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
+        if (!code || !description || !location) return showToast("Fill required fields");
+
+        if (uiState.editingPartId) {
+          if (!hasPerm("MODIFY_STOCK")) return showToast("No MODIFY STOCK permission");
+          const it = db.items.find((x) => x.id === uiState.editingPartId);
+          if (it) {
+            it.code = code; it.description = description; it.good = good; it.defect = defect; it.location = location; it.serials = serials;
+          }
+        } else {
+          if (!hasPerm("ADD_STOCK")) return showToast("No ADD STOCK permission");
+          db.items.unshift({ id: "P" + Date.now(), code, description, good, defect, location, serials });
+        }
+        persistDb(true);
+        document.getElementById("part-modal").classList.add("hidden");
+        renderAll();
+        showToast("Part saved");
+      });
+
+      document.getElementById("pm-delete").addEventListener("click", () => {
+        if (!hasPerm("DELETE_RECORDS")) return showToast("No DELETE permission");
+        if (!uiState.editingPartId || !confirm("Delete this part from stock register?")) return;
+        db.items = db.items.filter((x) => x.id !== uiState.editingPartId);
+        persistDb(true);
+        document.getElementById("part-modal").classList.add("hidden");
+        renderAll();
+        showToast("Part deleted");
+      });
+
+      document.getElementById("ledger-search").addEventListener("input", (e) => {
+        uiState.ledgerQuery = e.target.value.trim().toUpperCase();
+        renderLedgerTable();
+      });
+
+      document.querySelectorAll("[data-ledger-type]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          uiState.ledgerType = btn.getAttribute("data-ledger-type");
+          document.querySelectorAll("[data-ledger-type]").forEach((b) => b.classList.toggle("active", b === btn));
+          renderLedgerTable();
+        });
+      });
+
+      document.getElementById("btn-clear-ledger").addEventListener("click", () => {
+        if (!hasPerm("DELETE_RECORDS")) return showToast("No DELETE permission");
+        if (!confirm("Clear all IN / OUT history logs?")) return;
+        db.ledger = [];
+        persistDb(true);
+        renderAll();
+        showToast("Ledger cleared");
+      });
+
+      function renderLedgerTable() {
+        const tbody = document.getElementById("ledger-tbody");
+        const rows = getFilteredSortedLedger();
+        updateColumnHeaderBadges();
+
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;padding:24px;color:#64748b;font-size:15px;">No ledger entries</td></tr>';
+          return;
+        }
+        const canDel = hasPerm("DELETE_RECORDS");
+        tbody.innerHTML = rows.map((r) => {
+          const badge = r.type === "IN" ? '<span class="status-badge st-avail">IN</span>' : '<span class="status-badge st-empty">OUT</span>';
+          const snText = (r.serials && r.serials.length) ? r.serials.join(", ") : "-";
+          return `
+            <tr>
+              <td style="white-space:nowrap;">${escapeHtml(r.date || "")} <div style="font-size:12px;color:#64748b;">${escapeHtml(r.time || "")}</div></td>
+              <td style="text-align:center;">${badge}</td>
+              <td style="font-weight:800;">${escapeHtml(r.code || "")}</td>
+              <td>${escapeHtml(r.description || "")}</td>
+              <td class="num-cell">${escapeHtml(r.bucket || "GOOD")}: ${Number(r.qty) || 0}</td>
+              <td>${escapeHtml(snText)}</td>
+              <td><div style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(r.partyCategory || "")}</div><div>${escapeHtml(r.partyName || "")}</div></td>
+              <td>${escapeHtml(r.machineSl || "-")}</td>
+              <td>${escapeHtml(r.engineer || "")}</td>
+              <td>${escapeHtml(r.docket || "")}</td>
+              <td class="loc-cell">${escapeHtml(r.location || "")}</td>
+              <td style="font-weight:700;">${escapeHtml(r.user || "")}</td>
+              <td style="text-align:center;"><button type="button" class="btn-ghost btn-sm" data-del-log="${escapeAttr(r.id)}" ${canDel ? "" : "disabled"}>Undo</button></td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll("[data-del-log]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!hasPerm("DELETE_RECORDS")) return showToast("No DELETE permission");
+            deleteLedgerEntry(btn.getAttribute("data-del-log"));
+          });
+        });
+      }
+
+      function deleteLedgerEntry(logId) {
+        const idx = db.ledger.findIndex((x) => x.id === logId);
+        if (idx === -1) return;
+        const entry = db.ledger[idx];
+        const item = db.items.find((x) => x.id === entry.itemId || x.code === entry.code);
+        if (item) {
+          const qty = Number(entry.qty) || 0;
+          if (entry.type === "IN") {
+            if (entry.bucket === "GOOD") item.good = Math.max(0, (Number(item.good) || 0) - qty);
+            else item.defect = Math.max(0, (Number(item.defect) || 0) - qty);
+            if (Array.isArray(entry.serials) && entry.serials.length) {
+              const removeSet = new Set(entry.serials);
+              item.serials = (item.serials || []).filter((s) => !removeSet.has(s));
+            }
+          } else {
+            if (entry.bucket === "GOOD") item.good = (Number(item.good) || 0) + qty;
+            else item.defect = (Number(item.defect) || 0) + qty;
+            if (Array.isArray(entry.serials) && entry.serials.length) {
+              item.serials = Array.from(new Set([...(item.serials || []), ...entry.serials]));
+            }
+          }
+        }
+        db.ledger.splice(idx, 1);
+        persistDb(true);
+        renderAll();
+        showToast("Entry undone");
+      }
+
+      document.getElementById("btn-open-upload").addEventListener("click", () => {
+        if (!hasPerm("UPLOAD_EXCEL")) return showToast("No UPLOAD permission");
+        uiState.pendingImportRows = [];
+        document.getElementById("upload-file-input").value = "";
+        document.getElementById("upload-preview").textContent = "No file selected yet.";
+        document.getElementById("upload-apply").disabled = true;
+        document.getElementById("upload-modal").classList.remove("hidden");
+      });
+
+      document.getElementById("upload-close").addEventListener("click", () => document.getElementById("upload-modal").classList.add("hidden"));
+      document.getElementById("upload-cancel").addEventListener("click", () => document.getElementById("upload-modal").classList.add("hidden"));
+
+      function parseDelimitedText(text) {
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (!lines.length) return [];
+        const delim = lines[0].includes("\t") ? "\t" : ",";
+        const splitRow = (line) => line.split(delim).map((c) => c.replace(/^"|"$/g, "").trim().toUpperCase());
+        const headers = splitRow(lines[0]);
+        const findIdx = (keys) => headers.findIndex((h) => keys.some((k) => h.includes(k)));
+        const idxCode = findIdx(["PART CODE", "CODE", "PART"]);
+        const idxDesc = findIdx(["DESCRIPTION", "DESC"]);
+        const idxGood = findIdx(["GOOD"]);
+        const idxDefect = findIdx(["DEFECT"]);
+        const idxSn = findIdx(["SERIAL", "SN"]);
+        const idxLoc = findIdx(["LOCATION", "LOC"]);
+        const startRow = idxCode !== -1 ? 1 : 0;
+        const out = [];
+        for (let i = startRow; i < lines.length; i++) {
+          const cols = splitRow(lines[i]);
+          const code = cols[idxCode !== -1 ? idxCode : 0] || "";
+          if (!code) continue;
+          const desc = cols[idxDesc !== -1 ? idxDesc : 1] || code;
+          const good = parseInt(cols[idxGood !== -1 ? idxGood : 2] || "0", 10) || 0;
+          const defect = parseInt(cols[idxDefect !== -1 ? idxDefect : 3] || "0", 10) || 0;
+          const rawSn = cols[idxSn !== -1 ? idxSn : 4] || "";
+          const serials = (rawSn && rawSn !== "AVAILABLE" && rawSn !== "NIL" && rawSn !== "-")
+            ? rawSn.split(/[;|]/).map((s) => s.trim()).filter(Boolean)
+            : [];
+          const location = cols[idxLoc !== -1 ? idxLoc : 5] || "";
+          out.push({ code, description: desc, good, defect, location, serials });
+        }
+        return out;
+      }
+
+      document.getElementById("upload-file-input").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const parsed = parseDelimitedText(String(reader.result || ""));
+          uiState.pendingImportRows = parsed;
+          const prev = document.getElementById("upload-preview");
+          const applyBtn = document.getElementById("upload-apply");
+          if (!parsed.length) {
+            prev.textContent = "No valid rows found in file.";
+            applyBtn.disabled = true;
+            return;
+          }
+          applyBtn.disabled = false;
+          prev.innerHTML = `<strong>${parsed.length} rows detected:</strong><br>` +
+            parsed.slice(0, 8).map((r) => `• ${escapeHtml(r.code)} | GOOD:${r.good} | DEFECT:${r.defect} | LOC:${escapeHtml(r.location)}`).join("<br>");
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("upload-apply").addEventListener("click", () => {
+        if (!hasPerm("UPLOAD_EXCEL")) return showToast("No UPLOAD permission");
+        const rows = uiState.pendingImportRows;
+        if (!rows.length) return;
+        const mode = document.getElementById("upload-mode").value;
+        if (mode === "REPLACE") {
+          db.items = rows.map((r, idx) => ({
+            id: "P" + Date.now() + "_" + idx, code: r.code, description: r.description,
+            good: r.good, defect: r.defect, location: r.location, serials: r.serials
+          }));
+        } else {
+          rows.forEach((r, idx) => {
+            const existing = db.items.find((x) => x.code === r.code);
+            if (existing) {
+              existing.description = r.description || existing.description;
+              existing.good = r.good; existing.defect = r.defect;
+              if (r.location) existing.location = r.location;
+              if (r.serials.length) existing.serials = Array.from(new Set([...(existing.serials || []), ...r.serials]));
+            } else {
+              db.items.push({
+                id: "P" + Date.now() + "_" + idx, code: r.code, description: r.description,
+                good: r.good, defect: r.defect, location: r.location, serials: r.serials
+              });
+            }
+          });
+        }
+        persistDb(true);
+        document.getElementById("upload-modal").classList.add("hidden");
+        renderAll();
+        showToast("Imported " + rows.length + " rows");
+      });
+
+      document.getElementById("btn-export-excel").addEventListener("click", () => {
+        if (!hasPerm("DOWNLOAD_EXPORT")) return showToast("No DOWNLOAD / EXPORT permission");
+        const csvEscape = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+        const lines = [];
+        lines.push(["PART CODE", "PART DESCRIPTION", "GOOD", "DEFECT", "SERIAL NO", "LOCATION"].map(csvEscape).join(","));
+        db.items.forEach((it) => {
+          lines.push([it.code, it.description, Number(it.good) || 0, Number(it.defect) || 0, (it.serials || []).join(" | "), it.location].map(csvEscape).join(","));
+        });
+        if (hasPerm("VIEW_LEDGER") && db.ledger.length) {
+          lines.push("");
+          lines.push(["DATE", "TIME", "TYPE", "PART CODE", "PART DESCRIPTION", "BUCKET", "QTY", "SERIAL NO", "PARTY CATEGORY", "PARTY NAME", "MACHINE SL NO", "ENGINEER", "DOCKET", "LOCATION", "USER"].map(csvEscape).join(","));
+          db.ledger.forEach((r) => {
+            lines.push([r.date, r.time, r.type, r.code, r.description, r.bucket, r.qty, (r.serials || []).join(" | "), r.partyCategory, r.partyName, r.machineSl, r.engineer, r.docket, r.location, r.user].map(csvEscape).join(","));
+          });
+        }
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "hsr_stock_register_" + formatDateInput(new Date()) + ".csv";
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Exported CSV");
+      });
+
+      const ACCOUNT_TYPE_PERMS = {
+        ADMIN: allPerms(true),
+        BACKEND: {
+          VIEW_REGISTER: true,
+          VIEW_LEDGER: true,
+          ADD_STOCK: true,
+          MODIFY_STOCK: true,
+          UPDATE_STOCK: true,
+          DELETE_RECORDS: true,
+          UPLOAD_EXCEL: true,
+          DOWNLOAD_EXPORT: true,
+          ADMIN_SETTINGS: false
+        },
+        ENGINEER: {
+          VIEW_REGISTER: true,
+          VIEW_LEDGER: true,
+          ADD_STOCK: false,
+          MODIFY_STOCK: false,
+          UPDATE_STOCK: true,
+          DELETE_RECORDS: false,
+          UPLOAD_EXCEL: false,
+          DOWNLOAD_EXPORT: true,
+          ADMIN_SETTINGS: false
+        },
+        CUSTOM: allPerms(false)
+      };
+
+      function getAccountTypeForUser(u) {
+        if (u && u.accountType && ACCOUNT_TYPE_PERMS[u.accountType]) return u.accountType;
+        if (u && u.perms && u.perms.ADMIN_SETTINGS) return "ADMIN";
+        if (u && u.perms && u.perms.UPLOAD_EXCEL && u.perms.MODIFY_STOCK) return "BACKEND";
+        if (u && u.perms && u.perms.UPDATE_STOCK) return "ENGINEER";
+        return "CUSTOM";
+      }
+
+      function renderPermCheckboxes(selectedMap) {
+        const wrap = document.getElementById("perm-checkboxes");
+        wrap.innerHTML = PERMISSIONS.map((p) => {
+          const checked = selectedMap && selectedMap[p.key] ? "checked" : "";
+          return `<label class="perm-item"><input type="checkbox" data-perm-key="${p.key}" ${checked} /><span>${p.label}</span></label>`;
+        }).join("");
+      }
+
+      const acctTypeSelect = document.getElementById("u-account-type");
+      if (acctTypeSelect) {
+        acctTypeSelect.addEventListener("change", () => {
+          const chosenType = acctTypeSelect.value;
+          const preset = ACCOUNT_TYPE_PERMS[chosenType] || allPerms(false);
+          renderPermCheckboxes(preset);
+        });
+      }
+
+      renderPermCheckboxes(ACCOUNT_TYPE_PERMS.ENGINEER);
+
+      document.getElementById("user-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!hasPerm("ADMIN_SETTINGS")) return showToast("No ADMIN SETTINGS permission");
+        const accountType = (document.getElementById("u-account-type").value || "CUSTOM").toUpperCase();
+        const username = document.getElementById("u-username").value.trim().toUpperCase();
+        const pin = document.getElementById("u-pin").value.trim();
+        if (!username || !pin) return showToast("Username and PIN required");
+        const perms = allPerms(false);
+        document.querySelectorAll("#perm-checkboxes input[type=checkbox]").forEach((cb) => { perms[cb.getAttribute("data-perm-key")] = cb.checked; });
+        const existingIdx = db.users.findIndex((u) => u.username === username);
+        if (existingIdx !== -1) {
+          db.users[existingIdx].accountType = accountType;
+          db.users[existingIdx].pin = pin;
+          db.users[existingIdx].perms = perms;
+          db.users[existingIdx].active = true;
+        } else {
+          db.users.push({ username, accountType, pin, active: true, perms });
+        }
+        persistDb(true);
+        uiState.editingUsername = null;
+        document.getElementById("user-form").reset();
+        if (acctTypeSelect) acctTypeSelect.value = "ENGINEER";
+        renderPermCheckboxes(ACCOUNT_TYPE_PERMS.ENGINEER);
+        renderUsersTable();
+        syncAuthScreen();
+        showToast("Saved " + accountType + " account: " + username);
+      });
+
+      document.getElementById("btn-cancel-user-edit").addEventListener("click", () => {
+        uiState.editingUsername = null;
+        document.getElementById("user-form").reset();
+        if (acctTypeSelect) acctTypeSelect.value = "ENGINEER";
+        renderPermCheckboxes(ACCOUNT_TYPE_PERMS.ENGINEER);
+      });
+
+      function currentUserIsAdmin() {
+        const cur = db.users.find((u) => u.username === uiState.currentUser);
+        return Boolean(cur && (cur.username === "ADMIN" || (cur.perms && cur.perms.ADMIN_SETTINGS)));
+      }
+
+      function populateAdminTargetSelect() {
+        const sel = document.getElementById("admin-target-user");
+        const curWrap = document.getElementById("current-pw-wrap");
+        const curInp = document.getElementById("admin-current-pw");
+        if (!sel) return;
+        const isAdmin = currentUserIsAdmin();
+        const list = isAdmin ? db.users : db.users.filter((u) => u.username === uiState.currentUser);
+        const prev = sel.value;
+        sel.innerHTML = list.map((u) => `<option value="${escapeAttr(u.username)}">${escapeHtml(u.username)}</option>`).join("");
+        if (prev && list.some((x) => x.username === prev)) sel.value = prev;
+        if (curWrap && curInp) {
+          if (isAdmin && sel.value !== uiState.currentUser) {
+            curInp.required = false;
+            curInp.placeholder = "Optional (Admin overwrite enabled)";
+          } else {
+            curInp.required = true;
+            curInp.placeholder = "Enter current password/PIN";
+          }
+        }
+      }
+
+      const targetSelEl = document.getElementById("admin-target-user");
+      if (targetSelEl) {
+        targetSelEl.addEventListener("change", populateAdminTargetSelect);
+      }
+
+      const adminPwForm = document.getElementById("admin-pw-form");
+      if (adminPwForm) {
+        adminPwForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const targetName = (document.getElementById("admin-target-user").value || uiState.currentUser || "").trim().toUpperCase();
+          const currentPw = document.getElementById("admin-current-pw").value;
+          const newPw = document.getElementById("admin-new-pw").value.trim();
+          const fb = document.getElementById("admin-pw-feedback");
+          const acct = db.users.find((u) => u.username === targetName);
+          if (!acct) {
+            showToast("Account not found");
+            return;
+          }
+          const isAdmin = currentUserIsAdmin();
+          if (!isAdmin && targetName !== uiState.currentUser) {
+            showToast("You can only change your own password");
+            return;
+          }
+          const requiresCurrent = !isAdmin || targetName === uiState.currentUser;
+          if (requiresCurrent && String(acct.pin) !== String(currentPw)) {
+            if (fb) fb.textContent = "Current password/PIN does not match.";
+            showToast("Current password/PIN incorrect");
+            return;
+          }
+          if (newPw.length < 4) {
+            if (fb) fb.textContent = "New password/PIN must be at least 4 characters.";
+            showToast("Password/PIN too short");
+            return;
+          }
+          acct.pin = newPw;
+          persistDb(true);
+          adminPwForm.reset();
+          populateAdminTargetSelect();
+          renderUsersTable();
+          if (fb) fb.textContent = (isAdmin && targetName !== uiState.currentUser ? "Admin overwrote password/PIN for " : "Updated password/PIN for ") + targetName + ".";
+          showToast("Password/PIN updated for " + targetName);
+        });
+      }
+
+      function renderUsersTable() {
+        populateAdminTargetSelect();
+        const tbody = document.getElementById("users-tbody");
+        if (!tbody) return;
+        const isAdmin = currentUserIsAdmin();
+        tbody.innerHTML = db.users.map((u) => {
+          const acctType = getAccountTypeForUser(u);
+          const stLabel = u.active !== false ? "ACTIVE" : "OFF";
+          const isSelf = u.username === uiState.currentUser;
+          const isOnlyAdmin = u.username === "ADMIN" && db.users.filter((x) => x.username === "ADMIN").length <= 1;
+          const pwMasked = "•".repeat(Math.max(4, String(u.pin || "").length));
+          return `
+            <tr>
+              <td style="font-weight:800;">${escapeHtml(u.username)}</td>
+              <td style="font-weight:700;font-size:12px;">${escapeHtml(acctType)}</td>
+              <td style="font-family:monospace;font-size:12.5px;">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+                  <span data-pw-display="${escapeAttr(u.username)}" data-revealed="0">${pwMasked}</span>
+                  <button type="button" class="btn-ghost" style="padding:2px 7px;font-size:11px;border-radius:5px;" data-toggle-pw="${escapeAttr(u.username)}">Show</button>
+                </div>
+              </td>
+              <td><span class="status-badge ${u.active !== false ? "st-avail" : "st-empty"}">${stLabel}</span></td>
+              <td>
+                <div class="user-act-stack">
+                  <button type="button" class="btn-ghost" data-edit-user="${escapeAttr(u.username)}" ${isAdmin ? "" : "disabled"}>Edit</button>
+                  <button type="button" class="btn-red" data-del-user="${escapeAttr(u.username)}" ${(!isAdmin || isSelf || isOnlyAdmin) ? "disabled" : ""}>Del</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        tbody.querySelectorAll("[data-toggle-pw]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const uname = btn.getAttribute("data-toggle-pw");
+            const u = db.users.find((x) => x.username === uname);
+            const span = tbody.querySelector(`[data-pw-display="${CSS.escape(uname)}"]`);
+            if (!u || !span) return;
+            const revealed = span.getAttribute("data-revealed") === "1";
+            if (revealed) {
+              span.textContent = "•".repeat(Math.max(4, String(u.pin || "").length));
+              span.setAttribute("data-revealed", "0");
+              btn.textContent = "Show";
+            } else {
+              span.textContent = String(u.pin || "");
+              span.setAttribute("data-revealed", "1");
+              btn.textContent = "Hide";
+            }
+          });
+        });
+
+        tbody.querySelectorAll("[data-edit-user]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const uname = btn.getAttribute("data-edit-user");
+            const u = db.users.find((x) => x.username === uname);
+            if (!u) return;
+            uiState.editingUsername = u.username;
+            const typeVal = getAccountTypeForUser(u);
+            if (acctTypeSelect) acctTypeSelect.value = typeVal;
+            document.getElementById("u-username").value = u.username;
+            document.getElementById("u-pin").value = u.pin;
+            renderPermCheckboxes(u.perms || {});
+            document.getElementById("u-username").focus();
+          });
+        });
+
+        tbody.querySelectorAll("[data-del-user]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const uname = btn.getAttribute("data-del-user");
+            if (uname === uiState.currentUser) return showToast("Cannot delete active user");
+            if (!confirm("Delete user account " + uname + "?")) return;
+            db.users = db.users.filter((x) => x.username !== uname);
+            persistDb(true);
+            renderUsersTable();
+            showToast("User deleted: " + uname);
+          });
+        });
+      }
+
+      document.getElementById("btn-save-cloud-cfg").addEventListener("click", async () => {
+        if (!hasPerm("ADMIN_SETTINGS")) return showToast("No ADMIN SETTINGS permission");
+        db.cloud = {
+          mode: document.getElementById("cfg-cloud-mode").value,
+          url: document.getElementById("cfg-cloud-url").value.trim(),
+          key: document.getElementById("cfg-cloud-key").value.trim()
+        };
+        persistDb(false);
+        if (db.cloud.mode === "REST" && db.cloud.url) {
+          try { await pushToCloud(); showToast("Cloud config saved & synced"); }
+          catch (e) { showToast("Saved config (cloud push failed)"); }
+        } else {
+          setSyncStatus("LOCAL", "local");
+          showToast("Saved local mode");
+        }
+      });
+
+      function renderAll() {
+        const isAdmin = currentUserIsAdmin();
+        const userMgmtSec = document.getElementById("user-management-section");
+        if (userMgmtSec) userMgmtSec.classList.toggle("hidden", !isAdmin);
+        const cloudSec = document.getElementById("cloud-sync-section");
+        if (cloudSec) cloudSec.classList.toggle("hidden", !isAdmin);
+        renderKpis();
+        renderRegisterTable();
+        renderLedgerTable();
+        renderUsersTable();
+        document.getElementById("about-app-version").textContent = APP_META.version;
+        document.getElementById("about-build-number").textContent = APP_META.buildNumber;
+        document.getElementById("cfg-cloud-mode").value = (db.cloud && db.cloud.mode) || "LOCAL";
+        document.getElementById("cfg-cloud-url").value = (db.cloud && db.cloud.url) || "";
+        document.getElementById("cfg-cloud-key").value = (db.cloud && db.cloud.key) || "";
+      }
+
+      function escapeHtml(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function escapeAttr(s) {
+        return escapeHtml(s).replace(/'/g, "&#39;");
+      }
+
+      applyCapsToInputs();
+      const persistedUser = safeGet(PERSIST_SESSION_KEY);
+      const tempUser = sessionGet(TEMP_SESSION_KEY);
+      const restoredSession = persistedUser || tempUser;
+      if (restoredSession && db.users.some((u) => u.username === restoredSession.toUpperCase() && u.active !== false)) {
+        uiState.currentUser = restoredSession.toUpperCase();
+      }
+      syncAuthScreen();
+      if (uiState.currentUser && db.cloud && db.cloud.mode === "REST" && db.cloud.url) {
+        pullFromCloud(true);
+      }
+    })();
+  </script>
+</body>
+</html>
