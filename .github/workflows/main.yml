@@ -29,10 +29,19 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Setup Java JDK
+        id: setup-java
         uses: actions/setup-java@v6
         with:
           distribution: "temurin"
           java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Configure JAVA_HOME to Java 17
+        run: |
+          if [ -n "${{ steps.setup-java.outputs.path }}" ] && [ -d "${{ steps.setup-java.outputs.path }}" ]; then
+            echo "JAVA_HOME=${{ steps.setup-java.outputs.path }}" >> "$GITHUB_ENV"
+          elif [ -d "/usr/lib/jvm/temurin-17-jdk-amd64" ]; then
+            echo "JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64" >> "$GITHUB_ENV"
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -57,12 +66,12 @@ jobs:
             exit 1
           fi
 
-          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          (yes || true) | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
             "build-tools;${ANDROID_BUILD_TOOLS}" \
             "platforms;android-${ANDROID_COMPILE_SDK}"
-          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          (yes || true) | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null 2>&1 || true
 
       - name: Install dependencies
         run: |
@@ -133,6 +142,10 @@ jobs:
           if [ -f "$WRAPPER_PROPS" ]; then
             sed -i "s|^distributionUrl=.*|distributionUrl=https\\://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip|" "$WRAPPER_PROPS"
           fi
+
+          echo "Using JAVA_HOME=$JAVA_HOME"
+          "$JAVA_HOME/bin/java" -version
+          grep "distributionUrl" "$WRAPPER_PROPS" || true
 
       - name: Cache Gradle packages
         uses: actions/cache@v6
