@@ -69,13 +69,13 @@ jobs:
           fi
 
           if [ -f package-lock.json ]; then
-            npm ci
+            npm ci --legacy-peer-deps
           else
-            npm install
+            npm install --legacy-peer-deps
           fi
 
           if ! node -e "const p=require('./package.json'); const d={...(p.dependencies||{}),...(p.devDependencies||{})}; process.exit(d['@capacitor/android']?0:1)"; then
-            npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
+            npm install --no-audit --no-fund --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android
           fi
 
       - name: Prepare web assets & sync Capacitor Android
@@ -84,7 +84,7 @@ jobs:
             npm run build
           fi
 
-          # Ensure Capacitor has a webDir (defaults to www) if index.html is at root or in a subfolder
+          # Ensure Capacitor has a webDir (defaults to www)
           if [ ! -d www ]; then
             mkdir -p www
             if [ -f index.html ]; then
