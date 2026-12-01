@@ -1,0 +1,106 @@
+name: Build HSR Web & Capacitor Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Java 17 for Android builds
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          elif [ -f yarn.lock ]; then
+            yarn install --frozen-lockfile
+          elif [ -f pnpm-lock.yaml ]; then
+            pnpm install --frozen-lockfile
+          else
+            npm install
+          fi
+
+      - name: Sync web assets to www/
+        run: |
+          mkdir -p www assets
+          cp -f index.html www/index.html
+          if [ -f assets/hsr-icon.png ]; then
+            cp -f assets/hsr-icon.png www/assets/hsr-icon.png 2>/dev/null || true
+          fi
+
+      - name: Verify Cloud Backend syntax
+        run: |
+          if [ -f cloud-backend/server.js ]; then
+            node --check cloud-backend/server.js
+          fi
+
+      - name: Initialize Android platform if missing and sync Capacitor
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Apply HSR app icon & app name to Android
+        run: |
+          python3 - << 'PY'
+          import os, shutil
+          icon_src = "assets/hsr-icon.png"
+          if os.path.exists(icon_src):
+              for root, dirs, files in os.walk("android/app/src/main/res"):
+                  for fname in files:
+                      if fname in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                          shutil.copy2(icon_src, os.path.join(root, fname))
+          strings_path = "android/app/src/main/res/values/strings.xml"
+          if os.path.exists(strings_path):
+              with open(strings_path, "r", encoding="utf-8") as f:
+                  txt = f.read()
+              txt = txt.replace(">Stock IN OUT Register<", ">HSR<")
+              with open(strings_path, "w", encoding="utf-8") as f:
+                  f.write(txt)
+          PY
+
+      - name: Auto-increment build version & update Settings About
+        run: node scripts/bump-version.js
+
+      - name: Re-sync www/ after version stamp
+        run: cp -f index.html www/index.html
+
+      - name: Assemble Android Debug APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Upload HSR Android APK & bundle artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hsr-register-android-and-web
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            version.json
+            index.html
+            www/index.html
+            assets/hsr-icon.png
+            capacitor.config.json
+            package.json
+            cloud-backend/server.js
+          if-no-files-found: ignore
