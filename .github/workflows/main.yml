@@ -37,6 +37,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html www/index.html
+          if [ -d "assets" ]; then cp -r assets www/; fi
 
       - name: Add Android platform if missing
         run: |
@@ -46,6 +47,21 @@ jobs:
 
       - name: Sync Capacitor Android
         run: npx cap sync android
+
+      - name: Set Android App Launcher Icon
+        run: |
+          if [ -f "assets/hsr-icon.png" ]; then
+            sudo apt-get update && sudo apt-get install -y imagemagick
+            rm -rf android/app/src/main/res/mipmap-anydpi-v26
+            for density in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+              dir="android/app/src/main/res/mipmap-${density%%:*}"
+              size="${density##*:}"
+              mkdir -p "$dir"
+              convert assets/hsr-icon.png -resize "${size}x${size}" "$dir/ic_launcher.png"
+              convert assets/hsr-icon.png -resize "${size}x${size}" "$dir/ic_launcher_round.png"
+              convert assets/hsr-icon.png -resize "${size}x${size}" "$dir/ic_launcher_foreground.png"
+            done
+          fi
 
       - name: Grant execute permission for Gradle
         run: chmod +x android/gradlew
