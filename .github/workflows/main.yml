@@ -64,33 +64,54 @@ jobs:
 
       - name: Install dependencies
         run: |
-          if [ -f package.json ]; then
-            if [ -f package-lock.json ]; then
-              npm ci
-            else
-              npm install
-            fi
-          else
-            echo "No package.json found at repository root; skipping npm install"
+          if [ ! -f package.json ]; then
+            npm init -y
           fi
 
-      - name: Build web assets & sync Capacitor Android
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+          if ! node -e "const p=require('./package.json'); const d={...(p.dependencies||{}),...(p.devDependencies||{})}; process.exit(d['@capacitor/android']?0:1)"; then
+            npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
+          fi
+
+      - name: Prepare web assets & sync Capacitor Android
         run: |
-          if [ -f package.json ] && node -e "const p = require('./package.json'); process.exit(p.scripts && p.scripts.build ? 0 : 1)"; then
+          if node -e "const p = require('./package.json'); process.exit(p.scripts && p.scripts.build ? 0 : 1)"; then
             npm run build
-          else
-            echo "No build script in package.json; skipping npm run build"
           fi
 
-          if [ ! -d android ] && [ -f package.json ]; then
+          # Ensure Capacitor has a webDir (defaults to www) if index.html is at root or in a subfolder
+          if [ ! -d www ]; then
+            mkdir -p www
+            if [ -f index.html ]; then
+              cp index.html www/index.html
+            elif [ ! -f www/index.html ]; then
+              echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>App</title></head><body><h1>Capacitor App</h1></body></html>' > www/index.html
+            fi
+          fi
+
+          # Create minimal capacitor.config.json if none exists
+          if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ] && [ ! -f capacitor.config.js ]; then
+            APP_NAME=$(node -e "const p=require('./package.json'); console.log((p.name||'CapacitorApp').replace(/[^a-zA-Z0-9 _-]/g,'')||'CapacitorApp')")
+            APP_ID=$(node -e "const p=require('./package.json'); const slug=(p.name||'capacitorapp').toLowerCase().replace(/[^a-z0-9]/g,'')||'capacitorapp'; console.log('com.example.'+slug)")
+            cat > capacitor.config.json <<EOF
+          {
+            "appId": "${APP_ID}",
+            "appName": "${APP_NAME}",
+            "webDir": "www"
+          }
+          EOF
+          fi
+
+          if [ ! -d android ]; then
             npx cap add android
           fi
 
-          if [ -d android ]; then
-            npx cap sync android
-          else
-            echo "No android project found; skipping npx cap sync android"
-          fi
+          npx cap sync android
 
       - name: Cache Gradle packages
         uses: actions/cache@v6
