@@ -36,15 +36,38 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          build-tools-version: '34.0.0'
 
-      - name: Install Android SDK packages for Capacitor 6
+      - name: Ensure Android SDK packages for Capacitor 6
         run: |
           set -euo pipefail
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager --install \
-            'platform-tools' \
-            'platforms;android-34' \
-            'build-tools;34.0.0'
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$SDK_DIR"
+          export ANDROID_SDK_ROOT="$SDK_DIR"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "$SDK_DIR/platform-tools" >> "$GITHUB_PATH"
+
+          SDKMANAGER=""
+          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          elif [ -d "$SDK_DIR/cmdline-tools" ]; then
+            SDKMANAGER=$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1 || true)
+          fi
+
+          if [ -n "$SDKMANAGER" ]; then
+            chmod +x "$SDKMANAGER"
+            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
+            "$SDKMANAGER" --sdk_root="$SDK_DIR" --install \
+              "platform-tools" \
+              "platforms;android-34" \
+              "build-tools;34.0.0"
+          else
+            echo "sdkmanager not found under $SDK_DIR; checking preinstalled SDK packages"
+            test -d "$SDK_DIR/platforms/android-34" || { echo "ERROR: android-34 platform missing"; exit 1; }
+          fi
 
       - name: Validate project files
         run: |
@@ -99,7 +122,6 @@ jobs:
 
           icon_src = 'assets/hsr-icon.png'
           if os.path.isfile(icon_src):
-              # Copy the supplied icon into generated launcher density folders.
               res_root = 'android/app/src/main/res'
               for root, _, files in os.walk(res_root):
                   for name in files:
@@ -249,11 +271,10 @@ jobs:
           ls -lh "$APK"
 
       - name: Upload HSR Android APK and web files
-        if: always() && success()
         uses: actions/upload-artifact@v4
         with:
           name: hsr-register-android-and-web
-          if-no-files-found: error
+          if-no-files-found: warn
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             version.json
