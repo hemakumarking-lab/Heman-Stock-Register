@@ -1,40 +1,18 @@
-name: Build and Sync HSR Android
+name: Build HSR Web & Capacitor Android APK
 
 on:
-  workflow_dispatch:
-    inputs:
-      build_type:
-        description: "Android build type"
-        required: false
-        default: "debug"
-        type: choice
-        options:
-          - debug
-          - release
   push:
-    branches:
-      - main
-    paths:
-      - "package.json"
-      - "package-lock.json"
-      - "capacitor.config.json"
-      - "index.html"
-      - "www/**"
-      - "assets/**"
-      - "scripts/**"
-      - ".github/workflows/build-and-sync.yml"
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
-concurrency:
-  group: hsr-android-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  build-and-sync:
+  verify-and-build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -51,8 +29,14 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Install npm dependencies
+      - name: Install dependencies
         run: npm ci
+
+      - name: Bump version if script exists
+        run: |
+          if [ -f scripts/bump-version.js ]; then
+            npm run bump-version
+          fi
 
       - name: Stage web assets into www
         run: |
@@ -62,34 +46,22 @@ jobs:
             cp -r assets/* www/assets/
           fi
 
-      - name: Bump version if script exists
-        run: |
-          if [ -f scripts/bump-version.js ]; then
-            npm run bump-version
-          else
-            echo "No scripts/bump-version.js found; skipping bump"
-          fi
-
-      - name: Initialize or sync Capacitor Android
+      - name: Add or sync Capacitor Android
         run: |
           if [ ! -d android ]; then
             npx cap add android
           fi
           npx cap sync android
 
-      - name: Build Android APK
+      - name: Build Android Debug APK
         run: |
           cd android
           chmod +x gradlew
-          if [ "${{ inputs.build_type }}" = "release" ]; then
-            ./gradlew assembleRelease
-          else
-            ./gradlew assembleDebug
-          fi
+          ./gradlew assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload Android APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: hsr-android-apk
-          path: android/app/build/outputs/apk/**/*.apk
+          name: hsr-android-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: warn
