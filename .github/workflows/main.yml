@@ -27,6 +27,13 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          cmdline-version: "16.0"
+          build-tools-version: "34.0.0"
+          platforms-version: "android-34"
+          emulator-build-tools-version: ""
+          system-images: ""
+          packages: "platform-tools;platforms;android-34;build-tools;34.0.0"
 
       - name: Install dependencies
         run: |
@@ -64,7 +71,7 @@ jobs:
       - name: Apply HSR app icon, app name & Android gesture support
         run: |
           python3 - << 'PY'
-          import os, shutil, re
+          import os, shutil
           icon_src = "assets/hsr-icon.png"
           if os.path.exists(icon_src):
               for root, dirs, files in os.walk("android/app/src/main/res"):
