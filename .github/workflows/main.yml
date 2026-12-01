@@ -17,7 +17,7 @@ jobs:
     env:
       ANDROID_COMPILE_SDK: "35"
       ANDROID_BUILD_TOOLS: "35.0.0"
-      GRADLE_VERSION: "8.11.1"
+      GRADLE_VERSION: "8.12"
       JAVA_VERSION: "21"
       NODE_VERSION: "24"
       ANDROID_HOME: "/usr/local/lib/android/sdk"
@@ -139,9 +139,13 @@ jobs:
 
           chmod +x "$ANDROID_DIR/gradlew"
 
-          # Upgrade Gradle wrapper so it supports Java 21 class files (major version 65)
-          (cd "$ANDROID_DIR" && ./gradlew wrapper --gradle-version "${GRADLE_VERSION}" --distribution-type bin --stacktrace)
-          (cd "$ANDROID_DIR" && ./gradlew assembleDebug --stacktrace)
+          # Pin gradle-wrapper.properties directly to the target Gradle version and stop stale daemons
+          WRAPPER_PROPS="$ANDROID_DIR/gradle/wrapper/gradle-wrapper.properties"
+          if [ -f "$WRAPPER_PROPS" ]; then
+            sed -i "s|^distributionUrl=.*|distributionUrl=https\\://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip|" "$WRAPPER_PROPS"
+          fi
+
+          (cd "$ANDROID_DIR" && ./gradlew --stop && ./gradlew assembleDebug --stacktrace)
           echo "ANDROID_PROJECT_DIR=$ANDROID_DIR" >> "$GITHUB_ENV"
 
       - name: Upload Debug APK artifact
