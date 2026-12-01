@@ -18,10 +18,11 @@ jobs:
       ANDROID_COMPILE_SDK: "35"
       ANDROID_BUILD_TOOLS: "35.0.0"
       GRADLE_VERSION: "8.12"
-      JAVA_VERSION: "21"
+      JAVA_VERSION: "17"
       NODE_VERSION: "24"
       ANDROID_HOME: "/usr/local/lib/android/sdk"
       ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
+      GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
     steps:
       - name: Checkout repository
@@ -85,7 +86,6 @@ jobs:
             npm run build
           fi
 
-          # Ensure Capacitor has a webDir (defaults to www)
           if [ ! -d www ]; then
             mkdir -p www
             if [ -f index.html ]; then
@@ -95,7 +95,6 @@ jobs:
             fi
           fi
 
-          # Create minimal capacitor.config.json if none exists
           if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ] && [ ! -f capacitor.config.js ]; then
             APP_NAME=$(node -e "const p=require('./package.json'); console.log((p.name||'CapacitorApp').replace(/[^a-zA-Z0-9 _-]/g,'')||'CapacitorApp')")
             APP_ID=$(node -e "const p=require('./package.json'); const slug=(p.name||'capacitorapp').toLowerCase().replace(/[^a-z0-9]/g,'')||'capacitorapp'; console.log('com.example.'+slug)")
@@ -114,18 +113,7 @@ jobs:
 
           npx cap sync android
 
-      - name: Cache Gradle packages
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ env.GRADLE_VERSION }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-${{ env.GRADLE_VERSION }}-
-            ${{ runner.os }}-gradle-
-
-      - name: Build Debug APK
+      - name: Prepare Android Gradle configuration
         run: |
           ANDROID_DIR="android"
           if [ ! -d "$ANDROID_DIR" ]; then
@@ -137,16 +125,30 @@ jobs:
             exit 1
           fi
 
-          chmod +x "$ANDROID_DIR/gradlew"
+          echo "ANDROID_PROJECT_DIR=$ANDROID_DIR" >> "$GITHUB_ENV"
 
-          # Pin gradle-wrapper.properties directly to the target Gradle version and stop stale daemons
+          rm -rf ~/.gradle/wrapper/dists
+
           WRAPPER_PROPS="$ANDROID_DIR/gradle/wrapper/gradle-wrapper.properties"
           if [ -f "$WRAPPER_PROPS" ]; then
             sed -i "s|^distributionUrl=.*|distributionUrl=https\\://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip|" "$WRAPPER_PROPS"
           fi
 
-          (cd "$ANDROID_DIR" && ./gradlew --stop && ./gradlew assembleDebug --stacktrace)
-          echo "ANDROID_PROJECT_DIR=$ANDROID_DIR" >> "$GITHUB_ENV"
+      - name: Cache Gradle packages
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ env.GRADLE_VERSION }}-jdk${{ env.JAVA_VERSION }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-${{ env.GRADLE_VERSION }}-jdk${{ env.JAVA_VERSION }}-
+            ${{ runner.os }}-gradle-
+
+      - name: Build Debug APK
+        run: |
+          chmod +x "${{ env.ANDROID_PROJECT_DIR }}/gradlew"
+          (cd "${{ env.ANDROID_PROJECT_DIR }}" && ./gradlew assembleDebug --no-daemon --stacktrace)
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
