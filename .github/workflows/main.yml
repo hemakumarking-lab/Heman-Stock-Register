@@ -37,8 +37,7 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          api-level: 34
-          build-tools-version: '34.0.0'
+          accept-android-sdk-licenses: true
 
       - name: Ensure Android SDK packages for Capacitor 6
         run: |
@@ -60,14 +59,13 @@ jobs:
           if [ -n "$SDKMANAGER" ]; then
             chmod +x "$SDKMANAGER"
             yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
-            "$SDKMANAGER" --sdk_root="$SDK_DIR" --install \
+            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --install \
               "platform-tools" \
               "platforms;android-34" \
-              "build-tools;34.0.0"
-          else
-            echo "sdkmanager not found under $SDK_DIR; checking preinstalled SDK packages"
-            test -d "$SDK_DIR/platforms/android-34" || { echo "ERROR: android-34 platform missing"; exit 1; }
+              "build-tools;34.0.0" || true
           fi
+
+          test -d "$SDK_DIR/platforms/android-34" || { echo "ERROR: android-34 platform missing under $SDK_DIR"; exit 1; }
 
       - name: Validate project files
         run: |
