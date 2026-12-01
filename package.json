@@ -9,8 +9,11 @@
     "cap:android": "npx cap add android && npx cap sync android && npx cap open android",
     "cap:sync": "npx cap sync"
   },
-  "devDependencies": {
-    "@capacitor/cli": "^6.0.0",
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
     "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
   }
 }
