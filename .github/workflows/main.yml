@@ -28,8 +28,10 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Ensure Capacitor Android is installed
-        run: npm install @capacitor/android
+      - name: Ensure Capacitor Android matches Core version
+        run: |
+          CORE_VER=$(node -p "require('./node_modules/@capacitor/core/package.json').version.split('.')[0]")
+          npm install @capacitor/android@^${CORE_VER}.0.0
 
       - name: Sync web assets to www
         run: |
