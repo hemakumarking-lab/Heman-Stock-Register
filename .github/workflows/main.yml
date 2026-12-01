@@ -1,5 +1,4 @@
 name: Build HSR Web & Capacitor Android APK
-
 on:
   push:
     branches: [ main, master ]
