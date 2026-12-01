@@ -1,4 +1,4 @@
-name: Build HSR Web & Capacitor Android APK
+Build HSR Web & Capacitor Android APK
 
 on:
   push:
