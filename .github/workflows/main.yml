@@ -1,3 +1,67 @@
+name: Build HSR Web & Capacitor Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build HSR Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      # This project has no package-lock.json, so do not use npm ci or npm cache.
+      # Pin all Capacitor packages to the same v6 release.
+      - name: Install matching Capacitor dependencies
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund \
+            @capacitor/core@6.2.4 \
+            @capacitor/cli@6.2.4 \
+            @capacitor/android@6.2.4
+
+      - name: Prepare web assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p www/assets
+          cp index.html www/index.html
+          if [ -f assets/hsr-icon.png ]; then
+            cp assets/hsr-icon.png www/assets/hsr-icon.png
+          fi
+
+      - name: Verify cloud backend syntax
+        shell: bash
+        run: |
+          if [ -f cloud-backend/server.js ]; then
+            node --check cloud-backend/server.js
+          fi
 
       - name: Add Android platform if needed
         shell: bash
