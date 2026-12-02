@@ -90,25 +90,78 @@
 
     .hidden { display: none !important; }
 
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    :root {
+      --ease-spring: cubic-bezier(0.2, 0.9, 0.25, 1);
+      --ease-decel: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-press: cubic-bezier(0.32, 0.72, 0, 1);
     }
-    @keyframes pageEnter {
-      from { opacity: 0; transform: translateX(16px); }
-      to { opacity: 1; transform: translateX(0); }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.99); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes pageEnterForward {
+      from { opacity: 0; transform: translate3d(24px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes pageEnterBackward {
+      from { opacity: 0; transform: translate3d(-24px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
     @keyframes popScale {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
+      from { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.95); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
     }
     @keyframes logoFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -4px, 0); }
     }
 
     .animate-view {
-      animation: pageEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+      animation: pageEnterForward 0.26s var(--ease-spring) both;
+    }
+    .animate-view.nav-back {
+      animation: pageEnterBackward 0.24s var(--ease-spring) both;
+    }
+
+    /* Interactive Android Swipe-Back Visual Edge Indicator */
+    .swipe-back-indicator {
+      position: fixed;
+      top: 50%;
+      transform: translate3d(0, -50%, 0);
+      width: 38px;
+      height: 54px;
+      border-radius: 19px;
+      background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: 0 10px 26px rgba(2, 132, 199, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      z-index: 90;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s var(--ease-decel);
+      will-change: transform, opacity;
+    }
+    .swipe-back-indicator.left-edge {
+      left: max(8px, env(safe-area-inset-left));
+    }
+    .swipe-back-indicator.right-edge {
+      right: max(8px, env(safe-area-inset-right));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
 
     input, select, textarea {
@@ -170,21 +223,23 @@
 
     button {
       font-family: inherit;
-      font-size: 14px;
+      font-size: clamp(12.5px, 0.35vw + 11.8px, 14.5px);
       font-weight: 700;
       border: 1px solid transparent;
       border-radius: 11px;
       padding: 10px 14px;
-      min-height: 40px;
+      min-height: 42px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.12s ease, filter 0.15s ease, background-color 0.15s ease;
+      touch-action: manipulation;
+      will-change: transform;
+      transition: transform 0.16s var(--ease-press), filter 0.18s var(--ease-decel), background-color 0.18s var(--ease-decel), box-shadow 0.18s var(--ease-decel);
     }
-    button:hover:not(:disabled) { filter: brightness(1.04); }
-    button:active:not(:disabled) { transform: scale(0.97); }
+    button:hover:not(:disabled) { filter: brightness(1.05); box-shadow: 0 4px 12px rgba(2, 6, 23, 0.12); }
+    button:active:not(:disabled) { transform: scale(0.96); filter: brightness(0.98); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-primary { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; }
@@ -407,34 +462,37 @@
       flex-shrink: 0;
     }
 
-    /* Navigation Tabs */
+    /* Navigation Tabs (Single-line on all screen sizes) */
     .nav-tabs {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: stretch;
-      gap: clamp(8px, 1.2vw, 14px);
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 12px;
+      width: 100%;
     }
     .nav-tabs .pill {
-      padding: clamp(12px, 1.4vw, 15px) clamp(16px, 2vw, 24px);
-      font-size: clamp(14.5px, 1.1vw, 16px);
+      padding: 10px 10px;
+      font-size: clamp(12px, 3.1vw, 15px);
       font-weight: 800;
-      border-radius: 13px;
+      border-radius: 12px;
       border: 1.5px solid var(--line);
       background: var(--pill-bg);
       color: var(--ink);
       box-shadow: var(--shadow-sm);
-      flex: 1 1 220px;
-      max-width: 440px;
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
     }
     .nav-tabs .pill.active {
       background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%);
       color: #ffffff;
       border-color: transparent;
       box-shadow: 0 8px 20px -6px rgba(2, 132, 199, 0.45);
-    }
-    @media (max-width: 640px) {
-      .nav-tabs .pill { max-width: 100%; width: 100%; }
     }
 
     .pill {
@@ -478,13 +536,13 @@
     }
     .filter-pills { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 
-    /* Dynamic Configurable Stock Register Table */
+    /* Dynamic Configurable Stock Register Table (Scrollable list with sticky header) */
     .table-wrap {
       display: block;
       width: 100%;
       max-width: 100%;
-      overflow-x: auto;
-      overflow-y: visible;
+      max-height: clamp(320px, 56dvh, 620px);
+      overflow: auto;
       -webkit-overflow-scrolling: touch;
       border: 1px solid var(--line);
       border-radius: 12px;
@@ -493,19 +551,23 @@
     }
     table.sheet {
       width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       table-layout: fixed;
     }
 
     table.sheet th {
-      position: relative;
+      position: sticky;
+      top: 0;
+      z-index: 6;
       background: linear-gradient(180deg, var(--hdr-top) 0%, var(--hdr-bot) 100%);
       color: #ffffff;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       letter-spacing: 0.02em;
-      border: 1px solid var(--hdr-border);
-      padding: 10px 8px;
+      border-right: 1px solid var(--hdr-border);
+      border-bottom: 1.5px solid var(--hdr-border);
+      padding: 8px 6px;
       text-align: center;
       vertical-align: middle;
       white-space: nowrap;
@@ -560,9 +622,10 @@
     }
 
     table.sheet td {
-      border: 1px solid var(--line);
-      padding: 10px 8px;
-      font-size: 14px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 6px 6px;
+      font-size: 13px;
       color: var(--ink);
       vertical-align: middle;
       white-space: normal;
@@ -575,15 +638,24 @@
 
     .code-cell {
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13px;
+      line-height: 1.25;
       text-align: center;
       cursor: pointer;
     }
+    .code-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      margin-top: 3px;
+    }
     .desc-cell {
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--ink);
-      line-height: 1.38;
+      line-height: 1.28;
       text-align: left;
       cursor: pointer;
     }
@@ -591,59 +663,61 @@
       text-align: center;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      padding-left: 4px !important;
-      padding-right: 4px !important;
-      font-size: 15px !important;
+      padding-left: 3px !important;
+      padding-right: 3px !important;
+      font-size: 13.5px !important;
     }
     .loc-cell {
       text-align: center;
       font-weight: 800;
       color: var(--ink);
-      padding-left: 4px !important;
-      padding-right: 4px !important;
-      font-size: 14px !important;
+      padding-left: 3px !important;
+      padding-right: 3px !important;
+      font-size: 12.5px !important;
     }
     .sn-chip {
       display: inline-block;
       max-width: 100%;
-      margin-top: 4px;
-      padding: 3px 7px;
-      border-radius: 6px;
-      font-size: 11px;
+      margin-top: 0;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 10px;
+      line-height: 1.25;
       font-weight: 700;
       background: var(--accent-soft);
       color: var(--accent-ink);
-      border: 1px solid rgba(2, 132, 199, 0.3);
+      border: 1px solid rgba(2, 132, 199, 0.28);
       word-break: break-word;
     }
     .status-badge {
       display: inline-block;
-      margin-top: 4px;
-      padding: 3px 7px;
-      border-radius: 6px;
-      font-size: 11px;
+      margin-top: 0;
+      padding: 1.5px 5px;
+      border-radius: 5px;
+      font-size: 10px;
+      line-height: 1.25;
       font-weight: 800;
       letter-spacing: 0.02em;
     }
     .st-avail { background: var(--in-bg); color: var(--in-ink); }
     .st-empty { background: var(--out-bg); color: var(--out-ink); }
 
-    /* Larger Touch-Friendly IN / OUT Buttons */
+    /* Compact Touch-Friendly IN / OUT Buttons */
     .io-pair {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 7px;
+      gap: 5px;
       width: 100%;
     }
     .io-pair button {
       width: 100%;
       min-width: 0;
-      min-height: 44px;
-      padding: 10px 6px;
-      font-size: 13.5px;
+      min-height: 36px;
+      padding: 6px 4px;
+      font-size: 12px;
       font-weight: 900;
-      letter-spacing: 0.03em;
-      border-radius: 9px;
+      letter-spacing: 0.02em;
+      border-radius: 8px;
     }
     .btn-in { background: #65a30d; color: #ffffff; border: 1px solid #4d7c0f; }
     .btn-out { background: #ef4444; color: #ffffff; border: 1px solid #b91c1c; }
@@ -909,23 +983,52 @@
     }
     .ledger-date-filter-bar {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      margin-bottom: 12px;
+      justify-content: flex-start;
+      gap: 6px;
+      padding: 7px 8px;
+      margin-bottom: 10px;
       background: var(--card-alt);
       border: 1px solid var(--line);
       border-radius: 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .ledger-date-filter-bar::-webkit-scrollbar { display: none; }
+    .ledger-date-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .ledger-date-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
     }
     .ledger-date-select {
       width: auto;
-      min-height: 36px;
-      padding: 6px 10px;
-      font-size: 13px;
+      min-width: 82px;
+      max-width: 118px;
+      min-height: 34px;
+      padding: 4px 6px;
+      font-size: 11.5px;
       font-weight: 800;
-      border-radius: 9px;
+      border-radius: 8px;
+    }
+    .ledger-date-input {
+      width: auto !important;
+      min-width: 0;
+      max-width: 112px;
+      min-height: 34px !important;
+      padding: 4px 5px !important;
+      font-size: 11px !important;
+      border-radius: 8px;
     }
 
     /* Modals */
@@ -1044,6 +1147,64 @@
       text-align: center;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
+
+    /* Cross-Resolution Android Display & Layout Optimization (Compact/Fold Cover -> Standard -> Large/Tablet/Landscape) */
+    .container {
+      max-width: min(1520px, 100vw);
+      margin: 0 auto;
+      padding: clamp(10px, 1.8vw, 22px) max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      width: 100%;
+    }
+    .panel, .settings-card, .modal-box, .login-card {
+      transition: background-color 0.22s var(--ease-decel), border-color 0.22s var(--ease-decel), box-shadow 0.22s var(--ease-decel);
+    }
+    .kpi-card {
+      transition: transform 0.18s var(--ease-spring), box-shadow 0.2s var(--ease-decel), border-color 0.2s var(--ease-decel);
+    }
+    .kpi-card:hover {
+      transform: translate3d(0, -2px, 0);
+      box-shadow: var(--shadow-md);
+    }
+    .pill, .settings-tab-btn {
+      transition: transform 0.15s var(--ease-press), background-color 0.18s var(--ease-decel), color 0.18s var(--ease-decel), border-color 0.18s var(--ease-decel), box-shadow 0.18s var(--ease-decel);
+    }
+    .pill:active:not(:disabled), .settings-tab-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    /* Ultra-compact / Fold cover displays (<= 360dp width) */
+    @media (max-width: 360px) {
+      .topbar-inner { gap: 6px; }
+      .actions-bar { gap: 5px; }
+      .actions-bar .btn-sm { padding: 6px 8px; font-size: 11.5px; min-height: 34px; }
+      .nav-tabs { gap: 5px; }
+      .nav-tabs .pill { padding: 8px 6px; font-size: 11px; border-radius: 10px; }
+      .kpi-grid { gap: 6px; }
+      .kpi-card { padding: 9px 10px; border-radius: 12px; }
+      .modal-box { padding: 14px 12px; border-radius: 14px; }
+    }
+
+    /* Short viewport / split-screen / landscape phones */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .topbar { position: static; }
+      .login-wrap { padding-top: 10px; padding-bottom: 10px; }
+      .login-card { padding: 16px; }
+      .table-wrap { max-height: 52dvh; }
+      .modal-box { max-height: 94dvh; }
+    }
+
+    /* Large phones, foldables unfolded & tablets (>= 820dp) */
+    @media (min-width: 820px) {
+      .nav-tabs { max-width: 680px; }
+      .modal-box { max-width: 660px; }
+      .table-wrap { max-height: clamp(380px, 62dvh, 720px); }
+    }
+
+    /* High-DPI / OLED displays */
+    @media (-webkit-min-device-pixel-ratio: 2.5), (min-resolution: 400dpi) {
+      table.sheet th, table.sheet td { border-width: 0.75px; }
+    }
+
   </style>
 </head>
 <body>
@@ -1181,9 +1342,9 @@
             </div>
           </div>
           <div class="ledger-date-filter-bar" id="ledger-date-filter">
-            <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
-              <label for="ledger-date-range-select" style="font-size:12px;font-weight:800;color:var(--muted);">DATE RANGE</label>
-              <select id="ledger-date-range-select" class="ledger-date-select" aria-label="Ledger Date Range">
+            <div class="ledger-date-group">
+              <label for="ledger-date-range-select" class="ledger-date-label">RANGE</label>
+              <select id="ledger-date-range-select" class="ledger-date-select" aria-label="Ledger Range">
                 <option value="ALL">All Dates</option>
                 <option value="TODAY">Today</option>
                 <option value="YESTERDAY">Yesterday</option>
@@ -1192,11 +1353,11 @@
                 <option value="CUSTOM">Custom Range</option>
               </select>
             </div>
-            <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;">
-              <label for="ledger-date-from" style="font-size:12px;font-weight:800;color:var(--muted);">FROM</label>
-              <input id="ledger-date-from" type="date" style="width:auto;min-height:36px;padding:6px 10px;font-size:13px;" />
-              <label for="ledger-date-to" style="font-size:12px;font-weight:800;color:var(--muted);">TO</label>
-              <input id="ledger-date-to" type="date" style="width:auto;min-height:36px;padding:6px 10px;font-size:13px;" />
+            <div class="ledger-date-group">
+              <label for="ledger-date-from" class="ledger-date-label">FROM</label>
+              <input id="ledger-date-from" type="date" class="ledger-date-input" />
+              <label for="ledger-date-to" class="ledger-date-label">TO</label>
+              <input id="ledger-date-to" type="date" class="ledger-date-input" />
             </div>
           </div>
 
@@ -1820,6 +1981,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
     </div>
   </div>
 
+    <div id="swipe-back-indicator" class="swipe-back-indicator left-edge" aria-hidden="true">←</div>
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -2972,14 +3134,32 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           vLed.classList.add("hidden");
           noAccess.classList.add("hidden");
 
+          const kpiGridEl = document.querySelector(".kpi-grid");
           if (uiState.activeTab === "register" && hasPerm("VIEW_REGISTER")) {
+            if (kpiGridEl) kpiGridEl.classList.remove("hidden");
             vReg.classList.remove("hidden");
           } else if (uiState.activeTab === "ledger" && hasPerm("VIEW_LEDGER")) {
+            if (kpiGridEl) kpiGridEl.classList.add("hidden");
             vLed.classList.remove("hidden");
           } else {
+            if (kpiGridEl) kpiGridEl.classList.remove("hidden");
             noAccess.classList.remove("hidden");
           }
         }
+
+      function isSettingsPanelPermitted(panel) {
+        if (!panel) return false;
+        const pKey = panel.getAttribute("data-settings-panel");
+        const panelId = panel.id || "";
+        if (cloudOnly) return pKey === "cloud";
+        if (panelId === "mandatory-fields-section") return isAdmin;
+        if (panelId === "theme-backup-section") return true;
+        if (panelId === "user-management-section") return isAdmin;
+        if (panelId === "admin-password-section") return true;
+        if (panelId === "admin-email-report-section") return isAdmin;
+        if (panelId === "cloud-sync-section") return isAdmin || hasPerm("CLOUD_CONFIG");
+        return true;
+      }
 
       function getAllowedSettingsTabs() {
         const cloudOnly = isCloudOnlyUser();
@@ -3005,7 +3185,8 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         });
         document.querySelectorAll("[data-settings-panel]").forEach((panel) => {
           const pKey = panel.getAttribute("data-settings-panel");
-          panel.classList.toggle("hidden", pKey !== chosen);
+          const shouldShow = (pKey === chosen) && isSettingsPanelPermitted(panel);
+          panel.classList.toggle("hidden", !shouldShow);
         });
       }
 
@@ -3016,19 +3197,6 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       });
 
         applySettingsTab(uiState.settingsTab);
-        // Keep permitted cards visible within their selected settings tab
-        const mandSec = document.getElementById("mandatory-fields-section");
-        if (mandSec) mandSec.classList.toggle("hidden", !isAdmin || cloudOnly);
-        const themeSec = document.getElementById("theme-backup-section");
-        if (themeSec) themeSec.classList.toggle("hidden", cloudOnly);
-        const userMgmtSec = document.getElementById("user-management-section");
-        if (userMgmtSec) userMgmtSec.classList.toggle("hidden", !isAdmin || cloudOnly);
-        const pwSec = document.getElementById("admin-password-section");
-        if (pwSec) pwSec.classList.toggle("hidden", cloudOnly);
-        const emailRepSec = document.getElementById("admin-email-report-section");
-        if (emailRepSec) emailRepSec.classList.toggle("hidden", !isAdmin || cloudOnly);
-        const cloudSec = document.getElementById("cloud-sync-section");
-        if (cloudSec) cloudSec.classList.toggle("hidden", !(isAdmin || hasPerm("CLOUD_CONFIG")));
 
         // Hide Backup/Restore buttons if user lacks DOWNLOAD_EXPORT / UPLOAD_EXCEL (unless Admin)
         const btnBackup = document.getElementById("btn-backup-all");
@@ -3047,7 +3215,23 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         renderAll();
       }
 
-      function navigateToTab(targetTab, pushHistory = true) {
+      function replayViewAnimation(direction = "forward") {
+        const targets = [
+          document.getElementById("main-workspace-page"),
+          document.getElementById("view-settings")
+        ].filter((el) => el && !el.classList.contains("hidden"));
+        targets.forEach((el) => {
+          el.classList.remove("animate-view", "nav-back");
+          void el.offsetWidth;
+          if (direction === "back") {
+            el.classList.add("animate-view", "nav-back");
+          } else {
+            el.classList.add("animate-view");
+          }
+        });
+      }
+
+      function navigateToTab(targetTab, pushHistory = true, direction = "forward") {
         if (isCloudOnlyUser()) {
           targetTab = "settings";
         }
@@ -3062,6 +3246,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           try { window.history.pushState({ hsrTab: targetTab }, "", "#view-" + targetTab); } catch (e) {}
         }
         syncAuthScreen();
+        replayViewAnimation(direction);
       }
 
       function performLogin(username, pin, keepLoggedIn) {
@@ -3168,55 +3353,67 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         navigateToTab(uiState.prevTab || "register");
       });
 
-      /* Android Gesture Back (popstate + right-to-left & left-to-right swipe back without closing app) */
+      /* Android Gesture Back (Capacitor App backButton + popstate + right-to-left & left-to-right swipe back) */
+      let isHandlingBackNav = false;
       function ensureBackSentinel() {
         if (!uiState.currentUser) return;
         try {
           if (window.history && window.history.pushState) {
-            window.history.pushState({ hsrSentinel: true, tab: uiState.activeTab }, "", window.location.href);
+            window.history.pushState({ hsrSentinel: true, tab: uiState.activeTab, ts: Date.now() }, "", window.location.href);
           }
         } catch (e) {}
       }
 
       function handleBackNavigation() {
-        const popover = document.getElementById("col-popover");
-        if (!popover.classList.contains("hidden")) {
-          popover.classList.add("hidden");
-          ensureBackSentinel();
-          return true;
-        }
-        const openModals = Array.from(document.querySelectorAll(".modal-backdrop:not(.hidden)"));
-        if (openModals.length > 0) {
-          openModals[openModals.length - 1].classList.add("hidden");
-          ensureBackSentinel();
-          return true;
-        }
-        if (uiState.currentUser && !isCloudOnlyUser()) {
-          if (uiState.activeTab === "settings") {
-            if (uiState.settingsTab && uiState.settingsTab !== "general") {
-              applySettingsTab("general");
+        if (isHandlingBackNav) return true;
+        isHandlingBackNav = true;
+        try {
+          const popover = document.getElementById("col-popover");
+          if (popover && !popover.classList.contains("hidden")) {
+            popover.classList.add("hidden");
+            uiState.activeMenuTarget = null;
+            ensureBackSentinel();
+            return true;
+          }
+          const openModals = Array.from(document.querySelectorAll(".modal-backdrop:not(.hidden)"));
+          if (openModals.length > 0) {
+            openModals[openModals.length - 1].classList.add("hidden");
+            ensureBackSentinel();
+            return true;
+          }
+          if (uiState.currentUser && !isCloudOnlyUser()) {
+            if (uiState.activeTab === "settings") {
+              if (uiState.settingsTab && uiState.settingsTab !== "general") {
+                applySettingsTab("general");
+                replayViewAnimation("back");
+                ensureBackSentinel();
+                return true;
+              }
+              navigateToTab(uiState.prevTab || "register", false, "back");
               ensureBackSentinel();
               return true;
             }
-            navigateToTab(uiState.prevTab || "register", false);
+            if (uiState.activeTab === "ledger" && hasPerm("VIEW_REGISTER")) {
+              navigateToTab("register", false, "back");
+              ensureBackSentinel();
+              return true;
+            }
+            if (uiState.activeTab === "register" && hasPerm("VIEW_LEDGER")) {
+              navigateToTab("ledger", false, "back");
+              ensureBackSentinel();
+              return true;
+            }
             ensureBackSentinel();
             return true;
           }
-          if (uiState.activeTab === "ledger" && hasPerm("VIEW_REGISTER")) {
-            navigateToTab("register", false);
+          if (uiState.currentUser) {
             ensureBackSentinel();
             return true;
           }
-          if (uiState.activeTab === "register" && hasPerm("VIEW_LEDGER")) {
-            navigateToTab("ledger", false);
-            ensureBackSentinel();
-            return true;
-          }
-          // Already on primary view: re-push sentinel so Android swipe/back does not close the app
-          ensureBackSentinel();
-          return true;
+          return false;
+        } finally {
+          setTimeout(() => { isHandlingBackNav = false; }, 120);
         }
-        return false;
       }
 
       window.addEventListener("popstate", () => {
@@ -3227,41 +3424,97 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       document.addEventListener("backbutton", (e) => {
         if (uiState.currentUser) {
           e.preventDefault();
+          e.stopPropagation();
           handleBackNavigation();
         }
-      }, false);
+      }, true);
+      window.addEventListener("load", () => {
+        try {
+          const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+          if (capApp && typeof capApp.addListener === "function") {
+            capApp.addListener("backButton", ({ canGoBack }) => {
+              if (uiState.currentUser) {
+                handleBackNavigation();
+              } else if (!canGoBack && typeof capApp.exitApp === "function") {
+                capApp.exitApp();
+              }
+            });
+          }
+        } catch (e) {}
+      });
 
       let touchStartX = 0;
       let touchStartY = 0;
       let touchTracking = false;
       let touchStartedInScroller = false;
+      let swipeEdgeSide = null;
       let lastSwipeBackAt = 0;
+      const swipeIndicator = document.getElementById("swipe-back-indicator");
+
+      function resetSwipeIndicator() {
+        if (!swipeIndicator) return;
+        swipeIndicator.style.opacity = "0";
+        swipeIndicator.style.transform = "translate3d(0, -50%, 0) scale(0.85)";
+      }
+
       document.addEventListener("touchstart", (e) => {
         if (e.touches.length !== 1) return;
         const t = e.touches[0];
+        const vw = window.innerWidth;
         const scroller = t.target && t.target.closest ? t.target.closest(".table-wrap, .settings-tabs-bar, .col-cfg-list") : null;
         touchStartedInScroller = Boolean(scroller && scroller.scrollWidth > scroller.clientWidth + 4);
         touchStartX = t.clientX;
         touchStartY = t.clientY;
         touchTracking = true;
+        if (t.clientX <= 56) swipeEdgeSide = "left";
+        else if (t.clientX >= vw - 56) swipeEdgeSide = "right";
+        else swipeEdgeSide = null;
+      }, { passive: true });
+
+      document.addEventListener("touchmove", (e) => {
+        if (!touchTracking || !e.touches.length || !uiState.currentUser) return;
+        const t = e.touches[0];
+        const dx = t.clientX - touchStartX;
+        const dy = Math.abs(t.clientY - touchStartY);
+        if (dy > 64 && Math.abs(dx) < dy) {
+          resetSwipeIndicator();
+          return;
+        }
+        const canShowEdge = swipeEdgeSide === "left" || swipeEdgeSide === "right" || (!touchStartedInScroller && Math.abs(dx) > 24);
+        if (canShowEdge && swipeIndicator && Math.abs(dx) > 18) {
+          const progress = Math.min(1, Math.max(0, (Math.abs(dx) - 18) / 56));
+          swipeIndicator.classList.toggle("left-edge", swipeEdgeSide !== "right");
+          swipeIndicator.classList.toggle("right-edge", swipeEdgeSide === "right");
+          swipeIndicator.style.opacity = String((0.25 + progress * 0.75).toFixed(2));
+          const shift = swipeEdgeSide === "right" ? -Math.round(progress * 10) : Math.round(progress * 10);
+          swipeIndicator.style.transform = `translate3d(${shift}px, -50%, 0) scale(${(0.85 + progress * 0.2).toFixed(2)})`;
+        }
       }, { passive: true });
 
       document.addEventListener("touchend", (e) => {
         if (!touchTracking || !e.changedTouches.length) return;
         touchTracking = false;
+        resetSwipeIndicator();
         const now = Date.now();
-        if (now - lastSwipeBackAt < 350) return;
+        if (now - lastSwipeBackAt < 320) return;
         const t = e.changedTouches[0];
         const dx = t.clientX - touchStartX;
         const dy = Math.abs(t.clientY - touchStartY);
-        const vw = window.innerWidth;
-        const isEdgeSwipe = touchStartX >= vw - 72 || touchStartX <= 72;
+        const isEdgeSwipe = swipeEdgeSide === "left" || swipeEdgeSide === "right";
+        swipeEdgeSide = null;
         if (touchStartedInScroller && !isEdgeSwipe) return;
-        const isHorizontalSwipeBack = Math.abs(dx) >= 56 && dy < 75 && Math.abs(dx) > dy * 1.4;
+        const threshold = isEdgeSwipe ? 44 : 62;
+        const isHorizontalSwipeBack = Math.abs(dx) >= threshold && dy < 80 && Math.abs(dx) > dy * 1.35;
         if (isHorizontalSwipeBack && uiState.currentUser) {
           lastSwipeBackAt = now;
           handleBackNavigation();
         }
+      }, { passive: true });
+
+      document.addEventListener("touchcancel", () => {
+        touchTracking = false;
+        swipeEdgeSide = null;
+        resetSwipeIndicator();
       }, { passive: true });
 
       /* Register Search, Stock Availability Filter & Clear Filters */
@@ -3642,9 +3895,13 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         tbody.innerHTML = rows.map((it) => {
           const stText = getItemStatusText(it);
           const stClass = stText === "AVAILABLE" ? "st-avail" : "st-empty";
-          const snHtml = (it.serials && it.serials.length)
-            ? it.serials.map((sn) => '<div class="sn-chip">SN: ' + escapeHtml(sn) + '</div>').join("")
-            : '<div class="sn-chip">SN: AVAILABLE</div>';
+          const snList = (it.serials && it.serials.length) ? it.serials : [];
+          const snHtml = snList.length
+            ? snList.map((sn) => '<span class="sn-chip">SN:' + escapeHtml(sn) + '</span>').join("")
+            : '<span class="sn-chip">SN:AVAIL</span>';
+          const compactMetaHtml = (hasDedicatedSerialCol && hasDedicatedStatusCol)
+            ? ""
+            : `<div class="code-meta-row">${hasDedicatedSerialCol ? "" : snHtml}${hasDedicatedStatusCol ? "" : `<span class="status-badge ${stClass}">${stText}</span>`}</div>`;
 
           const cellsHtml = visibleCols.map((colCfg) => {
             switch (colCfg.id) {
@@ -3652,8 +3909,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
                 return `
                   <td class="code-cell" ${canModify ? `data-edit-part="${escapeAttr(it.id)}"` : ""}>
                     <div>${escapeHtml(it.code)}</div>
-                    ${hasDedicatedSerialCol ? "" : snHtml}
-                    ${hasDedicatedStatusCol ? "" : `<div><span class="status-badge ${stClass}">${stText}</span></div>`}
+                    ${compactMetaHtml}
                   </td>
                 `;
               case "description":
