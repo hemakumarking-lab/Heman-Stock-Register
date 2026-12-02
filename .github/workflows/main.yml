@@ -32,12 +32,15 @@ jobs:
             cp -r assets/* www/assets/
           fi
 
-      - name: Initialize Capacitor & Install Biometric / Filesystem Plugins
+      - name: Initialize Capacitor & Install Plugins
         run: |
           if [ ! -f "package.json" ]; then
             npm init -y
           fi
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/push-notifications @capacitor/local-notifications @capacitor/share @capgo/capacitor-native-biometric
+          npm install @capacitor/core@^6.0.0 @capacitor/cli@^6.0.0 @capacitor/android@^6.0.0 \
+            @capacitor/filesystem@^6.0.0 @capacitor/push-notifications@^6.0.0 \
+            @capacitor/local-notifications@^6.0.0 @capacitor/share@^6.0.0 \
+            @capgo/capacitor-native-biometric@^6.0.0
           if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
             npx cap init "HSR" "com.hsr.stockregister" --web-dir www
           fi
