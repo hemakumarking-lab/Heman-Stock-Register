@@ -46,31 +46,41 @@ jobs:
             cp -r assets/* www/assets/
           fi
 
-      - name: Initialize Capacitor & Install Biometric / Filesystem Plugins
+      - name: Initialize Capacitor & Install Plugins
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           if [ ! -f "package.json" ]; then
             npm init -y
           fi
           npm install @capacitor/core@^6.0.0 @capacitor/cli@^6.0.0 @capacitor/android@^6.0.0 \
-            @capacitor/filesystem@^6.0.0 @capacitor/push-notifications@^6.0.0 \
-            @capacitor/local-notifications@^6.0.0 @capacitor/share@^6.0.0 \
-            @capgo/capacitor-native-biometric@^6.0.0
-          if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
-            npx cap init "HSR" "com.hsr.stockregister" --web-dir www
+            @capacitor/filesystem@^6.0.0 @capacitor/local-notifications@^6.0.0 \
+            @capacitor/share@^6.0.0 @capgo/capacitor-native-biometric@^6.0.0
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            npm install @capacitor/push-notifications@^6.0.0
+            sed -i 's|</head>|<script>window.__HSR_HAS_FIREBASE__ = true;</script></head>|' www/index.html
           fi
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.hsr.stockregister",
+            "appName": "HSR",
+            "webDir": "www",
+            "plugins": {
+              "LocalNotifications": {
+                "smallIcon": "ic_launcher",
+                "iconColor": "#0F766E"
+              }
+            }
+          }
+          EOF
           if [ ! -d "android" ]; then
             npx cap add android
           fi
-          npx cap sync android
-
-      - name: Decode google-services.json (if secret configured)
-        env:
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
-        run: |
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
             mkdir -p android/app
             echo "$GOOGLE_SERVICES_JSON" | base64 --decode > android/app/google-services.json
           fi
+          npx cap sync android
 
       - name: Apply HSR Logo & Android App Icons
         run: |
