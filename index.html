@@ -1351,7 +1351,7 @@
       <div class="brand-row">
         <span class="hsr-brand-badge">INVENTORY &amp; SERVICE PORTAL</span>
         <h1 style="margin:0;font-size:24px;font-weight:900;letter-spacing:-0.01em;">HSR — Stock Register</h1>
-        <div style="font-size:13px;color:var(--muted);margin-top:3px;">Stock IN / OUT Register • v1.0.2026.12.03.0150.r86</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">Stock IN / OUT Register • v1.0.2026.12.03.0333.r87</div>
       </div>
 
       <form id="login-form">
@@ -1818,11 +1818,11 @@ Find the updated chennai stock report of {{DATE}}</textarea>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">App Version</div>
-                <div class="about-kv-val" id="about-app-version">1.0.2026.12.03.0150.r86</div>
+                <div class="about-kv-val" id="about-app-version">1.0.2026.12.03.0333.r87</div>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">Build Number</div>
-                <div class="about-kv-val" id="about-build-number">86</div>
+                <div class="about-kv-val" id="about-build-number">87</div>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">Package ID</div>
@@ -2147,8 +2147,8 @@ Find the updated chennai stock report of {{DATE}}</textarea>
     (function () {
       const APP_META = {
         name: "HSR",
-        version: "1.0.2026.12.03.0150.r86",
-        buildNumber: "86",
+        version: "1.0.2026.12.03.0333.r87",
+        buildNumber: "87",
         packageId: "com.hsr.stockregister"
       };
       const STORAGE_KEY = "HSR_STOCK_REG_V1_STORE";
@@ -2512,6 +2512,9 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       function persistDb(pushCloud = true) {
         db.updatedAt = Date.now();
         safeSet(STORAGE_KEY, JSON.stringify(db));
+        if (typeof syncBackgroundConfigToCache === "function") {
+          syncBackgroundConfigToCache();
+        }
         if (pushCloud && db.cloud && db.cloud.mode === "REST" && db.cloud.url) {
           if (!hasPulledRemoteOnce) {
             pullFromCloud(true, true).then((ok) => {
@@ -2824,15 +2827,104 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         openLedgerForNotification(null);
       });
 
-      /* Register inline Service Worker so notifications & background sync work when tab/app is closed */
+      /* Persist background cloud & notification state to CacheStorage so Service Worker can poll even when app is closed */
+      async function syncBackgroundConfigToCache(extraState = {}) {
+        try {
+          if (!("caches" in window)) return;
+          const cache = await caches.open("hsr-bg-notif-state-v1");
+          const payload = {
+            cloud: db.cloud || { mode: "LOCAL", url: "", key: "" },
+            adminPushEnabled: !(db.emailReport && db.emailReport.adminPushEnabled === false),
+            lastSeenLedgerId: safeGet(LAST_SEEN_LEDGER_ID_KEY) || (db.ledger && db.ledger[0] ? db.ledger[0].id : ""),
+            persistedUser: safeGet(PERSIST_SESSION_KEY) || "",
+            updatedAt: Date.now(),
+            ...extraState
+          };
+          await cache.put("/hsr-bg-state.json", new Response(JSON.stringify(payload), {
+            headers: { "Content-Type": "application/json" }
+          }));
+        } catch (e) {}
+      }
+
+      /* Register Service Worker so closed-app Push, PeriodicSync, and BackgroundSync deliver native notifications */
       function registerBackgroundNotificationWorker() {
         if (!("serviceWorker" in navigator)) return;
         const swCode = `
+          async function readBgState() {
+            try {
+              const cache = await caches.open("hsr-bg-notif-state-v1");
+              const res = await cache.match("/hsr-bg-state.json");
+              if (res) return await res.json();
+            } catch (e) {}
+            return null;
+          }
+          async function writeBgState(nextState) {
+            try {
+              const cache = await caches.open("hsr-bg-notif-state-v1");
+              await cache.put("/hsr-bg-state.json", new Response(JSON.stringify(nextState), {
+                headers: { "Content-Type": "application/json" }
+              }));
+            } catch (e) {}
+          }
+          async function pollCloudInWorker() {
+            const st = await readBgState();
+            if (!st || !st.cloud || st.cloud.mode !== "REST" || !st.cloud.url || st.adminPushEnabled === false) return;
+            try {
+              const headers = { Accept: "application/json" };
+              if (st.cloud.key) headers["Authorization"] = "Bearer " + st.cloud.key;
+              const res = await fetch(st.cloud.url, { method: "GET", headers });
+              if (!res.ok) return;
+              const raw = await res.json();
+              const candidate = raw && raw.db ? raw.db : raw;
+              const ledger = Array.isArray(candidate && candidate.ledger) ? candidate.ledger : [];
+              if (!ledger.length) return;
+              const top = ledger[0];
+              if (!top || !top.id) return;
+              if (!st.lastSeenLedgerId) {
+                await writeBgState(Object.assign({}, st, { lastSeenLedgerId: top.id }));
+                return;
+              }
+              if (top.id !== st.lastSeenLedgerId) {
+                const unseen = [];
+                for (let i = 0; i < ledger.length; i++) {
+                  const e = ledger[i];
+                  if (!e || !e.id || e.id === st.lastSeenLedgerId) break;
+                  unseen.push(e);
+                  if (unseen.length >= 5) break;
+                }
+                await writeBgState(Object.assign({}, st, { lastSeenLedgerId: top.id }));
+                for (const entry of unseen.reverse()) {
+                  const actionLabel = entry.type === "IN" ? "Stock IN" : "Stock OUT";
+                  const snStr = Array.isArray(entry.serials) && entry.serials.length ? (" | SN: " + entry.serials.join(", ")) : "";
+                  const title = "HSR Alert: " + actionLabel + " (" + (entry.code || "PART") + ")";
+                  const body = (entry.description || "") + " | Qty: " + (entry.qty || 1) + " (" + (entry.bucket || "GOOD") + ")" + snStr + " | By: " + (entry.user || "USER");
+                  await self.registration.showNotification(title, {
+                    body,
+                    icon: "assets/hsr-icon.png",
+                    badge: "assets/hsr-icon.png",
+                    tag: "hsr_tx_" + entry.id,
+                    renotify: true,
+                    data: entry
+                  });
+                }
+              }
+            } catch (e) {}
+          }
           self.addEventListener("install", (event) => {
             self.skipWaiting();
           });
           self.addEventListener("activate", (event) => {
             event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener("sync", (event) => {
+            if (event.tag === "hsr-stock-sync") {
+              event.waitUntil(pollCloudInWorker());
+            }
+          });
+          self.addEventListener("periodicsync", (event) => {
+            if (event.tag === "hsr-stock-bg-sync") {
+              event.waitUntil(pollCloudInWorker());
+            }
           });
           self.addEventListener("push", (event) => {
             let payload = {};
@@ -2876,6 +2968,9 @@ Find the updated chennai stock report of {{DATE}}</textarea>
             if (reg && reg.periodicSync && typeof reg.periodicSync.register === "function") {
               reg.periodicSync.register("hsr-stock-bg-sync", { minInterval: 60 * 1000 }).catch(() => {});
             }
+            if (reg && reg.sync && typeof reg.sync.register === "function") {
+              reg.sync.register("hsr-stock-sync").catch(() => {});
+            }
           }).catch(() => {});
           navigator.serviceWorker.addEventListener("message", (ev) => {
             if (ev.data && ev.data.type === "HSR_OPEN_LEDGER_TX") {
@@ -2885,6 +2980,81 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         } catch (e) {}
       }
       registerBackgroundNotificationWorker();
+
+      /* Unified Closed-App & Background Cloud Ledger Delta Check (works whether app just opened, woke from closed state, or is on login screen) */
+      async function checkClosedAppAndBackgroundAlerts(forcePull = true) {
+        if (!db.cloud || db.cloud.mode !== "REST" || !db.cloud.url) return;
+        const cfg = db.emailReport || {};
+        if (cfg.adminPushEnabled === false) return;
+
+        // Check if current active user OR persisted logged-in user on this device is an ADMIN
+        const activeUserObj = getCurrentUserObj();
+        const persistedUsername = (safeGet(PERSIST_SESSION_KEY) || "").toUpperCase();
+        const persistedUserObj = persistedUsername
+          ? db.users.find((u) => u.username === persistedUsername && u.active !== false)
+          : null;
+        const effectiveUser = activeUserObj || persistedUserObj;
+        const effectiveIsAdmin = Boolean(
+          !effectiveUser || effectiveUser.username === "ADMIN" || (effectiveUser.perms && effectiveUser.perms.ADMIN_SETTINGS)
+        );
+        if (!effectiveIsAdmin) return;
+
+        try {
+          let ledgerList = Array.isArray(db.ledger) ? db.ledger : [];
+          if (forcePull) {
+            const headers = { Accept: "application/json" };
+            if (db.cloud.key) headers["Authorization"] = "Bearer " + db.cloud.key;
+            const res = await fetch(db.cloud.url, { method: "GET", headers });
+            if (res.ok) {
+              const rawRemote = await res.json();
+              const candidate = rawRemote && rawRemote.db ? rawRemote.db : rawRemote;
+              const preservedCloud = Object.assign({}, db.cloud);
+              const remote = normalizeDb(candidate);
+              if (!remote.cloud.url) remote.cloud = preservedCloud;
+              if (remote.updatedAt >= db.updatedAt) {
+                db = remote;
+                safeSet(STORAGE_KEY, JSON.stringify(db));
+                if (uiState.currentUser) renderAll();
+              }
+              ledgerList = Array.isArray(remote.ledger) ? remote.ledger : ledgerList;
+            }
+          }
+
+          if (!ledgerList.length) return;
+          const topEntry = ledgerList[0];
+          if (!topEntry || !topEntry.id) return;
+
+          const lastSeenId = safeGet(LAST_SEEN_LEDGER_ID_KEY) || safeGet(BG_LAST_LEDGER_SNAPSHOT_KEY);
+          if (!lastSeenId) {
+            safeSet(LAST_SEEN_LEDGER_ID_KEY, topEntry.id);
+            safeSet(BG_LAST_LEDGER_SNAPSHOT_KEY, topEntry.id);
+            syncBackgroundConfigToCache({ lastSeenLedgerId: topEntry.id });
+            return;
+          }
+
+          if (topEntry.id !== lastSeenId) {
+            const unseen = [];
+            for (let i = 0; i < ledgerList.length; i++) {
+              const e = ledgerList[i];
+              if (!e || !e.id || e.id === lastSeenId) break;
+              unseen.push(e);
+              if (unseen.length >= 10) break;
+            }
+            safeSet(LAST_SEEN_LEDGER_ID_KEY, topEntry.id);
+            safeSet(BG_LAST_LEDGER_SNAPSHOT_KEY, topEntry.id);
+            syncBackgroundConfigToCache({ lastSeenLedgerId: topEntry.id });
+
+            unseen.reverse().forEach((entry) => {
+              const actionLabel = entry.type === "IN" ? "Stock IN" : "Stock OUT";
+              const snStr = Array.isArray(entry.serials) && entry.serials.length ? ` | SN: ${entry.serials.join(", ")}` : "";
+              const title = `HSR Alert: ${actionLabel} (${entry.code})`;
+              const body = `${entry.description} | Qty: ${entry.qty} (${entry.bucket})${snStr} | By: ${entry.user}`;
+              recordInAppNotification(entry, true);
+              triggerAndroidLocalAdminNotification(title, body, entry);
+            });
+          }
+        } catch (e) {}
+      }
 
       /* Wire Capacitor LocalNotifications / PushNotifications / BackgroundFetch / appStateChange */
       (function initNativeBackgroundNotifications() {
@@ -2896,6 +3066,15 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           });
         }
         if (plugins.PushNotifications && typeof plugins.PushNotifications.addListener === "function") {
+          plugins.PushNotifications.addListener("registration", (token) => {
+            if (token && token.value && db.emailReport) {
+              const tokens = Array.isArray(db.emailReport.adminFcmTokens) ? db.emailReport.adminFcmTokens : [];
+              if (!tokens.includes(token.value)) {
+                db.emailReport.adminFcmTokens = [...tokens, token.value].slice(-10);
+                persistDb(true);
+              }
+            }
+          });
           plugins.PushNotifications.addListener("pushNotificationReceived", (notif) => {
             const data = (notif && notif.data) || {};
             const tx = Object.assign({}, data, {
@@ -2916,7 +3095,9 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         }
         if (plugins.App && typeof plugins.App.addListener === "function") {
           plugins.App.addListener("appStateChange", ({ isActive }) => {
+            syncBackgroundConfigToCache();
             if (isActive && db.cloud && db.cloud.mode === "REST" && db.cloud.url) {
+              checkClosedAppAndBackgroundAlerts(true);
               pullFromCloud(true, false);
             }
           });
@@ -2926,9 +3107,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
             { minimumFetchInterval: 15, stopOnTerminate: false, startOnBoot: true, enableHeadless: true },
             async (taskId) => {
               try {
-                if (db.cloud && db.cloud.mode === "REST" && db.cloud.url) {
-                  await pullFromCloud(true, false);
-                }
+                await checkClosedAppAndBackgroundAlerts(true);
               } finally {
                 if (plugins.BackgroundFetch.finish) plugins.BackgroundFetch.finish(taskId);
               }
@@ -2938,45 +3117,19 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         }
       })();
 
-      /* Background poller that runs even before login if REST cloud URL is configured */
-      setInterval(async () => {
-        if (!uiState.currentUser && db.cloud && db.cloud.mode === "REST" && db.cloud.url) {
-          try {
-            const headers = { Accept: "application/json" };
-            if (db.cloud.key) headers["Authorization"] = "Bearer " + db.cloud.key;
-            const res = await fetch(db.cloud.url, { method: "GET", headers });
-            if (!res.ok) return;
-            const rawRemote = await res.json();
-            const candidate = rawRemote && rawRemote.db ? rawRemote.db : rawRemote;
-            const remote = normalizeDb(candidate);
-            const prevTopId = safeGet(BG_LAST_LEDGER_SNAPSHOT_KEY);
-            const topEntry = Array.isArray(remote.ledger) && remote.ledger[0] ? remote.ledger[0] : null;
-            if (topEntry && topEntry.id) {
-              if (!prevTopId) {
-                safeSet(BG_LAST_LEDGER_SNAPSHOT_KEY, topEntry.id);
-              } else if (topEntry.id !== prevTopId) {
-                const unseen = [];
-                for (let i = 0; i < remote.ledger.length; i++) {
-                  const e = remote.ledger[i];
-                  if (!e || !e.id || e.id === prevTopId) break;
-                  unseen.push(e);
-                  if (unseen.length >= 5) break;
-                }
-                safeSet(BG_LAST_LEDGER_SNAPSHOT_KEY, topEntry.id);
-                db = remote;
-                safeSet(STORAGE_KEY, JSON.stringify(db));
-                unseen.reverse().forEach((entry) => {
-                  const actionLabel = entry.type === "IN" ? "Stock IN" : "Stock OUT";
-                  const snStr = Array.isArray(entry.serials) && entry.serials.length ? ` | SN: ${entry.serials.join(", ")}` : "";
-                  const title = `HSR Alert: ${actionLabel} (${entry.code})`;
-                  const body = `${entry.description} | Qty: ${entry.qty} (${entry.bucket})${snStr} | By: ${entry.user}`;
-                  recordInAppNotification(entry, true);
-                  triggerAndroidLocalAdminNotification(title, body, entry);
-                });
-              }
-            }
-          } catch (e) {}
+      document.addEventListener("visibilitychange", () => {
+        syncBackgroundConfigToCache();
+        if (document.visibilityState === "visible") {
+          checkClosedAppAndBackgroundAlerts(true);
         }
+      });
+      window.addEventListener("online", () => {
+        checkClosedAppAndBackgroundAlerts(true);
+      });
+
+      /* Background poller that runs continuously (both logged-in and logged-out/closed-wake) */
+      setInterval(() => {
+        checkClosedAppAndBackgroundAlerts(true);
       }, 15000);
 
       function formatReportDateDDMMYYYY(dateObj = new Date()) {
@@ -3135,6 +3288,16 @@ Find the updated chennai stock report of {{DATE}}</textarea>
               perm = await plugins.LocalNotifications.requestPermissions();
             }
             if (perm.display === "granted") {
+              if (typeof plugins.LocalNotifications.createChannel === "function") {
+                await plugins.LocalNotifications.createChannel({
+                  id: "hsr_stock_alerts",
+                  name: "HSR Stock Alerts",
+                  description: "Alerts for Stock IN and Stock OUT transactions",
+                  importance: 4,
+                  visibility: 1,
+                  sound: "default"
+                }).catch(() => null);
+              }
               await plugins.LocalNotifications.schedule({
                 notifications: [
                   {
@@ -3215,24 +3378,30 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         if (!Array.isArray(db.ledger) || !db.ledger.length) return;
 
         const latest = db.ledger[0];
-        const lastSeen = safeGet(LAST_SEEN_LEDGER_ID_KEY);
+        const lastSeen = safeGet(LAST_SEEN_LEDGER_ID_KEY) || safeGet(BG_LAST_LEDGER_SNAPSHOT_KEY);
         if (!lastSeen) {
-          if (latest && latest.id) safeSet(LAST_SEEN_LEDGER_ID_KEY, latest.id);
+          if (latest && latest.id) {
+            safeSet(LAST_SEEN_LEDGER_ID_KEY, latest.id);
+            safeSet(BG_LAST_LEDGER_SNAPSHOT_KEY, latest.id);
+            syncBackgroundConfigToCache({ lastSeenLedgerId: latest.id });
+          }
           return;
         }
         if (!latest || !latest.id || latest.id === lastSeen) return;
 
-        // Collect all new entries above lastSeen (up to 5 so none are missed in a batch sync)
+        // Collect all new entries above lastSeen (up to 10 so none are missed after app was closed)
         const unseen = [];
         for (let i = 0; i < db.ledger.length; i++) {
           const entry = db.ledger[i];
           if (!entry || !entry.id) continue;
           if (entry.id === lastSeen) break;
           unseen.push(entry);
-          if (unseen.length >= 5) break;
+          if (unseen.length >= 10) break;
         }
 
         safeSet(LAST_SEEN_LEDGER_ID_KEY, latest.id);
+        safeSet(BG_LAST_LEDGER_SNAPSHOT_KEY, latest.id);
+        syncBackgroundConfigToCache({ lastSeenLedgerId: latest.id });
 
         // Fire notification for each newly synced entry (works even when laptop & mobile use the same Admin username)
         unseen.reverse().forEach((entry) => {
@@ -3580,6 +3749,63 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         if (typeof fn === "function") fn();
       });
 
+      function isSettingsPanelPermitted(panel) {
+        if (!panel) return false;
+        const cloudOnly = isCloudOnlyUser();
+        const isAdmin = currentUserIsAdmin();
+        const pKey = panel.getAttribute("data-settings-panel");
+        const panelId = panel.id || "";
+        if (cloudOnly) return pKey === "cloud";
+        if (panelId === "mandatory-fields-section") return isAdmin;
+        if (panelId === "theme-backup-section") return true;
+        if (panelId === "user-management-section") return isAdmin;
+        if (panelId === "admin-password-section") return true;
+        if (panelId === "admin-email-report-section") return isAdmin;
+        if (panelId === "cloud-sync-section") return isAdmin || hasPerm("CLOUD_CONFIG");
+        return true;
+      }
+
+      function getAllowedSettingsTabs() {
+        const cloudOnly = isCloudOnlyUser();
+        const isAdmin = currentUserIsAdmin();
+        if (cloudOnly) return ["cloud"];
+        const tabs = ["general"];
+        if (isAdmin) tabs.push("fields");
+        tabs.push("users");
+        if (isAdmin) tabs.push("alerts");
+        if (isAdmin || hasPerm("CLOUD_CONFIG")) tabs.push("cloud");
+        tabs.push("about");
+        return tabs;
+      }
+
+      function applySettingsTab(tabKey, pushHistory = false) {
+        const allowed = getAllowedSettingsTabs();
+        const chosen = allowed.includes(tabKey) ? tabKey : (allowed[0] || "general");
+        const prevSettingsTab = uiState.settingsTab;
+        uiState.settingsTab = chosen;
+        document.querySelectorAll("[data-settings-tab]").forEach((btn) => {
+          const key = btn.getAttribute("data-settings-tab");
+          btn.classList.toggle("hidden", !allowed.includes(key));
+          btn.classList.toggle("active", key === chosen);
+        });
+        document.querySelectorAll("[data-settings-panel]").forEach((panel) => {
+          const pKey = panel.getAttribute("data-settings-panel");
+          const shouldShow = (pKey === chosen) && isSettingsPanelPermitted(panel);
+          panel.classList.toggle("hidden", !shouldShow);
+        });
+        if (pushHistory && chosen !== prevSettingsTab && window.history && window.history.pushState) {
+          try {
+            window.history.pushState({ hsrSentinel: true, hsrTab: "settings", settingsTab: chosen }, "", "#settings-" + chosen);
+          } catch (e) {}
+        }
+      }
+
+      document.querySelectorAll("[data-settings-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applySettingsTab(btn.getAttribute("data-settings-tab"), true);
+        });
+      });
+
       function syncAuthScreen() {
         const loginScreen = document.getElementById("login-screen");
         const appScreen = document.getElementById("app-screen");
@@ -3664,55 +3890,6 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           }
         }
 
-      function isSettingsPanelPermitted(panel) {
-        if (!panel) return false;
-        const pKey = panel.getAttribute("data-settings-panel");
-        const panelId = panel.id || "";
-        if (cloudOnly) return pKey === "cloud";
-        if (panelId === "mandatory-fields-section") return isAdmin;
-        if (panelId === "theme-backup-section") return true;
-        if (panelId === "user-management-section") return isAdmin;
-        if (panelId === "admin-password-section") return true;
-        if (panelId === "admin-email-report-section") return isAdmin;
-        if (panelId === "cloud-sync-section") return isAdmin || hasPerm("CLOUD_CONFIG");
-        return true;
-      }
-
-      function getAllowedSettingsTabs() {
-        const cloudOnly = isCloudOnlyUser();
-        const isAdmin = currentUserIsAdmin();
-        if (cloudOnly) return ["cloud"];
-        const tabs = ["general"];
-        if (isAdmin) tabs.push("fields");
-        tabs.push("users");
-        if (isAdmin) tabs.push("alerts");
-        if (isAdmin || hasPerm("CLOUD_CONFIG")) tabs.push("cloud");
-        tabs.push("about");
-        return tabs;
-      }
-
-      function applySettingsTab(tabKey) {
-        const allowed = getAllowedSettingsTabs();
-        const chosen = allowed.includes(tabKey) ? tabKey : (allowed[0] || "general");
-        uiState.settingsTab = chosen;
-        document.querySelectorAll("[data-settings-tab]").forEach((btn) => {
-          const key = btn.getAttribute("data-settings-tab");
-          btn.classList.toggle("hidden", !allowed.includes(key));
-          btn.classList.toggle("active", key === chosen);
-        });
-        document.querySelectorAll("[data-settings-panel]").forEach((panel) => {
-          const pKey = panel.getAttribute("data-settings-panel");
-          const shouldShow = (pKey === chosen) && isSettingsPanelPermitted(panel);
-          panel.classList.toggle("hidden", !shouldShow);
-        });
-      }
-
-      document.querySelectorAll("[data-settings-tab]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          applySettingsTab(btn.getAttribute("data-settings-tab"));
-        });
-      });
-
         applySettingsTab(uiState.settingsTab);
 
         // Hide Backup/Restore buttons if user lacks DOWNLOAD_EXPORT / UPLOAD_EXCEL (unless Admin)
@@ -3756,6 +3933,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           uiState.prevTab = targetTab;
         } else if (uiState.activeTab !== "settings") {
           uiState.prevTab = uiState.activeTab;
+          uiState.settingsTab = "general";
         }
         uiState.activeTab = targetTab;
         document.getElementById("col-popover").classList.add("hidden");
@@ -4034,13 +4212,13 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         if (e.touches.length !== 1) return;
         const t = e.touches[0];
         const vw = window.innerWidth;
-        const scroller = t.target && t.target.closest ? t.target.closest(".table-wrap, .settings-tabs-bar, .col-cfg-list") : null;
+        const scroller = t.target && t.target.closest ? t.target.closest(".table-wrap, .col-cfg-list") : null;
         touchStartedInScroller = Boolean(scroller && scroller.scrollWidth > scroller.clientWidth + 4);
         touchStartX = t.clientX;
         touchStartY = t.clientY;
         touchTracking = true;
-        if (t.clientX <= 56) swipeEdgeSide = "left";
-        else if (t.clientX >= vw - 56) swipeEdgeSide = "right";
+        if (t.clientX <= 64) swipeEdgeSide = "left";
+        else if (t.clientX >= vw - 64) swipeEdgeSide = "right";
         else swipeEdgeSide = null;
       }, { passive: true });
 
@@ -6162,7 +6340,9 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           }, 250);
         }
       } catch (e) {}
+      syncBackgroundConfigToCache();
       if (db.cloud && db.cloud.mode === "REST" && db.cloud.url) {
+        checkClosedAppAndBackgroundAlerts(true);
         pullFromCloud(true, !hasPulledRemoteOnce);
       }
     })();
