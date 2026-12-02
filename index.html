@@ -1031,6 +1031,143 @@
       border-radius: 8px;
     }
 
+    /* Topbar Notification Bell & Slide-over Inbox Drawer */
+    .notif-bell-btn {
+      position: relative;
+      padding: 8px 11px;
+      font-size: 17px;
+      line-height: 1;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.24);
+    }
+    .notif-bell-btn:hover,
+    .notif-bell-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+    .notif-badge-count {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 900;
+      line-height: 18px;
+      text-align: center;
+      border: 1.5px solid #0f172a;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+      pointer-events: none;
+    }
+    .notif-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.58);
+      backdrop-filter: blur(2px);
+      z-index: 60;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .notif-drawer-panel {
+      width: min(410px, 100vw);
+      height: 100%;
+      background: var(--card);
+      color: var(--ink);
+      border-left: 1px solid var(--line);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      animation: pageEnterForward 0.22s var(--ease-spring) both;
+    }
+    .notif-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+    }
+    .notif-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .notif-item-card {
+      border: 1px solid var(--line);
+      border-left: 4px solid #0284c7;
+      border-radius: 12px;
+      padding: 11px 12px;
+      background: var(--card-alt);
+      cursor: pointer;
+      transition: transform 0.14s var(--ease-press), border-color 0.16s ease, background-color 0.16s ease;
+    }
+    .notif-item-card.type-out {
+      border-left-color: #ef4444;
+    }
+    .notif-item-card.type-in {
+      border-left-color: #16a34a;
+    }
+    .notif-item-card.unread {
+      background: var(--accent-soft);
+      border-color: rgba(2, 132, 199, 0.45);
+    }
+    .notif-item-card:hover {
+      background: var(--row-hover);
+      transform: translate3d(0, -1px, 0);
+    }
+    .notif-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .notif-item-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .notif-item-time {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .notif-item-desc {
+      font-size: 12px;
+      color: var(--ink);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .notif-item-meta {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--accent-ink);
+      font-weight: 800;
+    }
+    .notif-drawer-foot {
+      padding: 10px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--card-alt);
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     /* Modals */
     .modal-backdrop {
       position: fixed;
@@ -1267,6 +1404,7 @@
           <button type="button" class="btn-accent btn-sm" id="btn-open-add-part" data-perm="ADD_STOCK">+ Add Part</button>
           <button type="button" class="btn-ghost btn-sm" id="btn-sync-now">↻ Sync</button>
           <button type="button" class="btn-ghost btn-sm" id="btn-reset-demo" data-perm="DELETE_RECORDS">Reset</button>
+          <button type="button" class="notif-bell-btn" id="btn-open-notifications" title="Notifications" aria-label="Notifications">🔔<span id="notif-unread-badge" class="notif-badge-count hidden">0</span></button>
           <button type="button" class="btn-red btn-sm" id="btn-logout">LOGOUT</button>
           <button type="button" class="btn-settings-icon" id="tab-settings" title="Settings" aria-label="Settings">⚙</button>
         </div>
@@ -1981,6 +2119,27 @@ Find the updated chennai stock report of {{DATE}}</textarea>
     </div>
   </div>
 
+  <!-- NOTIFICATION INBOX DRAWER (TOP RIGHT BELL) -->
+  <div id="notif-drawer" class="notif-drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Notifications">
+    <div class="notif-drawer-panel">
+      <div class="notif-drawer-head">
+        <div>
+          <div style="font-size:16px;font-weight:900;">🔔 Stock Notifications</div>
+          <div style="font-size:11.5px;color:#cbd5e1;" id="notif-drawer-subtitle">Tap any notification to open Ledger Transaction</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="btn-red btn-sm" id="btn-clear-all-notifications">Clear All</button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-close-notifications" aria-label="Close Notifications">✕</button>
+        </div>
+      </div>
+      <div class="notif-drawer-body" id="notif-drawer-list"></div>
+      <div class="notif-drawer-foot">
+        <span id="notif-bg-status">Background &amp; Closed-App Alert Sync: Active</span>
+        <button type="button" class="btn-accent btn-sm" id="btn-notif-go-ledger" style="min-height:30px;padding:4px 10px;font-size:11.5px;">Open Ledger →</button>
+      </div>
+    </div>
+  </div>
+
     <div id="swipe-back-indicator" class="swipe-back-indicator left-edge" aria-hidden="true">←</div>
   <div id="toast" class="toast hidden"></div>
 
@@ -2460,9 +2619,365 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       }, 15000);
 
       /* ============================================================================
-         ADMIN ANDROID PUSH NOTIFICATIONS + DAILY 7:00 PM EXCEL STOCK & LEDGER REPORT
+         ADMIN ANDROID PUSH NOTIFICATIONS + IN-APP NOTIFICATION CENTER + LEDGER JUMP
          ============================================================================ */
       const LAST_SEEN_LEDGER_ID_KEY = "HSR_LAST_SEEN_LEDGER_ID_V1";
+      const NOTIF_INBOX_KEY = "HSR_NOTIFICATIONS_INBOX_V1";
+      const BG_LAST_LEDGER_SNAPSHOT_KEY = "HSR_BG_LAST_LEDGER_SNAPSHOT_V1";
+
+      function loadNotificationInbox() {
+        try {
+          const raw = safeGet(NOTIF_INBOX_KEY);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) return arr;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function saveNotificationInbox(list) {
+        const trimmed = Array.isArray(list) ? list.slice(0, 100) : [];
+        safeSet(NOTIF_INBOX_KEY, JSON.stringify(trimmed));
+        renderNotificationBellAndDrawer();
+      }
+
+      function recordInAppNotification(txInfo, unread = true) {
+        if (!txInfo) return;
+        const inbox = loadNotificationInbox();
+        const notifId = txInfo.notifId || ("N_" + (txInfo.id || Date.now()) + "_" + Math.floor(Math.random() * 10000));
+        if (txInfo.id && inbox.some((n) => n.ledgerId === txInfo.id)) {
+          renderNotificationBellAndDrawer();
+          return;
+        }
+        const actionLabel = txInfo.type === "IN" ? "Stock IN" : "Stock OUT";
+        const snStr = Array.isArray(txInfo.serials) && txInfo.serials.length ? ` | SN: ${txInfo.serials.join(", ")}` : "";
+        const title = `${actionLabel}: ${txInfo.code || "PART"}`;
+        const body = `${txInfo.description || ""} • Qty: ${txInfo.qty || 1} (${txInfo.bucket || "GOOD"})${snStr} • By: ${txInfo.user || "USER"}`;
+        const item = {
+          id: notifId,
+          ledgerId: txInfo.id || "",
+          code: txInfo.code || "",
+          type: txInfo.type || "IN",
+          title,
+          body,
+          date: txInfo.date || formatDateInput(new Date()),
+          time: txInfo.time || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).toUpperCase(),
+          unread: Boolean(unread)
+        };
+        inbox.unshift(item);
+        saveNotificationInbox(inbox);
+        return item;
+      }
+
+      function openLedgerForNotification(notifItem) {
+        const drawer = document.getElementById("notif-drawer");
+        if (drawer) drawer.classList.add("hidden");
+        const bellBtn = document.getElementById("btn-open-notifications");
+        if (bellBtn) bellBtn.classList.remove("active");
+
+        if (notifItem && notifItem.id) {
+          const inbox = loadNotificationInbox().map((n) => n.id === notifItem.id ? Object.assign({}, n, { unread: false }) : n);
+          saveNotificationInbox(inbox);
+        }
+
+        if (!uiState.currentUser) {
+          const savedUser = safeGet(PERSIST_SESSION_KEY) || sessionGet(TEMP_SESSION_KEY);
+          if (savedUser) {
+            const uObj = db.users.find((u) => u.username === savedUser.toUpperCase() && u.active !== false);
+            if (uObj) {
+              uiState.currentUser = uObj.username;
+              syncAuthScreen();
+            }
+          }
+        }
+
+        if (!uiState.currentUser) {
+          showToast("Please log in to view Ledger Transactions");
+          return;
+        }
+
+        if (!hasPerm("VIEW_LEDGER")) {
+          showToast("No permission to view History Ledger");
+          return;
+        }
+
+        uiState.ledgerType = "ALL";
+        uiState.ledgerDatePreset = "ALL";
+        uiState.ledgerDateFrom = "";
+        uiState.ledgerDateTo = "";
+        uiState.ledgerColFilters = {};
+        uiState.ledgerSortCol = null;
+        const fromInp = document.getElementById("ledger-date-from");
+        const toInp = document.getElementById("ledger-date-to");
+        const rangeSel = document.getElementById("ledger-date-range-select");
+        if (fromInp) fromInp.value = "";
+        if (toInp) toInp.value = "";
+        if (rangeSel) rangeSel.value = "ALL";
+        document.querySelectorAll("[data-ledger-type]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-ledger-type") === "ALL");
+        });
+
+        const searchTerm = (notifItem && (notifItem.code || "")).trim().toUpperCase();
+        uiState.ledgerQuery = searchTerm;
+        const ledgerSearchInp = document.getElementById("ledger-search");
+        if (ledgerSearchInp) ledgerSearchInp.value = searchTerm;
+
+        navigateToTab("ledger");
+        renderLedgerTable();
+        if (searchTerm) {
+          showToast("Opened Ledger for " + searchTerm);
+        } else {
+          showToast("Opened IN / OUT History Ledger");
+        }
+      }
+
+      function renderNotificationBellAndDrawer() {
+        const inbox = loadNotificationInbox();
+        const unreadCount = inbox.filter((n) => n.unread).length;
+        const badge = document.getElementById("notif-unread-badge");
+        if (badge) {
+          if (unreadCount > 0) {
+            badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+            badge.classList.remove("hidden");
+          } else {
+            badge.classList.add("hidden");
+          }
+        }
+
+        const listEl = document.getElementById("notif-drawer-list");
+        if (!listEl) return;
+
+        if (!inbox.length) {
+          listEl.innerHTML = `<div style="text-align:center;padding:36px 16px;color:var(--muted);font-size:13.5px;">
+            <div style="font-size:28px;margin-bottom:8px;">🔕</div>
+            <div style="font-weight:800;">No notifications yet</div>
+            <div style="font-size:12px;margin-top:4px;">Stock IN and Stock OUT updates (including background &amp; closed-app alerts) will appear here.</div>
+          </div>`;
+          return;
+        }
+
+        listEl.innerHTML = inbox.map((n) => {
+          const typeClass = n.type === "OUT" ? "type-out" : "type-in";
+          const unreadClass = n.unread ? " unread" : "";
+          const badgeHtml = n.unread ? '<span class="status-badge st-avail" style="margin-left:6px;">NEW</span>' : "";
+          return `
+            <div class="notif-item-card ${typeClass}${unreadClass}" data-open-notif="${escapeAttr(n.id)}">
+              <div class="notif-item-top">
+                <div class="notif-item-title">${escapeHtml(n.title)}${badgeHtml}</div>
+                <div class="notif-item-time">${escapeHtml(n.date)} ${escapeHtml(n.time)}</div>
+              </div>
+              <div class="notif-item-desc">${escapeHtml(n.body)}</div>
+              <div class="notif-item-meta">Tap to open Ledger Transaction →</div>
+            </div>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("[data-open-notif]").forEach((card) => {
+          card.addEventListener("click", () => {
+            const nid = card.getAttribute("data-open-notif");
+            const found = loadNotificationInbox().find((x) => x.id === nid);
+            openLedgerForNotification(found || null);
+          });
+        });
+      }
+
+      document.getElementById("btn-open-notifications").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const drawer = document.getElementById("notif-drawer");
+        const bellBtn = document.getElementById("btn-open-notifications");
+        if (!drawer) return;
+        const isOpening = drawer.classList.contains("hidden");
+        if (isOpening) {
+          const inbox = loadNotificationInbox().map((n) => Object.assign({}, n, { unread: false }));
+          saveNotificationInbox(inbox);
+          drawer.classList.remove("hidden");
+          if (bellBtn) bellBtn.classList.add("active");
+          renderNotificationBellAndDrawer();
+        } else {
+          drawer.classList.add("hidden");
+          if (bellBtn) bellBtn.classList.remove("active");
+        }
+      });
+
+      document.getElementById("btn-close-notifications").addEventListener("click", () => {
+        const drawer = document.getElementById("notif-drawer");
+        const bellBtn = document.getElementById("btn-open-notifications");
+        if (drawer) drawer.classList.add("hidden");
+        if (bellBtn) bellBtn.classList.remove("active");
+      });
+
+      document.getElementById("notif-drawer").addEventListener("click", (e) => {
+        if (e.target && e.target.id === "notif-drawer") {
+          e.target.classList.add("hidden");
+          const bellBtn = document.getElementById("btn-open-notifications");
+          if (bellBtn) bellBtn.classList.remove("active");
+        }
+      });
+
+      document.getElementById("btn-clear-all-notifications").addEventListener("click", () => {
+        saveNotificationInbox([]);
+        showToast("All notifications cleared");
+      });
+
+      document.getElementById("btn-notif-go-ledger").addEventListener("click", () => {
+        openLedgerForNotification(null);
+      });
+
+      /* Register inline Service Worker so notifications & background sync work when tab/app is closed */
+      function registerBackgroundNotificationWorker() {
+        if (!("serviceWorker" in navigator)) return;
+        const swCode = `
+          self.addEventListener("install", (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener("activate", (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener("push", (event) => {
+            let payload = {};
+            try { payload = event.data ? event.data.json() : {}; } catch (e) {
+              payload = { title: "HSR Stock Alert", body: event.data ? event.data.text() : "New stock transaction" };
+            }
+            const title = payload.title || "HSR Stock Alert";
+            const options = {
+              body: payload.body || "Tap to open Ledger Transactions",
+              icon: "assets/hsr-icon.png",
+              badge: "assets/hsr-icon.png",
+              tag: payload.tag || ("hsr_tx_" + Date.now()),
+              renotify: true,
+              data: payload.transaction || payload
+            };
+            event.waitUntil(self.registration.showNotification(title, options));
+          });
+          self.addEventListener("notificationclick", (event) => {
+            event.notification.close();
+            const txData = event.notification && event.notification.data ? event.notification.data : {};
+            event.waitUntil(
+              self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+                for (const client of clientList) {
+                  if ("focus" in client) {
+                    client.postMessage({ type: "HSR_OPEN_LEDGER_TX", transaction: txData });
+                    return client.focus();
+                  }
+                }
+                if (self.clients.openWindow) {
+                  const q = txData && txData.code ? ("?openLedgerCode=" + encodeURIComponent(txData.code)) : "?openLedger=1";
+                  return self.clients.openWindow("./" + q);
+                }
+              })
+            );
+          });
+        `;
+        try {
+          const blob = new Blob([swCode], { type: "application/javascript" });
+          const swUrl = URL.createObjectURL(blob);
+          navigator.serviceWorker.register(swUrl).then((reg) => {
+            if (reg && reg.periodicSync && typeof reg.periodicSync.register === "function") {
+              reg.periodicSync.register("hsr-stock-bg-sync", { minInterval: 60 * 1000 }).catch(() => {});
+            }
+          }).catch(() => {});
+          navigator.serviceWorker.addEventListener("message", (ev) => {
+            if (ev.data && ev.data.type === "HSR_OPEN_LEDGER_TX") {
+              openLedgerForNotification(ev.data.transaction || null);
+            }
+          });
+        } catch (e) {}
+      }
+      registerBackgroundNotificationWorker();
+
+      /* Wire Capacitor LocalNotifications / PushNotifications / BackgroundFetch / appStateChange */
+      (function initNativeBackgroundNotifications() {
+        const plugins = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins : {};
+        if (plugins.LocalNotifications && typeof plugins.LocalNotifications.addListener === "function") {
+          plugins.LocalNotifications.addListener("localNotificationActionPerformed", (event) => {
+            const extra = (event && event.notification && event.notification.extra) || {};
+            openLedgerForNotification(extra);
+          });
+        }
+        if (plugins.PushNotifications && typeof plugins.PushNotifications.addListener === "function") {
+          plugins.PushNotifications.addListener("pushNotificationReceived", (notif) => {
+            const data = (notif && notif.data) || {};
+            const tx = Object.assign({}, data, {
+              code: data.code || "",
+              type: data.type || "IN",
+              title: notif.title || "HSR Stock Alert",
+              body: notif.body || "New stock update",
+              date: data.date || formatDateInput(new Date()),
+              time: data.time || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).toUpperCase()
+            });
+            recordInAppNotification(tx, true);
+            triggerAndroidLocalAdminNotification(tx.title, tx.body, tx);
+          });
+          plugins.PushNotifications.addListener("pushNotificationActionPerformed", (action) => {
+            const data = (action && action.notification && action.notification.data) || {};
+            openLedgerForNotification(data);
+          });
+        }
+        if (plugins.App && typeof plugins.App.addListener === "function") {
+          plugins.App.addListener("appStateChange", ({ isActive }) => {
+            if (isActive && db.cloud && db.cloud.mode === "REST" && db.cloud.url) {
+              pullFromCloud(true, false);
+            }
+          });
+        }
+        if (plugins.BackgroundFetch && typeof plugins.BackgroundFetch.configure === "function") {
+          plugins.BackgroundFetch.configure(
+            { minimumFetchInterval: 15, stopOnTerminate: false, startOnBoot: true, enableHeadless: true },
+            async (taskId) => {
+              try {
+                if (db.cloud && db.cloud.mode === "REST" && db.cloud.url) {
+                  await pullFromCloud(true, false);
+                }
+              } finally {
+                if (plugins.BackgroundFetch.finish) plugins.BackgroundFetch.finish(taskId);
+              }
+            },
+            () => {}
+          ).catch(() => {});
+        }
+      })();
+
+      /* Background poller that runs even before login if REST cloud URL is configured */
+      setInterval(async () => {
+        if (!uiState.currentUser && db.cloud && db.cloud.mode === "REST" && db.cloud.url) {
+          try {
+            const headers = { Accept: "application/json" };
+            if (db.cloud.key) headers["Authorization"] = "Bearer " + db.cloud.key;
+            const res = await fetch(db.cloud.url, { method: "GET", headers });
+            if (!res.ok) return;
+            const rawRemote = await res.json();
+            const candidate = rawRemote && rawRemote.db ? rawRemote.db : rawRemote;
+            const remote = normalizeDb(candidate);
+            const prevTopId = safeGet(BG_LAST_LEDGER_SNAPSHOT_KEY);
+            const topEntry = Array.isArray(remote.ledger) && remote.ledger[0] ? remote.ledger[0] : null;
+            if (topEntry && topEntry.id) {
+              if (!prevTopId) {
+                safeSet(BG_LAST_LEDGER_SNAPSHOT_KEY, topEntry.id);
+              } else if (topEntry.id !== prevTopId) {
+                const unseen = [];
+                for (let i = 0; i < remote.ledger.length; i++) {
+                  const e = remote.ledger[i];
+                  if (!e || !e.id || e.id === prevTopId) break;
+                  unseen.push(e);
+                  if (unseen.length >= 5) break;
+                }
+                safeSet(BG_LAST_LEDGER_SNAPSHOT_KEY, topEntry.id);
+                db = remote;
+                safeSet(STORAGE_KEY, JSON.stringify(db));
+                unseen.reverse().forEach((entry) => {
+                  const actionLabel = entry.type === "IN" ? "Stock IN" : "Stock OUT";
+                  const snStr = Array.isArray(entry.serials) && entry.serials.length ? ` | SN: ${entry.serials.join(", ")}` : "";
+                  const title = `HSR Alert: ${actionLabel} (${entry.code})`;
+                  const body = `${entry.description} | Qty: ${entry.qty} (${entry.bucket})${snStr} | By: ${entry.user}`;
+                  recordInAppNotification(entry, true);
+                  triggerAndroidLocalAdminNotification(title, body, entry);
+                });
+              }
+            }
+          } catch (e) {}
+        }
+      }, 15000);
 
       function formatReportDateDDMMYYYY(dateObj = new Date()) {
         const dd = String(dateObj.getDate()).padStart(2, "0");
@@ -2664,6 +3179,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           safeSet(LAST_SEEN_LEDGER_ID_KEY, db.ledger[0].id);
         }
 
+        recordInAppNotification(txInfo, true);
         // 1. If current device is logged in as ADMIN, fire native Android notification immediately
         if (currentUserIsAdmin()) {
           await triggerAndroidLocalAdminNotification(title, body, txInfo);
@@ -2724,6 +3240,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           const snStr = Array.isArray(entry.serials) && entry.serials.length ? ` | SN: ${entry.serials.join(",")}` : "";
           const title = `HSR Alert: ${actionLabel} (${entry.code})`;
           const body = `${entry.description} | Qty: ${entry.qty} (${entry.bucket})${snStr} | By: ${entry.user}`;
+          recordInAppNotification(entry, true);
           triggerAndroidLocalAdminNotification(title, body, entry);
         });
       }
@@ -3243,7 +3760,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         uiState.activeTab = targetTab;
         document.getElementById("col-popover").classList.add("hidden");
         if (pushHistory && window.history && window.history.pushState) {
-          try { window.history.pushState({ hsrTab: targetTab }, "", "#view-" + targetTab); } catch (e) {}
+          try { window.history.pushState({ hsrSentinel: true, hsrTab: targetTab }, "", "#view-" + targetTab); } catch (e) {}
         }
         syncAuthScreen();
         replayViewAnimation(direction);
@@ -3353,13 +3870,18 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         navigateToTab(uiState.prevTab || "register");
       });
 
-      /* Android Gesture Back (Capacitor App backButton + popstate + right-to-left & left-to-right swipe back) */
+      /* Android Hardware & Predictive Gesture Back (Capacitor App.addListener + Cordova backbutton + History Sentinel) */
       let isHandlingBackNav = false;
+      let hasRegisteredCapBack = false;
+      let lastExitPromptAt = 0;
+
       function ensureBackSentinel() {
-        if (!uiState.currentUser) return;
         try {
           if (window.history && window.history.pushState) {
-            window.history.pushState({ hsrSentinel: true, tab: uiState.activeTab, ts: Date.now() }, "", window.location.href);
+            const st = window.history.state;
+            if (!st || !st.hsrSentinel) {
+              window.history.pushState({ hsrSentinel: true, tab: uiState.activeTab, ts: Date.now() }, "", window.location.href);
+            }
           }
         } catch (e) {}
       }
@@ -3368,6 +3890,17 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         if (isHandlingBackNav) return true;
         isHandlingBackNav = true;
         try {
+          // 1. Close Notification Inbox Drawer if open
+          const notifDrawer = document.getElementById("notif-drawer");
+          if (notifDrawer && !notifDrawer.classList.contains("hidden")) {
+            notifDrawer.classList.add("hidden");
+            const bellBtn = document.getElementById("btn-open-notifications");
+            if (bellBtn) bellBtn.classList.remove("active");
+            ensureBackSentinel();
+            return true;
+          }
+
+          // 2. Close Column Filter & Sort Popover if open
           const popover = document.getElementById("col-popover");
           if (popover && !popover.classList.contains("hidden")) {
             popover.classList.add("hidden");
@@ -3375,12 +3908,16 @@ Find the updated chennai stock report of {{DATE}}</textarea>
             ensureBackSentinel();
             return true;
           }
+
+          // 3. Close topmost open Modal Dialog (IN/OUT, Add/Edit Part, Upload, Columns, Cloud, Security PW)
           const openModals = Array.from(document.querySelectorAll(".modal-backdrop:not(.hidden)"));
           if (openModals.length > 0) {
             openModals[openModals.length - 1].classList.add("hidden");
             ensureBackSentinel();
             return true;
           }
+
+          // 4. Navigate back inside logged-in screens
           if (uiState.currentUser && !isCloudOnlyUser()) {
             if (uiState.activeTab === "settings") {
               if (uiState.settingsTab && uiState.settingsTab !== "general") {
@@ -3398,50 +3935,86 @@ Find the updated chennai stock report of {{DATE}}</textarea>
               ensureBackSentinel();
               return true;
             }
-            if (uiState.activeTab === "register" && hasPerm("VIEW_LEDGER")) {
-              navigateToTab("ledger", false, "back");
-              ensureBackSentinel();
-              return true;
+            // On home Stock Register screen: require double-back within 2s so single back never closes app accidentally
+            const now = Date.now();
+            if (now - lastExitPromptAt < 2000) {
+              return false;
             }
+            lastExitPromptAt = now;
+            showToast("Press back again to exit HSR");
             ensureBackSentinel();
             return true;
           }
+
           if (uiState.currentUser) {
+            const now = Date.now();
+            if (now - lastExitPromptAt < 2000) return false;
+            lastExitPromptAt = now;
+            showToast("Press back again to exit HSR");
             ensureBackSentinel();
             return true;
           }
+
           return false;
         } finally {
-          setTimeout(() => { isHandlingBackNav = false; }, 120);
+          setTimeout(() => { isHandlingBackNav = false; }, 140);
         }
       }
 
-      window.addEventListener("popstate", () => {
-        if (uiState.currentUser) {
-          handleBackNavigation();
-        }
-      });
-      document.addEventListener("backbutton", (e) => {
-        if (uiState.currentUser) {
-          e.preventDefault();
-          e.stopPropagation();
-          handleBackNavigation();
-        }
-      }, true);
-      window.addEventListener("load", () => {
+      function registerNativeAndroidBackListeners() {
+        if (hasRegisteredCapBack) return;
         try {
-          const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+          const cap = window.Capacitor;
+          const capApp = cap && cap.Plugins && cap.Plugins.App;
           if (capApp && typeof capApp.addListener === "function") {
-            capApp.addListener("backButton", ({ canGoBack }) => {
-              if (uiState.currentUser) {
-                handleBackNavigation();
-              } else if (!canGoBack && typeof capApp.exitApp === "function") {
+            hasRegisteredCapBack = true;
+            capApp.addListener("backButton", () => {
+              const handled = handleBackNavigation();
+              if (!handled && typeof capApp.exitApp === "function") {
                 capApp.exitApp();
               }
             });
+          } else if (cap && typeof cap.registerPlugin === "function") {
+            const appPlugin = cap.registerPlugin("App");
+            if (appPlugin && typeof appPlugin.addListener === "function") {
+              hasRegisteredCapBack = true;
+              appPlugin.addListener("backButton", () => {
+                const handled = handleBackNavigation();
+                if (!handled && typeof appPlugin.exitApp === "function") {
+                  appPlugin.exitApp();
+                }
+              });
+            }
           }
         } catch (e) {}
+      }
+
+      // Register immediately AND on deviceready / load so Capacitor bridge is always caught
+      registerNativeAndroidBackListeners();
+      document.addEventListener("deviceready", registerNativeAndroidBackListeners, false);
+      window.addEventListener("load", registerNativeAndroidBackListeners, false);
+
+      window.addEventListener("popstate", () => {
+        const handled = handleBackNavigation();
+        if (!handled) {
+          try {
+            const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+            if (capApp && typeof capApp.exitApp === "function") capApp.exitApp();
+          } catch (e) {}
+        }
       });
+
+      document.addEventListener("backbutton", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const handled = handleBackNavigation();
+        if (!handled) {
+          try {
+            const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+            if (capApp && typeof capApp.exitApp === "function") capApp.exitApp();
+          } catch (e) {}
+        }
+      }, true);
 
       let touchStartX = 0;
       let touchStartY = 0;
@@ -5262,6 +5835,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       });
 
       function renderAll() {
+        renderNotificationBellAndDrawer();
         renderKpis();
         renderRegisterTable();
         renderLedgerTable();
@@ -5564,6 +6138,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         });
       }
 
+      ensureBackSentinel();
       bindPasswordToggles();
       applyCapsToInputs();
       restoreRememberedCredentials();
@@ -5577,6 +6152,16 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         ensureBackSentinel();
       }
       syncAuthScreen();
+      renderNotificationBellAndDrawer();
+      try {
+        const params = new URLSearchParams(window.location.search || "");
+        const openCode = params.get("openLedgerCode");
+        if (openCode || params.get("openLedger") === "1") {
+          setTimeout(() => {
+            openLedgerForNotification(openCode ? { code: openCode } : null);
+          }, 250);
+        }
+      } catch (e) {}
       if (db.cloud && db.cloud.mode === "REST" && db.cloud.url) {
         pullFromCloud(true, !hasPulledRemoteOnce);
       }
