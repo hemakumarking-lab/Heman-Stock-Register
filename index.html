@@ -995,7 +995,7 @@
       <div class="brand-row">
         <span class="hsr-brand-badge">INVENTORY &amp; SERVICE PORTAL</span>
         <h1 style="margin:0;font-size:24px;font-weight:900;letter-spacing:-0.01em;">HSR — Stock Register</h1>
-        <div style="font-size:13px;color:var(--muted);margin-top:3px;">Stock IN / OUT Register • v1.0.2026.12.03.0118.r84</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">Stock IN / OUT Register • v1.0.2026.12.03.0140.r85</div>
       </div>
 
       <form id="login-form">
@@ -1448,11 +1448,11 @@ Find the updated chennai stock report of {{DATE}}</textarea>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">App Version</div>
-                <div class="about-kv-val" id="about-app-version">1.0.2026.12.03.0118.r84</div>
+                <div class="about-kv-val" id="about-app-version">1.0.2026.12.03.0140.r85</div>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">Build Number</div>
-                <div class="about-kv-val" id="about-build-number">84</div>
+                <div class="about-kv-val" id="about-build-number">85</div>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">Package ID</div>
@@ -1755,8 +1755,8 @@ Find the updated chennai stock report of {{DATE}}</textarea>
     (function () {
       const APP_META = {
         name: "HSR",
-        version: "1.0.2026.12.03.0118.r84",
-        buildNumber: "84",
+        version: "1.0.2026.12.03.0140.r85",
+        buildNumber: "85",
         packageId: "com.hsr.stockregister"
       };
       const STORAGE_KEY = "HSR_STOCK_REG_V1_STORE";
@@ -2204,6 +2204,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
                 return true;
               }
               syncAuthScreen();
+              checkAndNotifyNewLedgerEntries(isFirstRemoteSync);
             } else {
               renderAll();
             }
@@ -2456,28 +2457,46 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         }
       }
 
-      /* Poll for incoming Stock IN/OUT entries synced from other staff devices and alert Admin on Android */
-      setInterval(() => {
+      /* Detect newly synced Stock IN/OUT entries (including from another device using the same Admin ID) and alert Admin on Android */
+      function checkAndNotifyNewLedgerEntries(isInitialSync = false) {
         if (!uiState.currentUser || !currentUserIsAdmin()) return;
         const cfg = db.emailReport || {};
         if (cfg.adminPushEnabled === false) return;
         if (!Array.isArray(db.ledger) || !db.ledger.length) return;
+
         const latest = db.ledger[0];
         const lastSeen = safeGet(LAST_SEEN_LEDGER_ID_KEY);
         if (!lastSeen) {
-          safeSet(LAST_SEEN_LEDGER_ID_KEY, latest.id);
+          if (latest && latest.id) safeSet(LAST_SEEN_LEDGER_ID_KEY, latest.id);
           return;
         }
-        if (latest.id && latest.id !== lastSeen) {
-          safeSet(LAST_SEEN_LEDGER_ID_KEY, latest.id);
-          if (String(latest.user || "").toUpperCase() !== uiState.currentUser) {
-            const actionLabel = latest.type === "IN" ? "Stock IN" : "Stock OUT";
-            const title = `HSR Alert: ${actionLabel} (${latest.code})`;
-            const body = `${latest.description} | Qty: ${latest.qty} (${latest.bucket}) | By: ${latest.user}`;
-            triggerAndroidLocalAdminNotification(title, body, latest);
-          }
+        if (!latest || !latest.id || latest.id === lastSeen) return;
+
+        // Collect all new entries above lastSeen (up to 5 so none are missed in a batch sync)
+        const unseen = [];
+        for (let i = 0; i < db.ledger.length; i++) {
+          const entry = db.ledger[i];
+          if (!entry || !entry.id) continue;
+          if (entry.id === lastSeen) break;
+          unseen.push(entry);
+          if (unseen.length >= 5) break;
         }
-      }, 10000);
+
+        safeSet(LAST_SEEN_LEDGER_ID_KEY, latest.id);
+
+        // Fire notification for each newly synced entry (works even when laptop & mobile use the same Admin username)
+        unseen.reverse().forEach((entry) => {
+          const actionLabel = entry.type === "IN" ? "Stock IN" : "Stock OUT";
+          const snStr = Array.isArray(entry.serials) && entry.serials.length ? ` | SN: ${entry.serials.join(",")}` : "";
+          const title = `HSR Alert: ${actionLabel} (${entry.code})`;
+          const body = `${entry.description} | Qty: ${entry.qty} (${entry.bucket})${snStr} | By: ${entry.user}`;
+          triggerAndroidLocalAdminNotification(title, body, entry);
+        });
+      }
+
+      setInterval(() => {
+        checkAndNotifyNewLedgerEntries(false);
+      }, 5000);
 
       async function sendDailyExcelReportEmail(isManual = false) {
         const dateStr = formatReportDateDDMMYYYY(new Date());
