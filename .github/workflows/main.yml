@@ -5,6 +5,10 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-android:
     runs-on: ubuntu-latest
@@ -24,6 +28,16 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Cache Gradle Packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
       - name: Prepare Web Directory & Copy Assets
         run: |
           mkdir -p www/assets
@@ -37,7 +51,10 @@ jobs:
           if [ ! -f "package.json" ]; then
             npm init -y
           fi
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/push-notifications @capacitor/local-notifications @capacitor/share @capgo/capacitor-native-biometric
+          npm install @capacitor/core@^6.0.0 @capacitor/cli@^6.0.0 @capacitor/android@^6.0.0 \
+            @capacitor/filesystem@^6.0.0 @capacitor/push-notifications@^6.0.0 \
+            @capacitor/local-notifications@^6.0.0 @capacitor/share@^6.0.0 \
+            @capgo/capacitor-native-biometric@^6.0.0
           if [ ! -f "capacitor.config.json" ] && [ ! -f "capacitor.config.ts" ]; then
             npx cap init "HSR" "com.hsr.stockregister" --web-dir www
           fi
@@ -47,10 +64,13 @@ jobs:
           npx cap sync android
 
       - name: Decode google-services.json (if secret configured)
-        if: ${{ secrets.GOOGLE_SERVICES_JSON != '' }}
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          mkdir -p android/app
-          echo "${{ secrets.GOOGLE_SERVICES_JSON }}" | base64 --decode > android/app/google-services.json
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            mkdir -p android/app
+            echo "$GOOGLE_SERVICES_JSON" | base64 --decode > android/app/google-services.json
+          fi
 
       - name: Apply HSR Logo & Android App Icons
         run: |
@@ -89,12 +109,10 @@ jobs:
               '<uses-permission android:name="android.permission.WAKE_LOCK" />',
               '<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />',
               '<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
-              '<uses-permission android:name="android.permission.CAMERA" />',
               '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />',
               '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />',
               '<uses-feature android:name="android.hardware.fingerprint" android:required="false" />',
-              '<uses-feature android:name="android.hardware.biometrics" android:required="false" />',
-              '<uses-feature android:name="android.hardware.camera" android:required="false" />'
+              '<uses-feature android:name="android.hardware.biometrics" android:required="false" />'
           ]
           to_insert = "\n    ".join([p for p in perms if p not in content])
           if to_insert:
@@ -103,14 +121,20 @@ jobs:
               f.write(content)
           EOF
 
-      - name: Build Debug APK
+      - name: Build Android Debug APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
-      - name: Upload HSR Android APK Artifact
+      - name: Verify APK exists
+        run: |
+          ls -lh android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload HSR Android APK and web files
         uses: actions/upload-artifact@v4
         with:
           name: HSR-Stock-Register-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            www/
