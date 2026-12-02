@@ -995,7 +995,7 @@
       <div class="brand-row">
         <span class="hsr-brand-badge">INVENTORY &amp; SERVICE PORTAL</span>
         <h1 style="margin:0;font-size:24px;font-weight:900;letter-spacing:-0.01em;">HSR — Stock Register</h1>
-        <div style="font-size:13px;color:var(--muted);margin-top:3px;">Stock IN / OUT Register • v1.0.2026.12.03.0101.r82</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">Stock IN / OUT Register • v1.0.2026.12.03.0118.r84</div>
       </div>
 
       <form id="login-form">
@@ -1025,6 +1025,9 @@
         <button type="submit" class="btn-primary" style="width:100%;padding:13px;font-size:16px;">LOGIN</button>
         <button type="button" id="btn-biometric-login" class="btn-biometric">🫆 Login with Fingerprint Biometric</button>
         <div id="bio-status-note" class="bio-badge-note">Uses device fingerprint authentication when enabled</div>
+        <div style="text-align:center;margin-top:4px;">
+          <button type="button" id="btn-unlink-biometric" class="btn-ghost btn-sm hidden" style="min-height:28px;padding:4px 10px;font-size:11.5px;border-radius:8px;">Unlink Saved Fingerprint</button>
+        </div>
         <button type="button" id="btn-login-cloud-settings" class="btn-ghost" style="width:100%;margin-top:10px;font-size:14px;">☁ Cloud Settings</button>
       </form>
     </div>
@@ -1445,11 +1448,11 @@ Find the updated chennai stock report of {{DATE}}</textarea>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">App Version</div>
-                <div class="about-kv-val" id="about-app-version">1.0.2026.12.03.0101.r82</div>
+                <div class="about-kv-val" id="about-app-version">1.0.2026.12.03.0118.r84</div>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">Build Number</div>
-                <div class="about-kv-val" id="about-build-number">82</div>
+                <div class="about-kv-val" id="about-build-number">84</div>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">Package ID</div>
@@ -1752,8 +1755,8 @@ Find the updated chennai stock report of {{DATE}}</textarea>
     (function () {
       const APP_META = {
         name: "HSR",
-        version: "1.0.2026.12.03.0101.r82",
-        buildNumber: "82",
+        version: "1.0.2026.12.03.0118.r84",
+        buildNumber: "84",
         packageId: "com.hsr.stockregister"
       };
       const STORAGE_KEY = "HSR_STOCK_REG_V1_STORE";
@@ -2389,6 +2392,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
                     title,
                     body,
                     channelId: "hsr_stock_alerts",
+                    smallIcon: "ic_launcher",
                     extra: extraData
                   }
                 ]
@@ -2979,6 +2983,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           try { window.history.replaceState({ hsrTab: uiState.activeTab }, "", "#view-" + uiState.activeTab); } catch (e) {}
         }
 
+        refreshBiometricUiState();
         syncAuthScreen();
         showToast("Welcome, " + found.username);
       }
@@ -4932,28 +4937,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
               await plugins.BiometricAuth.checkBiometry().catch(() => null);
             }
 
-            // 2. Push Notifications permission & high-priority Android alert channel
-            if (plugins.PushNotifications) {
-              let pStat = await plugins.PushNotifications.checkPermissions().catch(() => ({ receive: "prompt" }));
-              if (pStat.receive === "prompt" || pStat.receive === "prompt-with-rationale" || (forcePrompt && pStat.receive !== "granted")) {
-                pStat = await plugins.PushNotifications.requestPermissions().catch(() => pStat);
-              }
-              if (pStat.receive === "granted") {
-                if (typeof plugins.PushNotifications.createChannel === "function") {
-                  await plugins.PushNotifications.createChannel({
-                    id: "hsr_stock_alerts",
-                    name: "HSR Stock Alerts",
-                    description: "Admin notifications for Stock IN and Stock OUT",
-                    importance: 5,
-                    visibility: 1,
-                    sound: "default"
-                  }).catch(() => null);
-                }
-                await plugins.PushNotifications.register().catch(() => null);
-              }
-            }
-
-            // 3. Local Notifications permission (instant on-device alerts)
+            // 2. Local Notifications permission & channel (safe on Android without google-services.json)
             if (plugins.LocalNotifications) {
               let lStat = await plugins.LocalNotifications.checkPermissions().catch(() => ({ display: "prompt" }));
               if (lStat.display === "prompt" || lStat.display === "prompt-with-rationale" || (forcePrompt && lStat.display !== "granted")) {
@@ -4964,10 +4948,21 @@ Find the updated chennai stock report of {{DATE}}</textarea>
                   id: "hsr_stock_alerts",
                   name: "HSR Stock Alerts",
                   description: "Local alerts for Stock IN and Stock OUT",
-                  importance: 5,
+                  importance: 4,
                   visibility: 1,
                   sound: "default"
                 }).catch(() => null);
+              }
+            }
+
+            // 3. FCM PushNotifications ONLY if Firebase (google-services.json) was bundled into the APK
+            if (plugins.PushNotifications && window.__HSR_HAS_FIREBASE__ === true) {
+              let pStat = await plugins.PushNotifications.checkPermissions().catch(() => ({ receive: "prompt" }));
+              if (pStat.receive === "prompt" || pStat.receive === "prompt-with-rationale") {
+                pStat = await plugins.PushNotifications.requestPermissions().catch(() => pStat);
+              }
+              if (pStat.receive === "granted") {
+                await plugins.PushNotifications.register().catch(() => null);
               }
             }
 
@@ -5094,6 +5089,31 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         } catch (e) {}
       }
 
+      const unlinkBioBtn = document.getElementById("btn-unlink-biometric");
+      function refreshBiometricUiState() {
+        let linked = null;
+        try {
+          const raw = safeGet(BIOMETRIC_CREDS_KEY);
+          if (raw) linked = JSON.parse(raw);
+        } catch (e) {}
+        const noteEl = document.getElementById("bio-status-note");
+        if (linked && linked.username && linked.pin) {
+          if (noteEl) noteEl.textContent = "Linked fingerprint account: " + linked.username;
+          if (unlinkBioBtn) unlinkBioBtn.classList.remove("hidden");
+        } else {
+          if (noteEl) noteEl.textContent = "Uses device fingerprint authentication when enabled";
+          if (unlinkBioBtn) unlinkBioBtn.classList.add("hidden");
+        }
+      }
+      if (unlinkBioBtn) {
+        unlinkBioBtn.addEventListener("click", () => {
+          safeRemove(BIOMETRIC_CREDS_KEY);
+          safeRemove("HSR_WEBAUTHN_CRED_ID");
+          refreshBiometricUiState();
+          showToast("Saved fingerprint unlinked");
+        });
+      }
+
       const bioBtn = document.getElementById("btn-biometric-login");
       if (bioBtn) {
         bioBtn.addEventListener("click", async () => {
@@ -5126,6 +5146,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       bindPasswordToggles();
       applyCapsToInputs();
       restoreRememberedCredentials();
+      refreshBiometricUiState();
       requestMobileRuntimePermissions();
       const persistedUser = safeGet(PERSIST_SESSION_KEY);
       const tempUser = sessionGet(TEMP_SESSION_KEY);
