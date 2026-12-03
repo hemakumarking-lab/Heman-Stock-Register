@@ -55,9 +55,9 @@ jobs:
           fi
           npm install @capacitor/core@^6.0.0 @capacitor/cli@^6.0.0 @capacitor/android@^6.0.0 \
             @capacitor/filesystem@^6.0.0 @capacitor/local-notifications@^6.0.0 \
-            @capacitor/share@^6.0.0 @capgo/capacitor-native-biometric@^6.0.0
+            @capacitor/share@^6.0.0 @capgo/capacitor-native-biometric@^6.0.0 \
+            @capacitor/app@^6.0.0 @capacitor/push-notifications@^6.0.0
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            npm install @capacitor/push-notifications@^6.0.0
             sed -i 's|</head>|<script>window.__HSR_HAS_FIREBASE__ = true;</script></head>|' www/index.html
           fi
           cat << 'EOF' > capacitor.config.json
@@ -127,8 +127,50 @@ jobs:
           to_insert = "\n    ".join([p for p in perms if p not in content])
           if to_insert:
               content = content.replace("<application", to_insert + "\n\n    <application", 1)
+          meta = '''<meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="hsr_stock_alerts" />
+          <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@mipmap/ic_launcher" />'''
+          if "default_notification_channel_id" not in content:
+              content = content.replace("</application>", "    " + meta + "\n    </application>", 1)
           with open(manifest_path, "w", encoding="utf-8") as f:
               f.write(content)
+          EOF
+
+      - name: Set versionCode and versionName (needed for updates)
+        run: |
+          VC=${{ github.run_number }}
+          sed -i -E "s/versionCode [0-9]+/versionCode $VC/" android/app/build.gradle
+          sed -i -E "s/versionName \"[^\"]*\"/versionName \"1.0.$VC\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+
+      - name: Sign APK with permanent keystore (needed for updates)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::KEYSTORE_BASE64 secret missing - APK would get a random signature and updates would fail with 'App not installed'"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/hsr.keystore
+          cat >> android/app/build.gradle << EOF
+
+          android {
+              signingConfigs {
+                  hsr {
+                      storeFile file("hsr.keystore")
+                      storePassword "$KEYSTORE_PASSWORD"
+                      keyAlias "$KEY_ALIAS"
+                      keyPassword "$KEY_PASSWORD"
+                  }
+              }
+              buildTypes {
+                  debug {
+                      signingConfig signingConfigs.hsr
+                  }
+              }
+          }
           EOF
 
       - name: Build Android Debug APK
