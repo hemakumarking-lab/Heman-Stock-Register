@@ -1351,7 +1351,7 @@
       <div class="brand-row">
         <span class="hsr-brand-badge">INVENTORY &amp; SERVICE PORTAL</span>
         <h1 style="margin:0;font-size:24px;font-weight:900;letter-spacing:-0.01em;">HSR — Stock Register</h1>
-        <div style="font-size:13px;color:var(--muted);margin-top:3px;">Stock IN / OUT Register • v1.0.2026.12.03.0345.r88</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">Stock IN / OUT Register • v1.0.2026.12.03.1111.r89</div>
       </div>
 
       <form id="login-form">
@@ -1381,9 +1381,6 @@
         <button type="submit" class="btn-primary" style="width:100%;padding:13px;font-size:16px;">LOGIN</button>
         <button type="button" id="btn-biometric-login" class="btn-biometric">🫆 Login with Fingerprint Biometric</button>
         <div id="bio-status-note" class="bio-badge-note">Uses device fingerprint authentication when enabled</div>
-        <div style="text-align:center;margin-top:4px;">
-          <button type="button" id="btn-unlink-biometric" class="btn-ghost btn-sm hidden" style="min-height:28px;padding:4px 10px;font-size:11.5px;border-radius:8px;">Unlink Saved Fingerprint</button>
-        </div>
         <button type="button" id="btn-login-cloud-settings" class="btn-ghost" style="width:100%;margin-top:10px;font-size:14px;">☁ Cloud Settings</button>
       </form>
     </div>
@@ -1686,6 +1683,27 @@
             </form>
           </section>
 
+          <!-- SECTION 2A: BIOMETRIC FINGERPRINT LINK / UNLINK (USERS & PASSWORDS TAB) -->
+          <section class="settings-card" id="biometric-settings-section" data-settings-panel="users">
+            <div class="settings-card-head">
+              <div>
+                <h3 style="margin:0;font-size:17px;">Fingerprint Biometric Login</h3>
+                <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">Link or unlink device fingerprint authentication for your account</div>
+              </div>
+              <span class="status-badge" style="background:var(--accent-soft);color:var(--accent-ink);">BIOMETRIC AUTH</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+              <div>
+                <div id="settings-bio-status-text" style="font-size:14px;font-weight:800;">Checking fingerprint link status...</div>
+                <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Verify with your device fingerprint sensor to link the currently logged-in account.</div>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="btn-accent" id="btn-settings-link-biometric">🫆 Link Fingerprint</button>
+                <button type="button" class="btn-red hidden" id="btn-settings-unlink-biometric">Unlink Fingerprint</button>
+              </div>
+            </div>
+          </section>
+
           <!-- SECTION 2B: ADMIN PUSH NOTIFICATIONS & DAILY 7:00 PM EXCEL REPORT SETTINGS -->
           <section class="settings-card hidden" id="admin-email-report-section" data-settings-panel="alerts">
             <div class="settings-card-head">
@@ -1818,11 +1836,11 @@ Find the updated chennai stock report of {{DATE}}</textarea>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">App Version</div>
-                <div class="about-kv-val" id="about-app-version">1.0.2026.12.03.0345.r88</div>
+                <div class="about-kv-val" id="about-app-version">1.0.2026.12.03.1111.r89</div>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">Build Number</div>
-                <div class="about-kv-val" id="about-build-number">87</div>
+                <div class="about-kv-val" id="about-build-number">89</div>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">Package ID</div>
@@ -2147,8 +2165,8 @@ Find the updated chennai stock report of {{DATE}}</textarea>
     (function () {
       const APP_META = {
         name: "HSR",
-        version: "1.0.2026.12.03.0345.r88",
-        buildNumber: "88",
+        version: "1.0.2026.12.03.1111.r89",
+        buildNumber: "89",
         packageId: "com.hsr.stockregister"
       };
       const STORAGE_KEY = "HSR_STOCK_REG_V1_STORE";
@@ -2158,6 +2176,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       const BIOMETRIC_CREDS_KEY = "HSR_STOCK_REG_V1_BIO_CREDS";
       const THEME_STORAGE_KEY = "HSR_THEME_MODE_V1";
       const REG_LAYOUT_STORAGE_KEY = "HSR_REG_COL_LAYOUT_V1";
+      const SESSION_REG_LAYOUT_KEY = "HSR_SESSION_REG_COL_LAYOUT_V1";
       const REMOTE_PULLED_ONCE_KEY = "HSR_REMOTE_PULLED_ONCE_V1";
       const DEFAULT_ADMIN_PW = "Heman@hsr376";
       const CLOUD_SETTINGS_PW = "cloud@hsr123";
@@ -2585,7 +2604,6 @@ Find the updated chennai stock report of {{DATE}}</textarea>
               if (Array.isArray(candidate.customColumns)) db.customColumns = remote.customColumns;
               if (candidate.registerColumns) db.registerColumns = remote.registerColumns;
             }
-            uiState.activeRegColumnsOverride = null;
             if (db.registerColumns) {
               safeSet(REG_LAYOUT_STORAGE_KEY, JSON.stringify(db.registerColumns));
             }
@@ -3868,6 +3886,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         if (panelId === "theme-backup-section") return true;
         if (panelId === "user-management-section") return isAdmin;
         if (panelId === "admin-password-section") return true;
+        if (panelId === "biometric-settings-section") return true;
         if (panelId === "admin-email-report-section") return isAdmin;
         if (panelId === "cloud-sync-section") return isAdmin || hasPerm("CLOUD_CONFIG");
         return true;
@@ -4082,8 +4101,16 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         } else {
           safeRemove(REMEMBER_CREDS_KEY);
         }
-        // Always update biometric linked account upon successful login so biometric sign-in stays synced
-        safeSet(BIOMETRIC_CREDS_KEY, JSON.stringify({ username: found.username, pin: found.pin }));
+        // Keep already-linked biometric account password synced if same user logs in
+        try {
+          const existingBioRaw = safeGet(BIOMETRIC_CREDS_KEY);
+          if (existingBioRaw) {
+            const existingBio = JSON.parse(existingBioRaw);
+            if (existingBio && String(existingBio.username || "").toUpperCase() === found.username) {
+              safeSet(BIOMETRIC_CREDS_KEY, JSON.stringify({ username: found.username, pin: found.pin }));
+            }
+          }
+        } catch (e) {}
 
         if (keepLoggedIn) {
           safeSet(PERSIST_SESSION_KEY, found.username);
@@ -4634,10 +4661,19 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         }
       }
 
+      function getSessionRegisterColumns() {
+        try {
+          const raw = sessionGet(SESSION_REG_LAYOUT_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return null;
+      }
+
       function getActiveRegisterColumns() {
-        const sourceCols = uiState.activeRegColumnsOverride || db.registerColumns;
+        const sessionCols = getSessionRegisterColumns();
+        const sourceCols = sessionCols || uiState.activeRegColumnsOverride || db.registerColumns;
         const normalized = normalizeRegisterColumns(sourceCols, db.customColumns);
-        if (!uiState.activeRegColumnsOverride) {
+        if (!sessionCols && !uiState.activeRegColumnsOverride) {
           db.registerColumns = normalized;
         }
         return normalized.filter((c) => c.visible);
@@ -4919,7 +4955,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
 
       document.getElementById("btn-open-col-layout").addEventListener("click", () => {
         uiState.draftCustomColumns = (db.customColumns || []).map((c) => Object.assign({}, c));
-        const activeSource = uiState.activeRegColumnsOverride || db.registerColumns;
+        const activeSource = getSessionRegisterColumns() || uiState.activeRegColumnsOverride || db.registerColumns;
         uiState.draftRegColumns = normalizeRegisterColumns(activeSource, uiState.draftCustomColumns).map((c) => Object.assign({}, c));
         document.getElementById("new-col-name-input").value = "";
         renderColumnLayoutModalList();
@@ -4935,13 +4971,19 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         if (!uiState.draftRegColumns || !uiState.draftRegColumns.some((c) => c.visible)) {
           return showToast("Select at least one column");
         }
-        db.customColumns = (uiState.draftCustomColumns || []).map((c) => Object.assign({}, c));
+        const prevCustomJson = JSON.stringify(db.customColumns || []);
+        const nextCustoms = (uiState.draftCustomColumns || []).map((c) => Object.assign({}, c));
+        const customsChanged = prevCustomJson !== JSON.stringify(nextCustoms);
+        db.customColumns = nextCustoms;
         const normalized = normalizeRegisterColumns(uiState.draftRegColumns, db.customColumns);
         uiState.activeRegColumnsOverride = normalized;
-        persistDb(true);
+        sessionSet(SESSION_REG_LAYOUT_KEY, JSON.stringify(normalized));
+        if (customsChanged) {
+          persistDb(true);
+        }
         document.getElementById("col-layout-modal").classList.add("hidden");
         renderRegisterTable();
-        showToast("Column layout applied");
+        showToast("Column layout saved until app closes");
       });
       document.getElementById("btn-save-col-layout").addEventListener("click", () => {
         if (!uiState.draftRegColumns || !uiState.draftRegColumns.some((c) => c.visible)) {
@@ -4950,6 +4992,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         db.customColumns = (uiState.draftCustomColumns || []).map((c) => Object.assign({}, c));
         db.registerColumns = normalizeRegisterColumns(uiState.draftRegColumns, db.customColumns);
         uiState.activeRegColumnsOverride = null;
+        sessionRemove(SESSION_REG_LAYOUT_KEY);
         safeSet(REG_LAYOUT_STORAGE_KEY, JSON.stringify(db.registerColumns));
         persistDb(true);
         document.getElementById("col-layout-modal").classList.add("hidden");
@@ -6143,6 +6186,9 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         if (typeof populateEmailReportSettingsForm === "function") {
           populateEmailReportSettingsForm();
         }
+        if (typeof refreshBiometricUiState === "function") {
+          refreshBiometricUiState();
+        }
         themeSel.value = safeGet(THEME_STORAGE_KEY) || "system";
       }
 
@@ -6378,7 +6424,9 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         } catch (e) {}
       }
 
-      const unlinkBioBtn = document.getElementById("btn-unlink-biometric");
+      const settingsLinkBioBtn = document.getElementById("btn-settings-link-biometric");
+      const settingsUnlinkBioBtn = document.getElementById("btn-settings-unlink-biometric");
+
       function refreshBiometricUiState() {
         let linked = null;
         try {
@@ -6386,20 +6434,44 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           if (raw) linked = JSON.parse(raw);
         } catch (e) {}
         const noteEl = document.getElementById("bio-status-note");
+        const settingsStatusEl = document.getElementById("settings-bio-status-text");
         if (linked && linked.username && linked.pin) {
           if (noteEl) noteEl.textContent = "Linked fingerprint account: " + linked.username;
-          if (unlinkBioBtn) unlinkBioBtn.classList.remove("hidden");
+          if (settingsStatusEl) settingsStatusEl.textContent = "Linked to account: " + linked.username;
+          if (settingsLinkBioBtn) settingsLinkBioBtn.textContent = "🫆 Re-link Fingerprint";
+          if (settingsUnlinkBioBtn) settingsUnlinkBioBtn.classList.remove("hidden");
         } else {
-          if (noteEl) noteEl.textContent = "Uses device fingerprint authentication when enabled";
-          if (unlinkBioBtn) unlinkBioBtn.classList.add("hidden");
+          if (noteEl) noteEl.textContent = "Link fingerprint in Settings → Users & Passwords";
+          if (settingsStatusEl) settingsStatusEl.textContent = "No fingerprint linked on this device";
+          if (settingsLinkBioBtn) settingsLinkBioBtn.textContent = "🫆 Link Fingerprint";
+          if (settingsUnlinkBioBtn) settingsUnlinkBioBtn.classList.add("hidden");
         }
       }
-      if (unlinkBioBtn) {
-        unlinkBioBtn.addEventListener("click", () => {
+
+      if (settingsLinkBioBtn) {
+        settingsLinkBioBtn.addEventListener("click", async () => {
+          const curUser = getCurrentUserObj();
+          if (!curUser) return showToast("Please log in first");
+          try {
+            await requestMobileRuntimePermissions();
+            const ok = await verifyDeviceBiometric();
+            if (ok) {
+              safeSet(BIOMETRIC_CREDS_KEY, JSON.stringify({ username: curUser.username, pin: curUser.pin }));
+              refreshBiometricUiState();
+              showToast("Fingerprint linked to " + curUser.username);
+            }
+          } catch (err) {
+            showToast("Fingerprint link failed: " + (err && err.message ? err.message : "Cancelled"));
+          }
+        });
+      }
+
+      if (settingsUnlinkBioBtn) {
+        settingsUnlinkBioBtn.addEventListener("click", () => {
           safeRemove(BIOMETRIC_CREDS_KEY);
           safeRemove("HSR_WEBAUTHN_CRED_ID");
           refreshBiometricUiState();
-          showToast("Saved fingerprint unlinked");
+          showToast("Fingerprint unlinked from this device");
         });
       }
 
@@ -6408,12 +6480,12 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         bioBtn.addEventListener("click", async () => {
           let targetCreds = null;
           try {
-            const bioRaw = safeGet(BIOMETRIC_CREDS_KEY) || safeGet(REMEMBER_CREDS_KEY);
+            const bioRaw = safeGet(BIOMETRIC_CREDS_KEY);
             if (bioRaw) targetCreds = JSON.parse(bioRaw);
           } catch (e) {}
 
           if (!targetCreds || !targetCreds.username || !targetCreds.pin) {
-            showToast("Log in once with your ID & Password to link Biometric Login");
+            showToast("Link your fingerprint in Settings → Users & Passwords first");
             return;
           }
           try {
