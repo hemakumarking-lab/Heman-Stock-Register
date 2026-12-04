@@ -602,6 +602,25 @@
     .col-resizer.resizing {
       background: rgba(255, 255, 255, 0.45);
     }
+    /* Mouse-draggable width handles for Ledger and Stock Tracker tables */
+    .table-col-resizer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 9px;
+      cursor: col-resize;
+      user-select: none;
+      touch-action: none;
+      z-index: 8;
+      background: transparent;
+    }
+    .table-col-resizer:hover,
+    .table-col-resizer.resizing {
+      background: rgba(255,255,255,.5);
+    }
+    table.sheet th { position: sticky; }
+    table.ledger-sheet th { position: sticky; }
     .col-dd-btn {
       background: rgba(255, 255, 255, 0.22);
       color: #ffffff;
@@ -2173,10 +2192,6 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           </div>
         </div>
 
-        <div class="field-group hidden" id="io-workflow-ref-wrap">
-          <label class="field-label" id="io-workflow-ref-label" for="io-workflow-ref">MTO / SOD / SMC Reference Number <span class="req-star">*</span></label>
-          <input id="io-workflow-ref" class="caps-input" type="text" placeholder="ENTER REFERENCE NUMBER" />
-        </div>
         <div class="grid-2">
           <!-- OUT: Clear Workflow Types -->
           <div class="field-group hidden" id="io-out-nature-wrap">
@@ -2211,6 +2226,11 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           </div>
         </div>
 
+        <!-- Workflow reference is shown directly below the selected IN/OUT transaction type. -->
+        <div class="field-group hidden" id="io-workflow-ref-wrap">
+          <label class="field-label" id="io-workflow-ref-label" for="io-workflow-ref">MTO / SOD / SMC Reference Number <span class="req-star">*</span></label>
+          <input id="io-workflow-ref" class="caps-input" type="text" placeholder="ENTER REFERENCE NUMBER" />
+        </div>
         <!-- Returnable / Non-Returnable Material Tracking Toggle (OUT) -->
         <div class="field-group hidden" id="io-returnable-toggle-wrap">
           <label class="field-label">Material Return Basis <span class="req-star">*</span></label>
@@ -3930,62 +3950,151 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
         return { base64: btoa(binary), bytes: zip };
       }
 
-      /* Save generated files reliably in Android Capacitor and keep normal browser downloads. */
-      async function saveHSRFile(fileName, base64Data, mimeType, webBlob) {
-        const cap = window.Capacitor;
-        const plugins = (cap && cap.Plugins) ? cap.Plugins : {};
-        const isNative = !!(cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform());
-
-        if (isNative && plugins.Filesystem && typeof plugins.Filesystem.writeFile === "function") {
-          try {
-            const saved = await plugins.Filesystem.writeFile({
-              path: fileName,
-              data: base64Data,
-              // The payload is Base64 for both XLSX (binary) and JSON (UTF-8 bytes).
-              // Without this flag Android Filesystem may write the Base64 characters
-              // as plain text, producing an invalid .xlsx file.
-              encoding: "base64",
-              directory: "DOCUMENTS",
-              recursive: true
-            });
-            if (plugins.Share && typeof plugins.Share.share === "function") {
-              await plugins.Share.share({
-                title: fileName,
-                text: "HSR file is ready. Choose an app or destination to save it.",
-                files: [saved.uri],
-                dialogTitle: "Save or share HSR file"
-              });
-              showToast("File created. Choose a destination in the Android share menu.");
-            } else {
-              showToast("File saved in HSR Documents. Install the Capacitor Share plugin to export it to Downloads.");
-            }
-            return true;
-          } catch (err) {
-            console.error("Android file save failed:", err);
-            showToast("Android save failed: " + (err && err.message ? err.message : "Unknown error"));
-            return false;
-          }
-        }
-
-        // Web/PWA: retain the existing browser download behavior.
-        const url = URL.createObjectURL(webBlob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-        return true;
-      }
-
-      function bytesToBase64(bytes) {
+      /* Universal File Export & Download Helper (Capacitor Android APK + Desktop/Mobile Web Browser) */
+      function uint8ArrayToBase64(bytes) {
         let binary = "";
         const chunkSize = 0x8000;
         for (let i = 0; i < bytes.length; i += chunkSize) {
-          binary += String.fromCharCode(...bytes.subarray(i, Math.min(i + chunkSize, bytes.length)));
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + chunkSize, bytes.length)));
         }
         return btoa(binary);
+      }
+
+      function utf8TextToBase64(text) {
+        const bytes = new TextEncoder().encode(String(text == null ? "" : text));
+        return uint8ArrayToBase64(bytes);
+      }
+
+      function isNativeCapacitorApp() {
+        try {
+          if (!window.Capacitor) return false;
+          if (typeof window.Capacitor.isNativePlatform === "function") {
+            return Boolean(window.Capacitor.isNativePlatform());
+          }
+          const p = typeof window.Capacitor.getPlatform === "function" ? window.Capacitor.getPlatform() : "";
+          return p === "android" || p === "ios";
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function saveOrShareExportFile({ fileName, mimeType, base64Data, textData, rawBytes, openShareAfter = false }) {
+        const cleanFileName = String(fileName || "HSR_Export.dat").replace(/[\\/:*?"<>|]+/g, "_");
+        const plugins = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins : {};
+        const isNative = isNativeCapacitorApp() || Boolean(plugins.Filesystem && typeof plugins.Filesystem.writeFile === "function");
+
+        const resolveBase64 = () => {
+          if (base64Data) return base64Data;
+          if (rawBytes instanceof Uint8Array) return uint8ArrayToBase64(rawBytes);
+          if (typeof textData === "string") return utf8TextToBase64(textData);
+          return "";
+        };
+
+        if (isNative && plugins.Filesystem && typeof plugins.Filesystem.writeFile === "function") {
+          const b64 = resolveBase64();
+          let savedUri = "";
+          let savedLocationLabel = "";
+
+          // 1. Try saving directly into Android public Download/HSR folder (or DOCUMENTS) so user can find it in File Manager -> Downloads
+          const targetDirs = [
+            { directory: "DOCUMENTS", path: "HSR/" + cleanFileName, label: "Documents/HSR/" + cleanFileName },
+            { directory: "EXTERNAL_STORAGE", path: "Download/HSR/" + cleanFileName, label: "Downloads/HSR/" + cleanFileName },
+            { directory: "DATA", path: cleanFileName, label: "App Storage/" + cleanFileName }
+          ];
+
+          for (const target of targetDirs) {
+            try {
+              const res = await plugins.Filesystem.writeFile({
+                path: target.path,
+                data: b64,
+                directory: target.directory,
+                recursive: true
+              });
+              if (res && res.uri) {
+                savedUri = res.uri;
+                savedLocationLabel = target.label;
+                break;
+              }
+            } catch (err) {}
+          }
+
+          // 2. Always write a clean copy to CACHE so Android Share Sheet / Save to Downloads / WhatsApp / Email works reliably without FileProvider path issues
+          let cacheUri = savedUri;
+          try {
+            const cacheRes = await plugins.Filesystem.writeFile({
+              path: cleanFileName,
+              data: b64,
+              directory: "CACHE",
+              recursive: true
+            });
+            if (cacheRes && cacheRes.uri) {
+              cacheUri = cacheRes.uri;
+            }
+          } catch (err) {}
+
+          if (cacheUri && plugins.Share && typeof plugins.Share.share === "function") {
+            try {
+              await plugins.Share.share({
+                title: cleanFileName,
+                text: savedLocationLabel
+                  ? ("Saved to " + savedLocationLabel + " — choose Save to Downloads, Drive, Email, or WhatsApp")
+                  : ("Exported " + cleanFileName),
+                url: cacheUri,
+                dialogTitle: "Save or Share " + cleanFileName
+              });
+              showToast(savedLocationLabel ? ("Saved to " + savedLocationLabel) : ("Exported " + cleanFileName));
+              return true;
+            } catch (shareErr) {
+              if (savedLocationLabel) {
+                showToast("Saved to " + savedLocationLabel);
+                return true;
+              }
+            }
+          } else if (savedLocationLabel) {
+            showToast("Saved to " + savedLocationLabel);
+            return true;
+          }
+        }
+
+        // Standard Desktop / Mobile Browser Download Fallback (never uses blob: inside native Capacitor WebView)
+        if (!isNative) {
+          let blob;
+          if (rawBytes instanceof Uint8Array) {
+            blob = new Blob([rawBytes], { type: mimeType || "application/octet-stream" });
+          } else if (typeof textData === "string") {
+            blob = new Blob([textData], { type: mimeType || "text/plain;charset=utf-8;" });
+          } else {
+            const bin = atob(resolveBase64());
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            blob = new Blob([arr], { type: mimeType || "application/octet-stream" });
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = cleanFileName;
+          a.style.display = "none";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          showToast("Downloaded " + cleanFileName);
+          return true;
+        }
+
+        // Last-resort Data URI fallback if Capacitor plugins were stripped
+        const b64Fallback = resolveBase64();
+        if (b64Fallback) {
+          const a = document.createElement("a");
+          a.href = "data:" + (mimeType || "application/octet-stream") + ";base64," + b64Fallback;
+          a.download = cleanFileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast("Exported " + cleanFileName);
+          return true;
+        }
+        return false;
       }
 
       async function downloadXlsxWorkbook(fileName, sheets) {
@@ -3996,9 +4105,13 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
           onlySheetKey: sheets.onlySheetKey || null
         };
         const book = generateExcelWorkbookBase64(payload);
-        const finalName = fileName.replace(/\.xlsx$/i, "") + ".xlsx";
-        const blob = new Blob([book.bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-        return saveHSRFile(finalName, book.base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", blob);
+        const cleanName = fileName.replace(/\.xlsx$/i, "") + ".xlsx";
+        return await saveOrShareExportFile({
+          fileName: cleanName,
+          mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          base64Data: book.base64,
+          rawBytes: book.bytes
+        });
       }
 
       function rowsFromVisibleTable(tbodyId) {
@@ -4220,44 +4333,18 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
       }
 
       async function shareOrDownloadExcelFallback(payload, excelData, openMailCompose = false) {
-        try {
-          const plugins = (window.Capacitor && window.Capacitor.Plugins) ? window.Capacitor.Plugins : {};
-          if (plugins.Filesystem && plugins.Filesystem.writeFile) {
-            const writeRes = await plugins.Filesystem.writeFile({
-              path: payload.fileName,
-              data: excelData.base64,
-              directory: "CACHE",
-              recursive: true
-            });
-            if (openMailCompose && plugins.Share && plugins.Share.share) {
-              await plugins.Share.share({
-                title: payload.subject,
-                text: `${payload.bodyText}\n\nTo: ${payload.toEmails.join(", ")}`,
-                url: writeRes.uri,
-                dialogTitle: "Send HSR Stock & Ledger Report"
-              });
-              return;
-            }
-          }
-        } catch (e) {}
+        await saveOrShareExportFile({
+          fileName: payload.fileName,
+          mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          base64Data: excelData.base64,
+          rawBytes: excelData.bytes,
+          openShareAfter: openMailCompose
+        });
 
-        // Browser / WebView direct Excel download + mailto fallback
-        const blob = new Blob([excelData.bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = payload.fileName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-
-        if (openMailCompose && payload.toEmails.length) {
+        if (openMailCompose && payload.toEmails.length && !isNativeCapacitorApp()) {
           const mailto = `mailto:${encodeURIComponent(payload.toEmails.join(","))}?subject=${encodeURIComponent(payload.subject)}&body=${encodeURIComponent(payload.bodyText)}`;
           window.location.href = mailto;
           showToast("Excel downloaded — attach to email draft");
-        } else {
-          showToast("Downloaded " + payload.fileName);
         }
       }
 
@@ -6943,16 +7030,39 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
         document.getElementById("part-history-modal").classList.remove("hidden");
       }
       document.getElementById("part-history-close").addEventListener("click", () => document.getElementById("part-history-modal").classList.add("hidden"));
-      document.getElementById("part-history-export").addEventListener("click", () => {
+      document.getElementById("part-history-export").addEventListener("click", async () => {
         const part = db.items.find((x) => x.id === activeHistoryPartId);
         if (!part) return;
         const rows = (db.ledger || []).filter((r) => [r.code, r.sent_part_code, r.received_part_code].some((v) => String(v || "").toUpperCase() === String(part.code || "").toUpperCase()));
-        const headers = ["Date","Time","Type","RGP / Ref","Part Code","Bucket","Qty","Party","Engineer","Location","Nature / Status","Remarks","User"];
-        const htmlEsc = (v) => String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-        const tableRows = rows.map((r) => [r.date,r.time,r.type,r.rgpId || "-",r.sent_part_code || r.received_part_code || r.code,r.bucket,r.qty,r.partyName,r.engineer,r.location,formatMaterialNatureLabel(r),r.remarks,r.user]);
-        const html = `<html><head><meta charset="UTF-8"></head><body><h2>HSR Transaction History — ${htmlEsc(part.code)}</h2><table border="1"><thead><tr>${headers.map((h) => `<th>${htmlEsc(h)}</th>`).join("")}</tr></thead><tbody>${tableRows.map((row) => `<tr>${row.map((v) => `<td>${htmlEsc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
-        const blob = new Blob(["\ufeff" + html], {type:"application/vnd.ms-excel;charset=utf-8;"});
-        const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "HSR_" + part.code.replace(/[^A-Z0-9_-]/gi,"_") + "_Transactions.xls"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        const ledgerRows = rows.map((r, idx) => ({
+          "S.No": idx + 1,
+          "Date": r.date || "",
+          "Time": r.time || "",
+          "Type": r.type || "",
+          "RGP / Ref": r.rgpId || "-",
+          "Part Code": r.sent_part_code || r.received_part_code || r.code || "",
+          "Bucket": r.bucket || "GOOD",
+          "Qty": Number(r.qty) || 0,
+          "Party": r.partyName || "-",
+          "Engineer": r.engineer || "-",
+          "Location": r.location || "-",
+          "Nature / Status": formatMaterialNatureLabel(r),
+          "Remarks": r.remarks || "-",
+          "User": r.user || "-"
+        }));
+        const workbook = generateExcelWorkbookBase64({
+          stockRows: [],
+          ledgerRows,
+          trackerRows: [],
+          onlySheetKey: "ledgerRows"
+        });
+        const fileName = "HSR_" + part.code.replace(/[^A-Z0-9_-]/gi, "_") + "_Transactions.xlsx";
+        await saveOrShareExportFile({
+          fileName,
+          mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          base64Data: workbook.base64,
+          rawBytes: workbook.bytes
+        });
       });
 
       document.getElementById("ledger-search").addEventListener("input", (e) => {
@@ -7002,8 +7112,17 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
         if (!table) return;
         ensureBaseColumnIndexes(table);
         const key = tableConfigKey(tableId);
-        const cfg = db.tableColumnLayouts && db.tableColumnLayouts[key];
-        if (!Array.isArray(cfg) || !cfg.length) return;
+        db.tableColumnLayouts = db.tableColumnLayouts || {};
+        let cfg = db.tableColumnLayouts[key];
+        if (!Array.isArray(cfg) || !cfg.length) {
+          cfg = Array.from(table.querySelectorAll("thead th")).map((th, i) => ({
+            index: Number(th.dataset.baseColIndex ?? i),
+            visible: true,
+            width: Math.round(th.getBoundingClientRect().width) || 120
+          }));
+          db.tableColumnLayouts[key] = cfg;
+        }
+
         const orderedCfg = cfg.slice();
         const rows = Array.from(table.querySelectorAll("tr"));
         rows.forEach((tr) => {
@@ -7016,10 +7135,69 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
             const cell = tr.children[pos];
             if (!cell) return;
             cell.style.display = c.visible === false ? "none" : "";
-            if (c.width) cell.style.width = c.width + "px";
+            if (c.width) {
+              cell.style.width = c.width + "px";
+              cell.style.minWidth = c.width + "px";
+              cell.style.maxWidth = c.width + "px";
+            }
           });
         });
-        const visibleWidth = orderedCfg.filter(c => c.visible !== false).reduce((sum,c) => sum + (Number(c.width) || 120), 0);
+
+        // Add a draggable handle to each visible header, matching the Stock Register resize behavior.
+        const headerCells = Array.from(table.querySelectorAll("thead th"));
+        headerCells.forEach((th) => {
+          const baseIndex = Number(th.dataset.baseColIndex);
+          const colCfg = cfg.find((c) => Number(c.index) === baseIndex);
+          if (!colCfg || colCfg.visible === false) return;
+          th.style.position = "sticky";
+          th.style.top = "0";
+          let handle = th.querySelector(".table-col-resizer");
+          if (!handle) {
+            handle = document.createElement("span");
+            handle.className = "table-col-resizer";
+            handle.title = "Drag to adjust column width";
+            th.appendChild(handle);
+          }
+          if (handle.dataset.bound === "1") return;
+          handle.dataset.bound = "1";
+          let startX = 0;
+          let startW = 120;
+
+          const move = (clientX) => {
+            const width = Math.max(60, Math.min(700, Math.round(startW + clientX - startX)));
+            colCfg.width = width;
+            table.querySelectorAll("tr").forEach((tr) => {
+              const cell = Array.from(tr.children).find((c) => Number(c.dataset.baseColIndex) === baseIndex);
+              if (cell) {
+                cell.style.width = width + "px";
+                cell.style.minWidth = width + "px";
+                cell.style.maxWidth = width + "px";
+              }
+            });
+            const visible = cfg.filter(c => c.visible !== false);
+            table.style.minWidth = visible.reduce((sum, c) => sum + (Number(c.width) || 120), 0) + "px";
+          };
+          const finish = () => {
+            handle.classList.remove("resizing");
+            document.removeEventListener("mousemove", onMouseMove);
+            document.removeEventListener("mouseup", finish);
+            db.tableColumnLayouts[key] = cfg.map(c => ({...c}));
+            persistDb(true);
+            showToast("Column width saved as default layout");
+          };
+          const onMouseMove = (ev) => move(ev.clientX);
+          handle.addEventListener("mousedown", (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            startX = ev.clientX;
+            startW = Math.round(th.getBoundingClientRect().width) || Number(colCfg.width) || 120;
+            handle.classList.add("resizing");
+            document.addEventListener("mousemove", onMouseMove);
+            document.addEventListener("mouseup", finish);
+          });
+        });
+
+        const visibleWidth = cfg.filter(c => c.visible !== false).reduce((sum,c) => sum + (Number(c.width) || 120), 0);
         table.style.minWidth = visibleWidth + "px";
       }
 
@@ -7632,11 +7810,12 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
         const payload = buildExcelReportPayload(dateStr);
         const workbook = generateExcelWorkbookBase64(payload);
         const fileName = "HSR_Complete_Stock_Ledger_Tracer_" + dateStr + ".xlsx";
-        const blob = new Blob([workbook.bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-        const saved = await saveHSRFile(fileName, workbook.base64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", blob);
-        if (saved && !(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform())) {
-          showToast("Downloaded Excel workbook: Stock Register, IN/OUT Ledger & Stock Tracer");
-        }
+        await saveOrShareExportFile({
+          fileName,
+          mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          base64Data: workbook.base64,
+          rawBytes: workbook.bytes
+        });
       });
 
       /* Admin Mandatory Fields Settings */
@@ -7689,14 +7868,13 @@ ${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlfo
           registerColumns: db.registerColumns,
           db: db
         };
-        const jsonText = JSON.stringify(backupPayload, null, 2);
+        const jsonString = JSON.stringify(backupPayload, null, 2);
         const fileName = "HSR_Full_Backup_" + formatDateInput(new Date()) + ".json";
-        const blob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
-        const base64 = btoa(unescape(encodeURIComponent(jsonText)));
-        const saved = await saveHSRFile(fileName, base64, "application/json", blob);
-        if (saved && !(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform())) {
-          showToast("Full settings & data backup downloaded");
-        }
+        await saveOrShareExportFile({
+          fileName,
+          mimeType: "application/json",
+          textData: jsonString
+        });
       });
 
       document.getElementById("btn-restore-trigger").addEventListener("click", () => {
