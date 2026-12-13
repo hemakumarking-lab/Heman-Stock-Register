@@ -1537,7 +1537,7 @@
         <!-- VIEW 1: STOCK REGISTER -->
         <div id="view-register" class="panel">
           <div class="toolbar">
-            <input id="reg-search" class="search-box caps-input" type="text" placeholder="SEARCH PART CODE, DESCRIPTION, SERIAL NO, OR LOCATION..." />
+            <input id="reg-search" class="search-box caps-input" type="text" placeholder="SEARCH ERP PART CODE, DESCRIPTION, SERIAL NO, OR LOCATION..." />
             <div class="filter-pills">
               <button type="button" class="pill active" data-reg-stock-filter="ALL">All</button>
               <button type="button" class="pill" data-reg-stock-filter="AVAILABLE">Available</button>
@@ -1558,7 +1558,7 @@
         <!-- VIEW 2: HISTORY LEDGER -->
         <div id="view-ledger" class="panel hidden">
           <div class="toolbar">
-            <input id="ledger-search" class="search-box caps-input" type="text" placeholder="SEARCH PART CODE, SERIAL NO, PARTY, MACHINE SL, ENGINEER, OR DOCKET..." />
+            <input id="ledger-search" class="search-box caps-input" type="text" placeholder="SEARCH ERP PART CODE, SERIAL NO, PARTY, MACHINE SL, ENGINEER, OR DOCKET..." />
             <div class="filter-pills one-line">
               <button type="button" class="pill active" data-ledger-type="ALL">All</button>
               <button type="button" class="pill" data-ledger-type="IN">IN Only</button>
@@ -1595,7 +1595,7 @@
                   <th><span class="th-inner"><span>DATE &amp; TIME</span><button type="button" class="col-dd-btn" data-col-menu="ledger:date">▾</button></span></th>
                   <th><span class="th-inner"><span>RGP / REF ID</span><button type="button" class="col-dd-btn" data-col-menu="ledger:rgpId">▾</button></span></th>
                   <th><span class="th-inner"><span>TYPE</span><button type="button" class="col-dd-btn" data-col-menu="ledger:type">▾</button></span></th>
-                  <th><span class="th-inner"><span>PART CODE (RCVD / SENT)</span><button type="button" class="col-dd-btn" data-col-menu="ledger:code">▾</button></span></th>
+                  <th><span class="th-inner"><span>ERP PART CODE (RCVD / SENT)</span><button type="button" class="col-dd-btn" data-col-menu="ledger:code">▾</button></span></th>
                   <th><span class="th-inner"><span>PART DESCRIPTION</span><button type="button" class="col-dd-btn" data-col-menu="ledger:description">▾</button></span></th>
                   <th><span class="th-inner"><span>GOOD / DEFECT</span><button type="button" class="col-dd-btn" data-col-menu="ledger:bucket">▾</button></span></th>
                   <th><span class="th-inner"><span>PART SERIAL NO</span><button type="button" class="col-dd-btn" data-col-menu="ledger:serials">▾</button></span></th>
@@ -1618,7 +1618,7 @@
         <!-- VIEW 3: TRANSACTION WORKFLOW TRACKER (ENGINEER / SOD / SMC / MTO) -->
         <div id="view-returnable" class="panel hidden">
           <div class="toolbar">
-            <input id="ret-search" class="search-box caps-input" type="text" placeholder="SEARCH PART CODE, WORKFLOW (ENG/SOD/SMC/MTO), SERIAL NO, PARTY, ENGINEER, OR DOCKET..." />
+            <input id="ret-search" class="search-box caps-input" type="text" placeholder="SEARCH ERP PART CODE, WORKFLOW (ENG/SOD/SMC/MTO), SERIAL NO, PARTY, ENGINEER, OR DOCKET..." />
             <div class="filter-pills one-line">
               <button type="button" class="pill active" id="ret-filter-all">All</button>
               <select id="ret-filter-select" class="pill-select" aria-label="Tracker filter">
@@ -1643,7 +1643,7 @@
                   <th>RGP / REF ID</th>
                   <th>WORKFLOW</th>
                   <th>STATUS</th>
-                  <th>SENT → RCVD PART CODE</th>
+                  <th>SENT → RCVD ERP PART CODE</th>
                   <th>PART DESCRIPTION</th>
                   <th>BUCKET / QTY</th>
                   <th>PART SERIAL NO</th>
@@ -2185,7 +2185,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       </div>
 
       <div class="desc-banner">
-        <div class="desc-banner-title" id="io-part-code-banner">PART CODE</div>
+        <div class="desc-banner-title" id="io-part-code-banner">ERP PART CODE</div>
         <div class="desc-banner-text" id="io-part-desc-banner">PART DESCRIPTION</div>
       </div>
 
@@ -2373,8 +2373,12 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       </div>
       <form id="part-form">
         <div class="field-group">
-          <label class="field-label" for="pm-code">Part Code <span class="req-star">*</span></label>
-          <input id="pm-code" class="caps-input" type="text" required />
+          <label class="field-label" for="pm-code">ERP Part Code</label>
+          <input id="pm-code" class="caps-input" type="text" placeholder="OPTIONAL IF SAP PART CODE IS GIVEN" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="pm-sap">SAP Part Code <span class="req-star">*</span></label>
+          <input id="pm-sap" class="caps-input" type="text" placeholder="MANDATORY FOR A NEW PART" />
         </div>
         <div class="field-group">
           <label class="field-label" for="pm-desc">Part Description <span class="req-star">*</span></label>
@@ -2449,7 +2453,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         <button type="button" class="btn-ghost btn-sm" id="upload-close">✕</button>
       </div>
       <p style="margin:0 0 12px;font-size:13.5px;color:var(--muted);">
-        Supports standard columns (<strong>PART CODE</strong>, <strong>DESCRIPTION</strong>, <strong>GOOD</strong>, <strong>DEFECT</strong>, <strong>SERIAL NO</strong>, <strong>LOCATION</strong>) plus <strong>any extra columns</strong> in your CSV — extra columns are automatically added to the Stock Register!
+        Supports standard columns (<strong>ERP PART CODE</strong>, <strong>DESCRIPTION</strong>, <strong>GOOD</strong>, <strong>DEFECT</strong>, <strong>SERIAL NO</strong>, <strong>LOCATION</strong>) plus <strong>any extra columns</strong> in your CSV — extra columns are automatically added to the Stock Register!
       </p>
       <input id="upload-file-input" type="file" accept=".csv,.tsv,.txt,.xlsx" style="margin-bottom:12px;" />
       <div class="field-group">
@@ -2615,16 +2619,17 @@ Find the updated chennai stock report of {{DATE}}</textarea>
 
       /* Stock Register Configurable Columns */
       const REGISTER_COLUMN_CATALOG = [
-        { id: "code", label: "PART CODE", defaultVisible: true, defaultWidth: 185, sortable: true, filterable: true },
+        { id: "code", label: "ERP PART CODE", defaultVisible: true, defaultWidth: 185, sortable: true, filterable: true },
+        { id: "sapCode", label: "SAP PART CODE", defaultVisible: true, defaultWidth: 120, sortable: true, filterable: true },
         { id: "description", label: "PART DESCRIPTION", defaultVisible: true, defaultWidth: 270, sortable: true, filterable: true },
-        { id: "serials", label: "PART SERIAL NO", defaultVisible: false, defaultWidth: 165, sortable: true, filterable: true },
         { id: "good", label: "GOOD", defaultVisible: true, defaultWidth: 85, sortable: true, filterable: true },
         { id: "repaired", label: "REPAIRED", defaultVisible: true, defaultWidth: 95, sortable: true, filterable: true },
         { id: "defect", label: "DEFECT", defaultVisible: true, defaultWidth: 85, sortable: true, filterable: true },
-        { id: "remarks", label: "REMARKS", defaultVisible: false, defaultWidth: 170, sortable: true, filterable: true },
+        { id: "location", label: "LOCATION", defaultVisible: true, defaultWidth: 95, sortable: true, filterable: true },
+        { id: "serials", label: "PART SERIAL NO", defaultVisible: false, defaultWidth: 165, sortable: true, filterable: true },
+        { id: "remarks", label: "REMARKS", defaultVisible: true, defaultWidth: 170, sortable: true, filterable: true },
         { id: "total", label: "TOTAL", defaultVisible: false, defaultWidth: 85, sortable: true, filterable: true },
         { id: "status", label: "STOCK STATUS", defaultVisible: false, defaultWidth: 130, sortable: true, filterable: true },
-        { id: "location", label: "LOCATION", defaultVisible: true, defaultWidth: 95, sortable: true, filterable: true },
         { id: "actions", label: "IN / OUT", defaultVisible: true, defaultWidth: 155, sortable: true, filterable: true, filterCol: "status" }
       ];
 
@@ -2641,9 +2646,9 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           filterable: true,
           isCustom: true
         }));
-        const fixedBeforeLocation = REGISTER_COLUMN_CATALOG.filter((c) => !["location", "actions"].includes(c.id));
-        const fixedAfterCustoms = REGISTER_COLUMN_CATALOG.filter((c) => ["location", "actions"].includes(c.id));
-        return [...fixedBeforeLocation, ...mappedCustoms, ...fixedAfterCustoms];
+        const fixedBeforeActions = REGISTER_COLUMN_CATALOG.filter((c) => c.id !== "actions");
+        const actionsCol = REGISTER_COLUMN_CATALOG.filter((c) => c.id === "actions");
+        return [...fixedBeforeActions, ...mappedCustoms, ...actionsCol];
       }
 
       function getDefaultRegisterColumns(customColsOverride) {
@@ -2668,9 +2673,11 @@ Find the updated chennai stock report of {{DATE}}</textarea>
             out.push({ id: rc.id, visible: rc.visible !== false, width: w });
           });
         }
-        fullCatalog.forEach((c) => {
+        fullCatalog.forEach((c, ci) => {
           if (!seen.has(c.id)) {
-            out.push({ id: c.id, visible: c.defaultVisible, width: c.defaultWidth });
+            let at = -1;
+            for (let k = ci - 1; k >= 0 && at === -1; k--) at = out.findIndex((o) => o.id === fullCatalog[k].id);
+            out.splice(at + 1, 0, { id: c.id, visible: c.defaultVisible, width: c.defaultWidth });
           }
         });
         // Keep the fixed stock quantity columns in the required order even when
@@ -2802,6 +2809,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
               return {
                 id: String(it.id || "P" + (idx + 1)),
                 code: String(it.code || "").toUpperCase(),
+                sapCode: String(it.sapCode || "").toUpperCase(),
                 description: String(it.description || "").toUpperCase(),
                 good: Number.isFinite(Number(it.good)) ? Number(it.good) : 0,
                 defect: Number.isFinite(Number(it.defect)) ? Number(it.defect) : 0,
@@ -2879,6 +2887,13 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         const rgpCounter = Math.max(maxExistingRgp, Number.isFinite(Number(base.rgpCounter)) ? Number(base.rgpCounter) : 100);
         const mandatoryFields = Object.assign(defaultMandatoryFields(), base.mandatoryFields || {});
         const registerColumns = normalizeRegisterColumns(base.registerColumns || loadRegisterColumns(), customColumns);
+        try {
+          if (!safeGet("HSR_SERIAL_UNTICK_V1")) {
+            const sc = registerColumns.find((c) => c.id === "serials");
+            if (sc) sc.visible = false;
+            safeSet("HSR_SERIAL_UNTICK_V1", "1");
+          }
+        } catch (e) {}
         return {
           items,
           ledger,
@@ -2976,7 +2991,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           const added = (l.serials || []).filter((x) => !(b.serials || []).includes(x));
           const removed = (b.serials || []).filter((x) => !(l.serials || []).includes(x));
           m.serials = Array.from(new Set([...(m.serials || []), ...added])).filter((x) => !removed.includes(x));
-          ["code", "description", "location", "remarks", "receivedFrom", "receivedAgainst", "docketDetails"].forEach((f) => { if (l[f] !== b[f]) m[f] = l[f]; });
+          ["code", "sapCode", "description", "location", "remarks", "receivedFrom", "receivedAgainst", "docketDetails"].forEach((f) => { if (l[f] !== b[f]) m[f] = l[f]; });
           const cv = Object.assign({}, m.customValues);
           Object.keys(l.customValues || {}).forEach((k) => { if (J((l.customValues || {})[k]) !== J((b.customValues || {})[k])) cv[k] = l.customValues[k]; });
           m.customValues = cv;
@@ -3826,17 +3841,18 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           const totalQty = good + defect + repaired;
           const row = {
             "S.No": idx + 1,
-            "Part Code": it.code || "",
+            "ERP Part Code": it.code || "",
+            "SAP Part Code": it.sapCode || "",
             "Part Description": it.description || "",
-            "Good Qty": good,
-            "Repaired Qty": repaired,
-            "Defect Qty": defect,
+            "Good Stock": good,
+            "Repaired Stock": repaired,
+            "Defective Stock": defect,
+            "Location": it.location || "-",
+            "Serial No": Array.isArray(it.serials) && it.serials.length ? it.serials.join(", ") : "-",
             "Remarks": it.remarks || "",
             "Received Against": it.receivedAgainst || it.receivedFrom || "-",
             "Docket Details": it.docketDetails || "-",
             "Total Stock": totalQty,
-            "Bin Location": it.location || "-",
-            "Available Serial Nos": Array.isArray(it.serials) && it.serials.length ? it.serials.join(", ") : "-",
             "Status": totalQty > 0 ? "AVAILABLE" : "OUT OF STOCK"
           };
           (db.customColumns || []).forEach((cc) => {
@@ -5366,6 +5382,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         if (col === "good") return Number(it.good) || 0;
         if (col === "defect") return Number(it.defect) || 0;
         if (col === "repaired") return Number(it.repaired) || 0;
+        if (col === "sapCode") return it.sapCode || "";
         if (col === "remarks") return it.remarks || "";
         if (col === "total") return (Number(it.good) || 0) + (Number(it.defect) || 0) + (Number(it.repaired) || 0);
         if (col === "location") return it.location || "-";
@@ -5513,6 +5530,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           });
           list = list.filter((it) =>
             it.code.includes(q) ||
+            (it.sapCode || "").includes(q) ||
             equivMatches.has(it.code) ||
             it.description.includes(q) ||
             it.location.includes(q) ||
@@ -5548,6 +5566,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           const q = uiState.ledgerQuery;
           list = list.filter((r) =>
             (r.rgpId || "").includes(q) ||
+            sapSearchHit(r, q) ||
             (r.code || "").includes(q) || (r.sent_part_code || "").includes(q) || (r.received_part_code || "").includes(q) ||
             (r.description || "").includes(q) || (r.remarks || "").includes(q) ||
             (r.partyName || "").includes(q) || (r.partyCategory || "").includes(q) ||
@@ -5766,9 +5785,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           const snHtml = snList.length
             ? snList.map((sn) => '<span class="sn-chip">SN:' + escapeHtml(sn) + '</span>').join("")
             : '<span class="sn-chip">SN:AVAIL</span>';
-          const compactMetaHtml = (hasDedicatedSerialCol && hasDedicatedStatusCol)
-            ? ""
-            : `<div class="code-meta-row">${hasDedicatedSerialCol ? "" : snHtml}${hasDedicatedStatusCol ? "" : `<span class="status-badge ${stClass}">${stText}</span>`}</div>`;
+          const statusMetaHtml = hasDedicatedStatusCol ? "" : `<div class="code-meta-row"><span class="status-badge ${stClass}">${stText}</span></div>`;
+          const snMetaHtml = hasDedicatedSerialCol ? "" : `<div class="code-meta-row">${snHtml}</div>`;
 
           const cellsHtml = visibleCols.map((colCfg) => {
             switch (colCfg.id) {
@@ -5783,10 +5801,13 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
                   <td class="code-cell" data-part-history="${escapeAttr(it.id)}" title="Open part transaction history">
                     <div>${escapeHtml(it.code)}</div>
                     ${eqTagHtml}
-                    ${compactMetaHtml}
+                    ${statusMetaHtml}
+                    ${visibleCols.some((c) => c.id === "sapCode") ? "" : snMetaHtml}
                   </td>
                 `;
               }
+              case "sapCode":
+                return `<td class="loc-cell" ${canModify ? `data-edit-part="${escapeAttr(it.id)}"` : ""}><div>${escapeHtml(it.sapCode || "-")}</div>${snMetaHtml}</td>`;
               case "description":
                 return `<td class="desc-cell" ${canModify ? `data-edit-part="${escapeAttr(it.id)}"` : ""}>${escapeHtml(it.description)}</td>`;
               case "serials":
@@ -6025,6 +6046,12 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         });
       });
 
+      function sapSearchHit(r, q) {
+        if (!q) return false;
+        const codes = [r.code, r.sent_part_code, r.received_part_code].filter(Boolean);
+        return db.items.some((it) => it.sapCode && String(it.sapCode).toUpperCase().includes(q) && codes.includes(it.code));
+      }
+
       function openColumnMenu(target, rect) {
         uiState.activeMenuTarget = target;
         const [scope, col] = target.split(":");
@@ -6093,8 +6120,21 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           });
         }
 
+        let selBeforeSearch = null;
         drawList();
-        searchInp.oninput = drawList;
+        searchInp.oninput = () => {
+          const q = searchInp.value.trim().toUpperCase();
+          if (q) {
+            if (!selBeforeSearch) selBeforeSearch = new Set(currentSel);
+            currentSel.clear();
+            uniqueVals.filter((v) => v.toUpperCase().includes(q)).forEach((v) => currentSel.add(v));
+          } else if (selBeforeSearch) {
+            currentSel.clear();
+            selBeforeSearch.forEach((v) => currentSel.add(v));
+            selBeforeSearch = null;
+          }
+          drawList();
+        };
         document.getElementById("pop-sel-all").onclick = () => { uniqueVals.forEach((v) => currentSel.add(v)); drawList(); };
         document.getElementById("pop-clr-all").onclick = () => { currentSel.clear(); drawList(); };
 
@@ -6190,7 +6230,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         uiState.ioSelectedSerial = "";
 
         document.getElementById("io-modal-title").textContent = "STOCK " + uiState.ioType;
-        document.getElementById("io-part-code-banner").textContent = "PART CODE: " + item.code;
+        document.getElementById("io-part-code-banner").textContent = "ERP PART CODE: " + item.code;
         document.getElementById("io-part-desc-banner").textContent = item.description;
 
         const today = new Date();
@@ -6516,7 +6556,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             document.getElementById("io-part-code-banner").textContent =
               origSentCode !== item.code
                 ? `RGP SENT CODE: ${origSentCode} → RECEIVING: ${item.code}`
-                : `PART CODE: ${origSentCode}`;
+                : `ERP PART CODE: ${origSentCode}`;
 
             if (origSentCode !== item.code) {
               upgChk.checked = true;
@@ -7026,6 +7066,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         document.getElementById("pm-defect").value = "0";
         document.getElementById("pm-repaired").value = "0";
         document.getElementById("pm-received-from").value = "";
+        document.getElementById("pm-sap").value = "";
+        document.getElementById("pm-sap").required = true;
         document.getElementById("pm-docket").value = "";
         document.getElementById("pm-remarks").value = "";
         document.getElementById("pm-loc").value = "";
@@ -7042,6 +7084,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         uiState.editingPartId = it.id;
         document.getElementById("part-modal-title").textContent = "MODIFY PART";
         document.getElementById("pm-code").value = it.code;
+        document.getElementById("pm-sap").value = it.sapCode || "";
+        document.getElementById("pm-sap").required = false;
         document.getElementById("pm-desc").value = it.description;
         document.getElementById("pm-good").value = Number(it.good) || 0;
         document.getElementById("pm-defect").value = Number(it.defect) || 0;
@@ -7064,7 +7108,9 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
 
       document.getElementById("part-form").addEventListener("submit", (e) => {
         e.preventDefault();
-        const code = document.getElementById("pm-code").value.trim().toUpperCase();
+        const sapCode = document.getElementById("pm-sap").value.trim().toUpperCase();
+        const code = document.getElementById("pm-code").value.trim().toUpperCase() || sapCode;
+        if (!uiState.editingPartId && !sapCode) { document.getElementById("pm-sap").focus(); return showToast("SAP Part Code is mandatory for a new part"); }
         const description = document.getElementById("pm-desc").value.trim().toUpperCase();
         const good = Math.max(0, parseInt(document.getElementById("pm-good").value, 10) || 0);
         const defect = Math.max(0, parseInt(document.getElementById("pm-defect").value, 10) || 0);
@@ -7116,14 +7162,14 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           const it = db.items.find((x) => x.id === uiState.editingPartId);
           if (it) {
             const finalLoc = (hasPerm("STOCK_LOCATION") || hasPerm("MODIFY_STOCK")) ? locationInput : (it.location || locationInput);
-            it.code = code; it.description = description; it.good = good; it.defect = defect; it.repaired = repaired;
+            it.code = code; it.sapCode = sapCode; it.description = description; it.good = good; it.defect = defect; it.repaired = repaired;
             it.receivedFrom = receivedFrom; it.receivedAgainst = receivedFrom; it.docketDetails = docketDetails;
             it.remarks = remarks; it.location = finalLoc; it.serials = activeSerials;
             it.customValues = Object.assign({}, it.customValues || {}, customValues);
           }
         } else {
           if (!hasPerm("ADD_STOCK")) return showToast("No ADD STOCK permission");
-          db.items.unshift({ id: "P" + Date.now(), code, description, good, defect, repaired,
+          db.items.unshift({ id: "P" + Date.now(), code, sapCode, description, good, defect, repaired,
             receivedFrom, receivedAgainst: receivedFrom, docketDetails, remarks, location: locationInput,
             serials: activeSerials, customValues });
         }
@@ -7159,7 +7205,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const rows = (db.ledger || []).filter((r) => [r.code, r.sent_part_code, r.received_part_code].some((v) => String(v || "").toUpperCase() === String(part.code || "").toUpperCase()));
         document.getElementById("part-history-title").textContent = "TRANSACTIONS — " + part.code;
         document.getElementById("part-history-subtitle").textContent = part.description || "";
-        const headers = ["DATE", "TIME", "TYPE", "RGP / REF", "PART CODE", "BUCKET", "QTY", "PARTY", "ENGINEER", "LOCATION", "NATURE / STATUS", "REMARKS", "USER"];
+        const headers = ["DATE", "TIME", "TYPE", "RGP / REF", "ERP PART CODE", "BUCKET", "QTY", "PARTY", "ENGINEER", "LOCATION", "NATURE / STATUS", "REMARKS", "USER"];
         document.getElementById("part-history-thead").innerHTML = "<tr>" + headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("") + "</tr>";
         document.getElementById("part-history-tbody").innerHTML = rows.length ? rows.map((r) => `<tr>${[r.date,r.time,r.type,r.rgpId || "-",r.sent_part_code || r.received_part_code || r.code,r.bucket,r.qty,r.partyName,r.engineer,r.location,formatMaterialNatureLabel(r),r.remarks,r.user].map((v) => `<td>${escapeHtml(v == null ? "-" : v)}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="13" style="text-align:center;padding:22px;">No transactions found for this part.</td></tr>`;
         document.getElementById("part-history-modal").classList.remove("hidden");
@@ -7175,7 +7221,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           "Time": r.time || "",
           "Type": r.type || "",
           "RGP / Ref": r.rgpId || "-",
-          "Part Code": r.sent_part_code || r.received_part_code || r.code || "",
+          "ERP Part Code": r.sent_part_code || r.received_part_code || r.code || "",
           "Bucket": r.bucket || "GOOD",
           "Qty": Number(r.qty) || 0,
           "Party": r.partyName || "-",
@@ -7562,6 +7608,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           const q = uiState.retQuery;
           list = list.filter((r) =>
             (r.rgpId || "").includes(q) ||
+            sapSearchHit(r, q) ||
             (r.code || "").includes(q) ||
             (r.sent_part_code || "").includes(q) ||
             (r.received_part_code || "").includes(q) ||
@@ -7757,13 +7804,31 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       }
 
       function parseDelimitedText(text) {
-        const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        if (!lines.length) return { rows: [], extraHeaders: [] };
-        const delim = lines[0].includes("\t") ? "\t" : (lines[0].split(";").length > lines[0].split(",").length ? ";" : ",");
-        return parseRowsMatrix(lines.map((l) => splitDelimitedLine(l, delim)));
+        // Proper CSV reader: quoted cells may contain commas AND line breaks (Excel "Alt+Enter" cells)
+        const t = text.replace(/^\uFEFF/, "");
+        const firstLine = t.split(/\r?\n/)[0] || "";
+        const delim = firstLine.includes("\t") ? "\t" : (firstLine.split(";").length > firstLine.split(",").length ? ";" : ",");
+        const matrix = [];
+        let row = [], cur = "", inQuotes = false;
+        const endCell = () => { row.push(cur.replace(/\s*[\r\n]+\s*/g, " ").trim().toUpperCase()); cur = ""; };
+        const endRow = () => { endCell(); if (row.some((c) => c !== "")) matrix.push(row); row = []; };
+        for (let i = 0; i < t.length; i++) {
+          const ch = t[i];
+          if (inQuotes) {
+            if (ch === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else inQuotes = false; }
+            else cur += ch;
+          } else if (ch === '"') inQuotes = true;
+          else if (ch === delim) endCell();
+          else if (ch === "\n") endRow();
+          else if (ch === "\r") { /* ignore, \n ends the row */ }
+          else cur += ch;
+        }
+        if (cur !== "" || row.length) endRow();
+        if (!matrix.length) return { rows: [], extraHeaders: [], skipped: [] };
+        return parseRowsMatrix(matrix);
       }
 
-      function parseQty(v) {
+            function parseQty(v) {
         const n = parseFloat(String(v == null ? "" : v).replace(/,/g, ""));
         return Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0;
       }
@@ -7771,8 +7836,9 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       function parseRowsMatrix(matrix) {
         if (!matrix.length) return { rows: [], extraHeaders: [] };
         const headers = matrix[0];
-        const findIdx = (keys) => headers.findIndex((h) => keys.some((k) => h === k || h.includes(k)));
-        const idxCode = findIdx(["PART CODE", "CODE", "PART"]);
+        const idxSap = headers.findIndex((h) => h.includes("SAP"));
+        const findIdx = (keys) => headers.findIndex((h, i) => i !== idxSap && keys.some((k) => h === k || h.includes(k)));
+        const idxCode = findIdx(["ERP PART CODE", "PART CODE", "CODE", "PART"]);
         const idxDesc = findIdx(["DESCRIPTION", "DESC"]);
         const idxGood = findIdx(["GOOD"]);
         const idxDefect = findIdx(["DEFECT"]);
@@ -7780,14 +7846,14 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const idxRemarks = findIdx(["REMARKS", "REMARK"]);
         const idxReceivedAgainst = findIdx(["RECEIVED FROM", "RECEIVED AGAINST", "RECEIVED"]);
         const idxDocketDetails = findIdx(["DOCKET DETAILS", "DOCKET", "CHALLAN"]);
-        const idxSn = findIdx(["SERIAL", "SN"]);
+        const idxSn = findIdx(["SERIAL", "SERAIL", "SN"]);
         const idxLoc = findIdx(["LOCATION", "LOC"]);
         const hasHeader = idxCode !== -1;
         const startRow = hasHeader ? 1 : 0;
         const IGNORED_HEADERS = new Set(["", "TOTAL", "TOTAL STOCK", "TOTAL QTY", "STOCK STATUS", "STATUS", "S.NO", "S NO", "SNO", "SL NO", "SL.NO", "SR NO", "#"]);
 
         const standardIndices = new Set(
-          [idxCode, idxDesc, idxGood, idxDefect, idxRepaired, idxRemarks, idxReceivedAgainst, idxDocketDetails, idxSn, idxLoc].filter((idx) => idx !== -1)
+          [idxCode, idxSap, idxDesc, idxGood, idxDefect, idxRepaired, idxRemarks, idxReceivedAgainst, idxDocketDetails, idxSn, idxLoc].filter((idx) => idx !== -1)
         );
         const extraColsMeta = [];
         if (hasHeader) {
@@ -7799,11 +7865,17 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         }
 
         const out = [];
+        const skippedNoCode = [];
         for (let i = startRow; i < matrix.length; i++) {
           const cols = matrix[i];
-          const code = String(cols[idxCode !== -1 ? idxCode : 0] || "").trim();
-          if (!code) continue;
+          let code = String(cols[idxCode !== -1 ? idxCode : 0] || "").replace(/\s+/g, " ").trim();
+          if (!code && idxSap !== -1) code = String(cols[idxSap] || "").replace(/\s+/g, " ").trim();
+          if (!code) {
+            if (cols.some((c) => String(c || "").trim())) skippedNoCode.push(String(cols[idxDesc !== -1 ? idxDesc : 1] || "").trim() || "(no description)");
+            continue;
+          }
           const pickIdx = (idx, def) => (idx !== -1 ? idx : (hasHeader ? -1 : def));
+          const sapCode = idxSap !== -1 ? String(cols[idxSap] || "").trim() : "";
           const desc = cols[pickIdx(idxDesc, 1)] || code;
           const good = parseQty(cols[pickIdx(idxGood, 2)]);
           const defect = parseQty(cols[pickIdx(idxDefect, 3)]);
@@ -7812,7 +7884,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           const receivedAgainst = idxReceivedAgainst !== -1 ? (cols[idxReceivedAgainst] || "") : "";
           const docketDetails = idxDocketDetails !== -1 ? (cols[idxDocketDetails] || "") : "";
           const rawSn = cols[pickIdx(idxSn, 4)] || "";
-          const serials = (rawSn && rawSn !== "AVAILABLE" && rawSn !== "NIL" && rawSn !== "-")
+          const serials = (rawSn && !/^(AVAILABLE|NIL|NA|N\/A|NONE|NO SERIAL|-)$/i.test(String(rawSn).trim()))
             ? Array.from(new Set(rawSn.split(/[;|,]/).map((s) => s.trim()).filter((x) => x && x !== "-")))
             : [];
           const location = cols[pickIdx(idxLoc, 5)] || "";
@@ -7820,9 +7892,9 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           extraColsMeta.forEach((ec) => {
             extraValues[ec.label] = cols[ec.idx] || "";
           });
-          out.push({ code, description: desc, good, defect, repaired, remarks, receivedAgainst, docketDetails, location, serials, extraValues });
+          out.push({ code, sapCode, description: desc, good, defect, repaired, remarks, receivedAgainst, docketDetails, location, serials, extraValues });
         }
-        return { rows: out, extraHeaders: extraColsMeta.map((ec) => ec.label) };
+        return { rows: out, extraHeaders: extraColsMeta.map((ec) => ec.label), skipped: skippedNoCode };
       }
 
 
@@ -7936,7 +8008,11 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           const extraInfo = parsedObj.extraHeaders.length
             ? `<div style="margin:6px 0;padding:6px 8px;border-radius:7px;background:var(--accent-soft);color:var(--accent-ink);font-weight:800;">+ Extra CSV columns detected (will be added automatically): ${parsedObj.extraHeaders.map(escapeHtml).join(", ")}</div>`
             : "";
-          prev.innerHTML = `<strong>${parsed.length} rows detected:</strong>${extraInfo}<br>` +
+          const skippedInfo = (parsedObj.skipped && parsedObj.skipped.length)
+            ? `<div style="margin:6px 0;padding:6px 8px;border-radius:7px;background:#fef3c7;color:#92400e;font-weight:800;">⚠ ${parsedObj.skipped.length} row(s) will be skipped - no ERP or SAP Part Code: ${escapeHtml(parsedObj.skipped.slice(0, 3).join(" | "))}${parsedObj.skipped.length > 3 ? " …" : ""}</div>`
+            : "";
+          const countInfo = `<div style="margin:6px 0;font-weight:700;">Register now has ${db.items.length} parts. MERGE keeps parts that are not in this file; REPLACE makes the register match the file exactly.</div>`;
+          prev.innerHTML = `<strong>${parsed.length} rows detected:</strong>${extraInfo}${skippedInfo}${countInfo}<br>` +
             parsed.slice(0, 8).map((r) => `• ${escapeHtml(r.code)} | GOOD:${r.good} | DEFECT:${r.defect} | LOC:${escapeHtml(r.location)}`).join("<br>");
         };
         const prevEl = document.getElementById("upload-preview");
@@ -7957,15 +8033,65 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         }
       });
 
+      function showDuplicateChoice(dupCodes, done) {
+        const old = document.getElementById("dup-choice-overlay");
+        if (old) old.remove();
+        const ov = document.createElement("div");
+        ov.id = "dup-choice-overlay";
+        ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;padding:16px;";
+        const sample = dupCodes.slice(0, 4).map((c) => escapeHtml(c)).join(", ") + (dupCodes.length > 4 ? " …" : "");
+        ov.innerHTML = `<div style="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,0.4);">
+          <h3 style="margin:0 0 8px;font-size:17px;">Repeated part codes found</h3>
+          <div style="font-size:13.5px;line-height:1.45;margin-bottom:12px;"><b>${dupCodes.length}</b> part code(s) appear on more than one row in this file (${sample}).<br>How should they be imported?</div>
+          <div style="display:grid;gap:8px;">
+            <button type="button" class="btn-primary" data-dup="ADD">Add all rows as separate records</button>
+            <button type="button" class="btn-accent" data-dup="MERGE">Merge into one record (quantities added)</button>
+            <button type="button" class="btn-ghost" data-dup="">Cancel</button>
+          </div></div>`;
+        document.body.appendChild(ov);
+        ov.querySelectorAll("[data-dup]").forEach((b) => b.addEventListener("click", () => { ov.remove(); done(b.getAttribute("data-dup")); }));
+      }
+
       document.getElementById("upload-apply").addEventListener("click", () => {
         if (!hasPerm("UPLOAD_EXCEL")) return showToast("No UPLOAD permission");
-        const rows = uiState.pendingImportRows;
-        if (!rows.length) return;
+        if (!uiState.pendingImportRows.length) return;
+        const rawRows = uiState.pendingImportRows;
+        const codeCounts = new Map();
+        rawRows.forEach((r) => { const k = String(r.code || "").trim().toUpperCase(); if (k) codeCounts.set(k, (codeCounts.get(k) || 0) + 1); });
+        const dupCodes = Array.from(codeCounts.entries()).filter((e) => e[1] > 1).map((e) => e[0]);
+        const dupMode = uiState.dupChoice || null;
+        uiState.dupChoice = null;
+        if (dupCodes.length && !dupMode) {
+          showDuplicateChoice(dupCodes, (choice) => {
+            if (!choice) return;
+            uiState.dupChoice = choice;
+            document.getElementById("upload-apply").click();
+          });
+          return;
+        }
+        let rows = rawRows;
+        if (dupCodes.length && dupMode === "MERGE") {
+          const byCode = new Map();
+          rawRows.forEach((r) => {
+            const k = String(r.code || "").trim().toUpperCase();
+            const first = byCode.get(k);
+            if (!k || !first) { byCode.set(k || ("#" + byCode.size), Object.assign({}, r, { serials: [...(r.serials || [])], extraValues: Object.assign({}, r.extraValues || {}) })); return; }
+            first.good = (Number(first.good) || 0) + (Number(r.good) || 0);
+            first.defect = (Number(first.defect) || 0) + (Number(r.defect) || 0);
+            first.repaired = (Number(first.repaired) || 0) + (Number(r.repaired) || 0);
+            first.serials = Array.from(new Set([...(first.serials || []), ...(r.serials || [])]));
+            const joinDistinct = (x, y, sep) => { const parts = String(x || "").split(sep).map((v) => v.trim()).filter(Boolean); String(y || "").split(sep).map((v) => v.trim()).filter(Boolean).forEach((v) => { if (!parts.includes(v)) parts.push(v); }); return parts.join(sep); };
+            first.location = joinDistinct(first.location, r.location, " / ");
+            first.remarks = joinDistinct(first.remarks, r.remarks, "; ");
+            ["sapCode", "receivedAgainst", "docketDetails"].forEach((f) => { if (!first[f] && r[f]) first[f] = r[f]; });
+            Object.keys(r.extraValues || {}).forEach((h) => { if (!first.extraValues[h] && r.extraValues[h]) first.extraValues[h] = r.extraValues[h]; });
+          });
+          rows = Array.from(byCode.values());
+        }
         const seenImportCodes = new Set();
         for (const r of rows) {
           const key = String(r.code || "").trim().toUpperCase();
           if (!key) continue;
-          if (seenImportCodes.has(key)) return showToast("CSV contains duplicate part code " + key + ". Correct the file before importing.");
           seenImportCodes.add(key);
           const serialSet = new Set();
           for (const sn of (r.serials || [])) {
@@ -8015,10 +8141,13 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const mode = document.getElementById("upload-mode").value;
         if (mode === "REPLACE") {
           if (!confirm("REPLACE will overwrite ALL " + db.items.length + " current stock items with " + rows.length + " rows from the file. Continue?")) return;
-          const prevIdByCode = new Map(db.items.map((x) => [String(x.code || "").trim().toUpperCase(), x.id]));
+          const prevIdsByCode = new Map();
+          db.items.forEach((x) => { const k = String(x.code || "").trim().toUpperCase(); if (!prevIdsByCode.has(k)) prevIdsByCode.set(k, []); prevIdsByCode.get(k).push(x.id); });
+          const replaceSeen = new Map();
           db.items = rows.map((r, idx) => ({
-            id: prevIdByCode.get(String(r.code).trim().toUpperCase()) || ("P" + Date.now() + "_" + idx),
+            id: (() => { const k = String(r.code).trim().toUpperCase(); const n = replaceSeen.get(k) || 0; replaceSeen.set(k, n + 1); return (prevIdsByCode.get(k) || [])[n] || ("P" + Date.now() + "_" + idx); })(),
             code: r.code,
+            sapCode: r.sapCode || "",
             description: r.description,
             good: r.good,
             defect: r.defect,
@@ -8032,11 +8161,16 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             customValues: buildCustomValuesMap(r.extraValues)
           }));
         } else {
+          const mergeSeen = new Map();
           rows.forEach((r, idx) => {
             const importedCv = buildCustomValuesMap(r.extraValues);
-            const existing = db.items.find((x) => String(x.code || "").trim().toUpperCase() === String(r.code).trim().toUpperCase());
+            const rowKey = String(r.code).trim().toUpperCase();
+            const occ = mergeSeen.get(rowKey) || 0;
+            mergeSeen.set(rowKey, occ + 1);
+            const existing = db.items.filter((x) => String(x.code || "").trim().toUpperCase() === rowKey)[occ];
             if (existing) {
               existing.description = r.description || existing.description;
+              if (r.sapCode) existing.sapCode = r.sapCode.toUpperCase();
               existing.good = r.good;
               existing.defect = r.defect;
               if (r.repaired !== undefined) existing.repaired = r.repaired;
@@ -8050,6 +8184,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
               db.items.push({
                 id: "P" + Date.now() + "_" + idx,
                 code: r.code,
+                sapCode: (r.sapCode || "").toUpperCase(),
                 description: r.description,
                 good: r.good,
                 defect: r.defect,
@@ -8068,7 +8203,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         persistDb(true);
         document.getElementById("upload-modal").classList.add("hidden");
         renderAll();
-        showToast("Imported " + rows.length + " rows" + (extraHeaders.length ? ` (+${extraHeaders.length} extra columns added)` : ""));
+        showToast("Imported " + rows.length + " rows" + (dupCodes.length ? (dupMode === "MERGE" ? " (repeated part codes merged)" : " (repeated part codes added as separate rows)") : "") + (extraHeaders.length ? ` (+${extraHeaders.length} extra columns added)` : ""));
       });
 
       document.getElementById("btn-export-excel").addEventListener("click", async () => {
