@@ -3082,7 +3082,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
             return;
           }
           const changed = stripVol(db) !== stripVol(merged);
-          db = merged; saveSyncBase(merged); safeSet(STORAGE_KEY, JSON.stringify(db));
+          db = keepLocalLayout(merged); saveSyncBase(merged); safeSet(STORAGE_KEY, JSON.stringify(db));
           setSyncStatus("CLOUD SYNCED", "online");
           if (changed) {
             renderAll();
@@ -3123,7 +3123,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
             safeSet(DB_BACKUP_KEY, JSON.stringify(db));
             if (isFirstRemoteSync || forceApply || !syncBase) {
               const keepLocal = (!syncBase && !isFirstRemoteSync && !forceApply && db.updatedAt > remote.updatedAt) || db.updatedAt !== pullStamp;
-              if (!keepLocal) db = remote;
+              if (!keepLocal) db = keepLocalLayout(remote);
               needPush = keepLocal;
             } else if (hasLocalChanges() || db.updatedAt !== pullStamp) {
               // Local edits exist: let pushToCloud do the ONE merge (merging here too would apply this
@@ -3135,7 +3135,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
               if (!silent) showToast("Already up to date");
               return true;
             } else {
-              db = remote;
+              db = keepLocalLayout(remote);
             }
             if (!needPush) saveSyncBase(db);
             if (db.registerColumns) {
@@ -3635,7 +3635,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
               const remote = normalizeDb(candidate);
               if (!remote.cloud.url) remote.cloud = preservedCloud;
               if (remote.updatedAt >= db.updatedAt) {
-                db = remote;
+                db = keepLocalLayout(remote);
                 safeSet(STORAGE_KEY, JSON.stringify(db));
                 if (uiState.currentUser) renderAll();
               }
@@ -5650,6 +5650,17 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           if (raw) return JSON.parse(raw);
         } catch (e) {}
         return null;
+      }
+
+      // Column order / width / visibility is a per-device setting: a cloud sync must never replace it
+      // with the layout saved from another device or an older moment.
+      function keepLocalLayout(nextDb) {
+        try {
+          let local = (db && Array.isArray(db.registerColumns)) ? db.registerColumns : null;
+          if (!local) { const raw = safeGet(REG_LAYOUT_STORAGE_KEY); if (raw) local = JSON.parse(raw); }
+          if (local && nextDb) nextDb.registerColumns = normalizeRegisterColumns(local, nextDb.customColumns || []);
+        } catch (e) {}
+        return nextDb;
       }
 
       function getActiveRegisterColumns() {
