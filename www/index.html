@@ -3098,23 +3098,35 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       }
 
       async function firebaseSignIn(email, password) {
+        email = String(email || "").trim();
+        password = String(password || "");
+        if (!email) throw new Error("Enter the Firebase account email");
+        if (!password) throw new Error("Enter the Firebase account password");
         const response = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + FIREBASE_API_KEY, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
         });
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error((data.error && data.error.message) || "Firebase sign-in failed");
-        firebaseIdToken = data.idToken || "";
-        firebaseRefreshToken = data.refreshToken || "";
+        if (!response.ok) {
+          const code = data && data.error && data.error.message;
+          const friendly = ({ EMAIL_NOT_FOUND: "Firebase account not found", INVALID_PASSWORD: "Incorrect Firebase account password", INVALID_LOGIN_CREDENTIALS: "Firebase email or password is incorrect", USER_DISABLED: "This Firebase account is disabled", OPERATION_NOT_ALLOWED: "Enable Email/Password sign-in in Firebase Authentication" })[code];
+          throw new Error(friendly || code || "Firebase sign-in failed (HTTP " + response.status + ")");
+        }
+        if (!data.idToken || !data.refreshToken) throw new Error("Firebase sign-in response did not contain authentication tokens");
+        // Set the access token before saving the refresh token so the current page can
+        // immediately make its first authenticated Realtime Database request.
+        firebaseIdToken = data.idToken;
+        firebaseRefreshToken = data.refreshToken;
         firebaseTokenExpiry = Date.now() + (Number(data.expiresIn) || 3600) * 1000 - 60000;
         await saveFirebaseRefreshToken(firebaseRefreshToken, email);
+        if (!firebaseIdToken) throw new Error("Firebase sign-in completed but no ID token is available");
         return true;
       }
 
       async function getFirebaseIdToken(forceRefresh = false) {
         if (!forceRefresh && firebaseIdToken && Date.now() < firebaseTokenExpiry) return firebaseIdToken;
         const refreshToken = await loadFirebaseRefreshToken();
-        if (!refreshToken) throw new Error("Firebase sign-in required. Open Cloud Settings and sign in.");
+        if (!refreshToken) throw new Error("Firebase sign-in required. Enter the Firebase email and password in Cloud Sync settings.");
         const response = await fetch("https://securetoken.googleapis.com/v1/token?key=" + FIREBASE_API_KEY, {
           method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(refreshToken)
@@ -8864,11 +8876,19 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const mode = document.getElementById("cfg-cloud-mode").value;
         const url = document.getElementById("cfg-cloud-url").value.trim();
         const email = document.getElementById("cfg-cloud-email").value.trim();
-        const password = document.getElementById("cfg-cloud-password").value;
+        // Read the password directly at the moment the user presses the button.
+        const passwordInput = document.getElementById("cfg-cloud-password");
+        const password = passwordInput ? passwordInput.value : "";
         if (mode === "REST") {
           if (!url) throw new Error("Enter Firebase database URL");
-          if (password) await firebaseSignIn(email, password);
-          else await getFirebaseIdToken();
+          if (!/^https:\/\//i.test(url)) throw new Error("Firebase database URL must start with https://");
+          if (password.length) {
+            await firebaseSignIn(email, password);
+            // Verify the in-memory session before any pull/push operation begins.
+            if (!firebaseIdToken || Date.now() >= firebaseTokenExpiry) throw new Error("Firebase sign-in returned no valid session token. Check Firebase Authentication settings.");
+          } else {
+            await getFirebaseIdToken();
+          }
         }
         db.cloud = { mode, url, key: "" };
         persistDb(false);
