@@ -3141,15 +3141,35 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       }
 
       async function firebaseAuthHeaders(extra = {}) {
+        // Realtime Database REST requires Firebase ID tokens in the `auth` query
+        // parameter. Authorization: Bearer is for Google OAuth2 access tokens.
+        return Object.assign({}, extra);
+      }
+
+      async function firebaseAuthUrl(url) {
         const token = await getFirebaseIdToken();
-        return Object.assign({}, extra, { Authorization: "Bearer " + token });
+        const parsed = new URL(url, window.location.href);
+        parsed.searchParams.set("auth", token);
+        return parsed.toString();
+      }
+
+      async function firebaseResponseError(response, action) {
+        let detail = "";
+        try {
+          const data = await response.clone().json();
+          detail = (data && (data.error || data.message)) ? String(data.error || data.message) : JSON.stringify(data);
+        } catch (e) {
+          try { detail = (await response.clone().text()).slice(0, 300); } catch (_) {}
+        }
+        return new Error(action + " failed (HTTP " + response.status + ")" + (detail ? ": " + detail : ""));
       }
 
       async function cloudFetch(method, body, etag) {
         const headers = await firebaseAuthHeaders({ "Content-Type": "application/json", Accept: "application/json" });
+        const requestUrl = await firebaseAuthUrl(db.cloud.url);
         if (!etagBlocked) { if (method === "GET") headers["X-Firebase-ETag"] = "true"; else if (etag) headers["if-match"] = etag; }
         try {
-          return await fetch(db.cloud.url, { method, headers, body, cache: "no-store" });
+          return await fetch(requestUrl, { method, headers, body, cache: "no-store" });
         } catch (e) {
           if (etagBlocked) throw e;
           etagBlocked = true; // browser blocked the ETag headers -> fall back to merge-then-save without the lock
@@ -3175,7 +3195,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         const snapStamp = db.updatedAt;
         for (let attempt = 0; attempt < 5; attempt++) {
           const g = await cloudFetch("GET");
-          if (!g.ok) throw new Error("Cloud read failed");
+          if (!g.ok) throw await firebaseResponseError(g, "Cloud read");
           const etag = g.headers.get("ETag");
           const rawRemote = await g.json();
           let merged;
@@ -3223,8 +3243,9 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         try {
           const pullStamp = db.updatedAt;
           const headers = await firebaseAuthHeaders({ Accept: "application/json" });
-          const res = await fetch(db.cloud.url, { method: "GET", headers, cache: "no-store" });
-          if (!res.ok) throw new Error("Cloud pull failed");
+          const requestUrl = await firebaseAuthUrl(db.cloud.url);
+          const res = await fetch(requestUrl, { method: "GET", headers, cache: "no-store" });
+          if (!res.ok) throw await firebaseResponseError(res, "Cloud pull");
           const rawRemote = await res.json();
           if (!remoteLooksValid(rawRemote)) {
             if (hasPulledRemoteOnce && db.items.length) { setSyncStatus("CLOUD LIVE", "online"); return true; }
@@ -3774,7 +3795,8 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           let ledgerList = Array.isArray(db.ledger) ? db.ledger : [];
           if (forcePull && !uiState.currentUser) {
             const headers = await firebaseAuthHeaders({ Accept: "application/json" });
-            const res = await fetch(db.cloud.url, { method: "GET", headers, cache: "no-store" });
+            const requestUrl = await firebaseAuthUrl(db.cloud.url);
+            const res = await fetch(requestUrl, { method: "GET", headers, cache: "no-store" });
             if (res.ok) {
               const rawRemote = await res.json();
               const candidate = rawRemote && rawRemote.db ? rawRemote.db : rawRemote;
