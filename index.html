@@ -1894,7 +1894,7 @@
             <div class="settings-card-head">
               <div>
                 <h3 style="margin:0;font-size:17px;">Daily Stock &amp; Ledger Email Report + Admin Push Alerts</h3>
-                <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">Configure sender email, up to 4 recipient emails, customizable subject/content, and Android push notifications for Stock IN / OUT</div>
+                <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">Configure sender email, up to 4 recipient emails, report time and content. Daily mail runs from the server even when HSR is closed; Android push alerts are separate.</div>
               </div>
               <span class="status-badge" style="background:var(--accent-soft);color:var(--accent-ink);">ADMIN ALERTS &amp; MAIL</span>
             </div>
@@ -4681,9 +4681,9 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           } finally { window.__hsrDailyBusy = false; }
         } catch (e) { window.__hsrDailyBusy = false; }
       }
-      setInterval(checkDailyReportDue, 30000);
-      setTimeout(checkDailyReportDue, 8000);
-      document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(checkDailyReportDue, 1500); });
+      // Daily automatic mail is handled by the Google Apps Script server trigger.
+      // Do not run a browser timer here: it stops when HSR is closed and can cause duplicate sends.
+      // Keep checkDailyReportDue() available only for diagnostics/manual recovery if needed.
 
       /* Bind Admin Email Report & Push Settings Buttons */
       const btnSaveEmailCfg = document.getElementById("btn-save-email-report-cfg");
