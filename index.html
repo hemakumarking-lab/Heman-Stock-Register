@@ -4509,15 +4509,22 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             });
             const relayReply = await res.json().catch(() => ({}));
             if (!res.ok || relayReply.ok === false) throw new Error(relayReply.error || ("Mail relay HTTP " + res.status));
-            db.emailReport.lastSentDate = dateStr;
-            persistDb(false);
-            if (statusEl) statusEl.textContent = `Report sent (${dateStr}) to ${payload.toEmails.join(", ")}`;
+            // Only the scheduled send marks today as done (a manual send must not block the automatic one).
+            // persistDb(true) syncs it, so a second device does not send the same report again.
+            if (!isManual) { db.emailReport.lastSentDate = dateStr; persistDb(true); }
+            if (statusEl) {
+              statusEl.style.color = "var(--success, #16a34a)";
+              statusEl.textContent = `${isManual ? "Report" : "Auto report"} sent (${dateStr} ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}) to ${payload.toEmails.join(", ")}`;
+            }
             if (isManual) showToast("Stock & Ledger Excel report emailed!");
             return true;
           } catch (err) {
             if (isManual) {
               // Fallback to native Android Share / Mail intent with generated Excel file
               await shareOrDownloadExcelFallback(payload, excelData, true);
+            } else if (statusEl) {
+              statusEl.style.color = "var(--danger, #dc2626)";
+              statusEl.textContent = "✕ Auto report failed at " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ": " + (err && err.message ? err.message : "connection error") + " (will retry in 10 min)";
             }
             return false;
           }
@@ -4545,18 +4552,27 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       }
 
       /* Daily automatic report at the time set in Settings (sends once per day; catches up if app was closed at that time) */
-      setInterval(() => {
-        const now = new Date();
-        const rt = String((db.emailReport && db.emailReport.reportTime) || "19:00").split(":");
-        const dueMin = (parseInt(rt[0], 10) || 0) * 60 + (parseInt(rt[1], 10) || 0);
-        if (now.getHours() * 60 + now.getMinutes() >= dueMin) {
+      async function checkDailyReportDue() {
+        try {
+          if (!db.emailReport || window.__hsrDailyBusy) return;
+          const now = new Date();
+          const rt = String(db.emailReport.reportTime || "19:00").split(":");
+          const dueMin = (parseInt(rt[0], 10) || 0) * 60 + (parseInt(rt[1], 10) || 0);
+          if (now.getHours() * 60 + now.getMinutes() < dueMin) return;
           const todayStr = formatReportDateDDMMYYYY(now);
-          if (db.emailReport && db.emailReport.lastSentDate !== todayStr && !window.__hsrDailyBusy && Date.now() - (window.__hsrDailyTry || 0) > 600000) {
-            window.__hsrDailyBusy = true; window.__hsrDailyTry = Date.now();
-            Promise.resolve(sendDailyExcelReportEmail(false)).catch(() => {}).finally(() => { window.__hsrDailyBusy = false; });
-          }
-        }
-      }, 30000);
+          if (db.emailReport.lastSentDate === todayStr || Date.now() - (window.__hsrDailyTry || 0) < 600000) return;
+          window.__hsrDailyBusy = true;
+          window.__hsrDailyTry = Date.now();
+          try {
+            // another device may already have sent today's report: get the latest status first
+            if (db.cloud && db.cloud.mode === "REST" && db.cloud.url) await pullFromCloud(true, false);
+            if (db.emailReport.lastSentDate !== todayStr) await sendDailyExcelReportEmail(false);
+          } finally { window.__hsrDailyBusy = false; }
+        } catch (e) { window.__hsrDailyBusy = false; }
+      }
+      setInterval(checkDailyReportDue, 30000);
+      setTimeout(checkDailyReportDue, 8000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(checkDailyReportDue, 1500); });
 
       /* Bind Admin Email Report & Push Settings Buttons */
       const btnSaveEmailCfg = document.getElementById("btn-save-email-report-cfg");
