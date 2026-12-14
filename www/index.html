@@ -1999,13 +1999,20 @@ Find the updated chennai stock report of {{DATE}}</textarea>
                 <input id="cfg-cloud-url" type="url" placeholder="https://your-api.example.com/register" />
               </div>
             </div>
-            <div class="field-group">
-              <label class="field-label" for="cfg-cloud-key">API Key / Bearer Token (Optional)</label>
-              <div class="pw-wrap">
-                <input id="cfg-cloud-key" type="password" placeholder="Optional authorization token" />
-                <button type="button" class="pw-toggle-btn" data-pw-target="cfg-cloud-key" aria-label="Show token">👁 Show</button>
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="cfg-cloud-email">Firebase Email</label>
+                <input id="cfg-cloud-email" type="email" autocomplete="username" value="cloud@hsr.net" placeholder="cloud@hsr.net" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="cfg-cloud-password">Firebase Password</label>
+                <div class="pw-wrap">
+                  <input id="cfg-cloud-password" type="password" autocomplete="current-password" placeholder="Enter Firebase account password" />
+                  <button type="button" class="pw-toggle-btn" data-pw-target="cfg-cloud-password" aria-label="Show password">👁 Show</button>
+                </div>
               </div>
             </div>
+            <small style="display:block;color:var(--muted);margin:-2px 0 12px;">Sign in with the shared Firebase account. Password is used only for authentication and is not saved in HSR data.</small>
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <button type="button" class="btn-accent" id="btn-save-cloud-cfg">Save &amp; Sync Cloud</button>
               <button type="button" class="btn-ghost" id="btn-pull-cloud-now">↓ Pull Users &amp; Config From Cloud</button>
@@ -8852,32 +8859,43 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         });
       }
 
-      /* Cloud Sync Configuration — pulls & updates all user configurations and credentials upon connecting */
+      /* Cloud Sync Configuration — Firebase Email/Password authentication */
+      async function prepareSettingsCloudConnection() {
+        const mode = document.getElementById("cfg-cloud-mode").value;
+        const url = document.getElementById("cfg-cloud-url").value.trim();
+        const email = document.getElementById("cfg-cloud-email").value.trim();
+        const password = document.getElementById("cfg-cloud-password").value;
+        if (mode === "REST") {
+          if (!url) throw new Error("Enter Firebase database URL");
+          if (password) await firebaseSignIn(email, password);
+          else await getFirebaseIdToken();
+        }
+        db.cloud = { mode, url, key: "" };
+        persistDb(false);
+        return mode;
+      }
+
       document.getElementById("btn-save-cloud-cfg").addEventListener("click", async () => {
         if (!(hasPerm("ADMIN_SETTINGS") || hasPerm("CLOUD_CONFIG"))) {
           return showToast("No Cloud Configuration permission");
         }
-        db.cloud = {
-          mode: document.getElementById("cfg-cloud-mode").value,
-          url: document.getElementById("cfg-cloud-url").value.trim(),
-          key: document.getElementById("cfg-cloud-key").value.trim()
-        };
-        persistDb(false);
-        if (db.cloud.mode === "REST" && db.cloud.url) {
-          const pulled = await pullFromCloud(true, true);
-          if (pulled) {
-            showToast("Connected to cloud — user configurations & credentials updated");
-          } else {
-            try {
-              await pushToCloud();
-              showToast("Cloud config initialized & synced");
-            } catch (e) {
-              showToast("Saved config (cloud connection failed)");
+        try {
+          const mode = await prepareSettingsCloudConnection();
+          if (mode === "REST" && db.cloud.url) {
+            const pulled = await pullFromCloud(true, true);
+            if (pulled) showToast("Firebase connected — HSR cloud data synced");
+            else {
+              try { await pushToCloud(); showToast("Firebase connected — HSR cloud initialized & synced"); }
+              catch (e) { showToast("Firebase authenticated, but database sync failed: " + (e.message || "check database rules")); }
             }
+          } else {
+            setSyncStatus("LOCAL", "local");
+            showToast("Saved local mode");
           }
-        } else {
-          setSyncStatus("LOCAL", "local");
-          showToast("Saved local mode");
+        } catch (e) {
+          showToast("Firebase connection failed: " + (e.message || "check sign-in details"));
+        } finally {
+          document.getElementById("cfg-cloud-password").value = "";
         }
       });
 
@@ -8885,13 +8903,15 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         if (!(hasPerm("ADMIN_SETTINGS") || hasPerm("CLOUD_CONFIG"))) {
           return showToast("No Cloud Configuration permission");
         }
-        db.cloud = {
-          mode: document.getElementById("cfg-cloud-mode").value,
-          url: document.getElementById("cfg-cloud-url").value.trim(),
-          key: document.getElementById("cfg-cloud-key").value.trim()
-        };
-        persistDb(false);
-        await pullFromCloud(false, true);
+        try {
+          const mode = await prepareSettingsCloudConnection();
+          if (mode === "REST") await pullFromCloud(false, true);
+          else showToast("Cloud sync is set to local mode");
+        } catch (e) {
+          showToast("Firebase connection failed: " + (e.message || "check sign-in details"));
+        } finally {
+          document.getElementById("cfg-cloud-password").value = "";
+        }
       });
 
       function renderAll() {
@@ -8906,7 +8926,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         document.getElementById("about-build-number").textContent = APP_META.buildNumber;
         document.getElementById("cfg-cloud-mode").value = (db.cloud && db.cloud.mode) || "LOCAL";
         document.getElementById("cfg-cloud-url").value = (db.cloud && db.cloud.url) || "";
-        document.getElementById("cfg-cloud-key").value = (db.cloud && db.cloud.key) || "";
+        document.getElementById("cfg-cloud-email").value = "cloud@hsr.net";
+        document.getElementById("cfg-cloud-password").value = "";
         if (typeof populateEmailReportSettingsForm === "function") {
           populateEmailReportSettingsForm();
         }
