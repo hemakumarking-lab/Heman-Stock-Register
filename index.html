@@ -3072,28 +3072,66 @@ Find the updated chennai stock report of {{DATE}}</textarea>
 
       async function saveFirebaseRefreshToken(token, email) {
         firebaseRefreshToken = token || "";
+        if (!firebaseRefreshToken) return;
+
+        // Android: keep the refresh token in the device secure credential vault.
         try {
           const plugins = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins : {};
           if (plugins.NativeBiometric && typeof plugins.NativeBiometric.setCredentials === "function") {
-            await plugins.NativeBiometric.setCredentials({ username: email || "cloud@hsr.net", password: firebaseRefreshToken, server: FIREBASE_VAULT_SERVER });
+            await plugins.NativeBiometric.setCredentials({
+              username: email || "cloud@hsr.net",
+              password: firebaseRefreshToken,
+              server: FIREBASE_VAULT_SERVER
+            });
             sessionRemove(FIREBASE_AUTH_SESSION_KEY);
             return;
           }
         } catch (e) {}
-        // Browser fallback is session-only; it is cleared when the browser session ends.
+
+        // Web: persist the refresh token (not the password or short-lived ID token)
+        // so Firebase can silently renew the session after the browser is reopened.
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(FIREBASE_AUTH_SESSION_KEY, firebaseRefreshToken);
+            sessionRemove(FIREBASE_AUTH_SESSION_KEY);
+            return;
+          }
+        } catch (e) {}
+
+        // Fallback for browsers where persistent storage is unavailable.
         sessionSet(FIREBASE_AUTH_SESSION_KEY, firebaseRefreshToken);
       }
 
       async function loadFirebaseRefreshToken() {
         if (firebaseRefreshToken) return firebaseRefreshToken;
+
+        // Android secure credential vault.
         try {
           const plugins = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins : {};
           if (plugins.NativeBiometric && typeof plugins.NativeBiometric.getCredentials === "function") {
             const saved = await plugins.NativeBiometric.getCredentials({ server: FIREBASE_VAULT_SERVER });
-            if (saved && saved.password) { firebaseRefreshToken = saved.password; return firebaseRefreshToken; }
+            if (saved && saved.password) {
+              firebaseRefreshToken = saved.password;
+              return firebaseRefreshToken;
+            }
           }
         } catch (e) {}
+
+        // Web: restore the saved token after closing and reopening the browser.
+        try {
+          if (window.localStorage) {
+            firebaseRefreshToken = window.localStorage.getItem(FIREBASE_AUTH_SESSION_KEY) || "";
+            if (firebaseRefreshToken) return firebaseRefreshToken;
+          }
+        } catch (e) {}
+
+        // Migrate an existing session-only token to persistent storage.
         firebaseRefreshToken = sessionGet(FIREBASE_AUTH_SESSION_KEY) || "";
+        if (firebaseRefreshToken) {
+          try {
+            if (window.localStorage) window.localStorage.setItem(FIREBASE_AUTH_SESSION_KEY, firebaseRefreshToken);
+          } catch (e) {}
+        }
         return firebaseRefreshToken;
       }
 
