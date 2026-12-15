@@ -251,6 +251,7 @@
     .btn-ghost { background: var(--ghost-bg); border-color: var(--line); color: var(--ink); }
     .btn-sm { padding: 8px 12px; font-size: 13px; border-radius: 9px; min-height: 36px; }
 
+    #part-modal.pm-edit-mode .req-star { display: none !important; }
     .req-star {
       color: #ef4444;
       font-weight: 900;
@@ -2258,7 +2259,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
             <select id="io-out-nature">
               <option value="ENG_RETURNABLE">SEND TO ENGINEER (RETURNABLE)</option>
               <option value="ENG_NON_RETURNABLE">SEND TO ENGINEER (NON-RETURNABLE)</option>
-              <option value="SOD_OUT">SOD — SEND DEFECT TO FACTORY</option>
+              <option value="SOD_OUT">SOD — SEND DEFECTIVE BACK TO FACTORY</option>
               <option value="SMC_OUT">SMC — SEND DEFECT FOR SERVICE</option>
               <option value="OTHER_BRANCH_OUT">SEND TO OTHER BRANCH</option>
             </select>
@@ -2270,7 +2271,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
             <select id="io-in-nature">
               <option value="MTO_IN">MTO — NEW STOCK REQUEST IN</option>
               <option value="ENG_RETURN_IN">ENGINEER RETURN TO OFFICE</option>
-              <option value="SOD_IN">SOD — GOOD REPLACEMENT FROM FACTORY</option>
+              <option value="SOD_IN">SOD — GOOD SPARE FROM FACTORY (DEFECTIVE TO FOLLOW)</option>
               <option value="SMC_IN">SMC — SERVICED SPARE RETURN TO OFFICE</option>
             </select>
           </div>
@@ -5661,6 +5662,14 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         return "RGP-" + nextNum;
       }
 
+      function peekNextRgpId() {
+        const maxInLedger = (db.ledger || []).reduce((mx, r) => {
+          const m = /^RGP-(\d+)$/i.exec(String((r && r.rgpId) || ""));
+          return m ? Math.max(mx, parseInt(m[1], 10)) : mx;
+        }, 100);
+        return "RGP-" + (Math.max(Number(db.rgpCounter) || 100, maxInLedger) + 1);
+      }
+
       function getEquivalenceInfoForCode(code) {
         const clean = String(code || "").trim().toUpperCase();
         if (!clean || !Array.isArray(db.partEquivalences)) return { supersededBy: [], supersedes: [] };
@@ -6583,6 +6592,23 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         });
       }
 
+      // SOD flow: Factory sends the GOOD spare first (SOD IN); the DEFECTIVE is sent back later (SOD OUT) against it.
+      function getPendingSodInEntries(code, includeAllOpen = false) {
+        const related = new Set(getRelatedPartCodes(String(code || "").trim().toUpperCase()));
+        return (db.ledger || []).filter((r) => {
+          if (r.type !== "IN" || r.materialNature !== "SOD_IN" || r.returnStatus !== "PENDING") return false;
+          if (includeAllOpen) return true;
+          const sent = String(r.sent_part_code || r.code || "").trim().toUpperCase();
+          const rcv = String(r.code || "").trim().toUpperCase();
+          return related.has(sent) || related.has(rcv);
+        });
+      }
+
+      function setPendingRefLabel(text) {
+        const l = document.querySelector('label[for="io-pending-ref-select"]');
+        if (l) l.innerHTML = escapeHtml(text) + ' <span class="req-star">*</span>';
+      }
+
       function setIoPartyCategory(cat) {
         uiState.ioPartyCat = cat;
         document.querySelectorAll("#io-party-pills .pill").forEach((b) => {
@@ -6616,7 +6642,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       function updateOutWorkflowHint() {
         const outSel = document.getElementById("io-out-nature");
         const hintEl = document.getElementById("io-workflow-hint");
-        if (!outSel || !hintEl) return;
+        if (!outSel || !hintEl || uiState.ioType !== "OUT") return;
         const val = outSel.value;
         const isRet = uiState.ioReturnBasis !== "NON_RETURNABLE";
         if (val === "ENG_RETURNABLE" || val === "ENG_NON_RETURNABLE") {
@@ -6626,7 +6652,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         } else if (val === "SOD_OUT") {
           hintEl.textContent = isRet
             ? "2. SOD Dispatch (RETURNABLE): Deducts DEFECT stock (-Qty) sent to Factory and opens a PENDING replacement claim for a GOOD spare."
-            : "2. SOD Dispatch (NON-RETURNABLE): Deducts DEFECT stock (-Qty) sent to Factory with no return expected.";
+            : "2. SOD Defective Return: Deducts DEFECT stock (-Qty) sent back to Factory. If a good spare was already received (SOD IN), select that SOD receipt to close its pending defective return.";
         } else if (val === "SMC_OUT") {
           hintEl.textContent = isRet
             ? "3. SMC Service Dispatch (RETURNABLE): Deducts DEFECT stock (-Qty) sent for repair/service and opens a PENDING return tracker."
@@ -6712,6 +6738,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           if (upgSec) upgSec.classList.add("hidden");
           if (retToggleWrap) retToggleWrap.classList.remove("hidden");
           alertBox.classList.add("hidden");
+          refWrap.classList.add("hidden");
+          refSel.innerHTML = "";
           outSel.value = "ENG_RETURNABLE";
           setIoReturnBasis("RETURNABLE");
 
@@ -6728,6 +6756,41 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             } else {
               rgpBanner.classList.add("hidden");
             }
+          };
+
+          // SOD OUT: if a good spare was already received from Factory (SOD IN), the defective is sent back AGAINST it
+          const refreshSodOutLink = () => {
+            const pend = outSel.value === "SOD_OUT" ? getPendingSodInEntries(item.code, false) : [];
+            if (!pend.length) {
+              alertBox.classList.add("hidden");
+              refWrap.classList.add("hidden");
+              refSel.innerHTML = "";
+              if (retToggleWrap) retToggleWrap.classList.remove("hidden");
+              return;
+            }
+            setPendingRefLabel("Select SOD Good Spare Receipt (Defective To Return)");
+            alertBox.classList.remove("hidden");
+            alertTitle.textContent = "⚠ SOD Good Spare Received - Defective Pending (" + pend.length + ")";
+            alertText.textContent = "Select the SOD receipt this defective is being sent back against. Confirming OUT closes it. Quantity must match the pending quantity.";
+            refWrap.classList.remove("hidden");
+            refSel.innerHTML = pend.map((p) => {
+              const sentC = p.sent_part_code || p.code || "";
+              return `<option value="${escapeAttr(p.id)}">${escapeHtml(p.rgpId ? "[" + p.rgpId + "] " : "")}SOD ${escapeHtml(p.workflowRef || "-")} • ${escapeHtml(sentC)} • ${escapeHtml(p.date)} • Qty: ${p.qty} • ${escapeHtml(p.partyName || "-")}</option>`;
+            }).join("");
+            if (retToggleWrap) retToggleWrap.classList.add("hidden");
+            const fillFromSodIn = (p) => {
+              if (!p) return;
+              document.getElementById("io-qty").value = String(p.qty || 1);
+              if (p.partyName && p.partyName !== "-") document.getElementById("io-party-name").value = p.partyName;
+              const wr = document.getElementById("io-workflow-ref");
+              if (wr) wr.value = p.workflowRef || "";
+              if (p.rgpId) {
+                rgpIdDisplay.textContent = p.rgpId + " (CLOSING SOD RECEIPT)";
+                rgpBanner.classList.remove("hidden");
+              }
+            };
+            refSel.onchange = () => fillFromSodIn(pend.find((p) => p.id === refSel.value));
+            fillFromSodIn(pend[0]);
           };
 
           const applyOutRule = () => {
@@ -6755,6 +6818,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             }
             updateOutWorkflowHint();
             previewNextRgp();
+            refreshSodOutLink();
           };
 
           document.querySelectorAll("#io-returnable-pills .pill").forEach((b) => {
@@ -6795,6 +6859,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           upgChk.onchange = syncUpgradeToggleUi;
 
           const populatePendingDropdown = (matchingList) => {
+            setPendingRefLabel("Select Open RGP / Returnable Dispatch");
             if (!matchingList.length) {
               refSel.innerHTML = "";
               refWrap.classList.add("hidden");
@@ -6853,6 +6918,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
 
           const applyInRule = () => {
             const val = inSel.value;
+            if (retToggleWrap) retToggleWrap.classList.add("hidden");
             if (val === "ENG_RETURN_IN") {
               const wfMatches = getPendingReturnableEntriesForCode(item.code, "ENG_ISSUE", true);
               bucketSel.value = "DEFECT";
@@ -6881,9 +6947,29 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
                 populatePendingDropdown(wfMatches);
                 prefillFromPending(wfMatches[0]);
               } else {
-                alertBox.classList.add("hidden");
+                // New SOD flow: GOOD spare comes first, defective is sent back later via SOD OUT (returnable)
+                // or nothing comes back (non-returnable)
+                setIoReturnBasis("RETURNABLE");
+                if (retToggleWrap) retToggleWrap.classList.remove("hidden");
                 refWrap.classList.add("hidden");
-                rgpBanner.classList.add("hidden");
+                const showSodInBasis = () => {
+                  const nonRet = uiState.ioReturnBasis === "NON_RETURNABLE";
+                  alertBox.classList.remove("hidden");
+                  if (nonRet) {
+                    hintEl.textContent = "2. SOD Receipt (NON-RETURNABLE): Adds the GOOD spare received from Factory. No defective return is expected, so it is closed immediately.";
+                    alertTitle.textContent = "ℹ SOD Good Spare - Non-Returnable";
+                    alertText.textContent = "Confirming IN adds the GOOD spare and closes it. No defective return will be tracked.";
+                    rgpBanner.classList.add("hidden");
+                  } else {
+                    hintEl.textContent = "2. SOD Receipt (RETURNABLE): Adds the GOOD spare received from Factory and opens a PENDING defective return. Send the defective back later with SOD OUT against this SOD number.";
+                    alertTitle.textContent = "ℹ SOD Good Spare Received First";
+                    alertText.textContent = "Confirming IN adds the GOOD spare now and keeps a PENDING defective return (RGP) open until the defective is sent back to Factory.";
+                    rgpIdDisplay.textContent = peekNextRgpId() + " (AUTO-GENERATED • DEFECTIVE TO RETURN)";
+                    rgpBanner.classList.remove("hidden");
+                  }
+                };
+                document.querySelectorAll("#io-returnable-pills .pill").forEach((b) => { b.onclick = showSodInBasis; });
+                showSodInBasis();
               }
             } else if (val === "SMC_IN") {
               const wfMatches = getPendingReturnableEntriesForCode(item.code, "SMC", true);
@@ -7112,6 +7198,9 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         let materialNature = "MTO_IN";
         let returnStatus = "";
         let linkedOutLedgerId = "";
+        let linkedInLedgerId = "";
+        let sodFlow = "";
+        let linkedSodIn = null;
         let rgpId = "";
         let sent_part_code = item.code;
         let received_part_code = item.code;
@@ -7126,7 +7215,22 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           } else if (!isNonRetSelected && materialNature === "ENG_NON_RETURNABLE") {
             materialNature = "ENG_RETURNABLE";
           }
-          if (isNonRetSelected || materialNature === "ENG_NON_RETURNABLE" || materialNature === "NON_REFUNDABLE") {
+          if (materialNature === "SOD_OUT") {
+            const lrs = document.getElementById("io-pending-ref-select");
+            const lrw = document.getElementById("io-pending-ref-wrap");
+            const lid = lrs && lrw && !lrw.classList.contains("hidden") ? lrs.value : "";
+            if (lid) {
+              linkedSodIn = db.ledger.find((r) => r.id === lid && r.type === "IN" && r.materialNature === "SOD_IN" && r.returnStatus === "PENDING");
+              if (!linkedSodIn) return showToast("Selected SOD receipt is no longer open");
+              if (qty !== (Number(linkedSodIn.qty) || 0)) return showToast("Quantity must match the pending defective quantity (" + linkedSodIn.qty + ")");
+            }
+          }
+          if (linkedSodIn) {
+            returnStatus = "RECEIVED";
+            rgpId = linkedSodIn.rgpId || "";
+            linkedInLedgerId = linkedSodIn.id;
+            sodFlow = "OUT_AGAINST_IN";
+          } else if (isNonRetSelected || materialNature === "ENG_NON_RETURNABLE" || materialNature === "NON_REFUNDABLE") {
             returnStatus = "NON_REFUNDABLE";
           } else {
             returnStatus = "PENDING";
@@ -7151,6 +7255,14 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           else item.defect = (Number(item.defect) || 0) - qty;
           if (chosenSn) item.serials = avail.filter((s) => s !== chosenSn);
           item.location = location;
+          if (linkedSodIn) {
+            // Defective sent back: close the pending return on the SOD good-spare receipt
+            linkedSodIn.returnStatus = "RECEIVED";
+            linkedSodIn.receivedDate = chosenDate;
+            linkedSodIn.receivedTime = capturedTime;
+            linkedSodIn.receivedBucket = bucket;
+            linkedSodIn.receivedBy = uiState.currentUser;
+          }
         } else {
           materialNature = document.getElementById("io-in-nature").value || "MTO_IN";
           const expectedGroup =
@@ -7261,7 +7373,19 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             }
           }
 
-          returnStatus = "RECEIVED";
+          if (materialNature === "SOD_IN" && !pendingEntry) {
+            sodFlow = "IN_FIRST";
+            if (uiState.ioReturnBasis === "NON_RETURNABLE") {
+              // Non-returnable SOD good spare: nothing comes back, closed immediately
+              returnStatus = "NON_REFUNDABLE";
+            } else {
+              // Good spare received FIRST: keep the defective return pending until SOD OUT
+              returnStatus = "PENDING";
+              rgpId = generateNextRgpId();
+            }
+          } else {
+            returnStatus = "RECEIVED";
+          }
         }
 
         lastIoSig = { sig: ioSig, ts: Date.now() };
@@ -7291,6 +7415,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           materialNature,
           returnStatus,
           linkedOutLedgerId,
+          linkedInLedgerId,
+          sodFlow,
           user: uiState.currentUser
         });
 
@@ -7315,6 +7441,15 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         });
       }
 
+      function setPartModalMode(isEdit) {
+        const m = document.getElementById("part-modal");
+        if (m) m.classList.toggle("pm-edit-mode", Boolean(isEdit));
+        ["pm-desc", "pm-good", "pm-defect", "pm-repaired", "pm-received-from", "pm-serials", "pm-loc", "pm-docket"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.required = !isEdit;
+        });
+      }
+
       function renderPartModalCustomFields(customValues) {
         const wrap = document.getElementById("pm-custom-fields-wrap");
         if (!wrap) return;
@@ -7327,7 +7462,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         wrap.innerHTML = customs.map((cc) => `
           <div class="field-group">
             <label class="field-label" for="pm-custom-${escapeAttr(cc.id)}">${escapeHtml(cc.label)} <span class="req-star">*</span></label>
-            <input id="pm-custom-${escapeAttr(cc.id)}" data-pm-custom-id="${escapeAttr(cc.id)}" class="caps-input" type="text" value="${escapeAttr(vals[cc.id] || "")}" placeholder="REQUIRED" required />
+            <input id="pm-custom-${escapeAttr(cc.id)}" data-pm-custom-id="${escapeAttr(cc.id)}" class="caps-input" type="text" value="${escapeAttr(vals[cc.id] || "")}" placeholder="${uiState.editingPartId ? "OPTIONAL" : "REQUIRED"}" ${uiState.editingPartId ? "" : "required"} />
           </div>
         `).join("");
         applyCapsToInputs();
@@ -7336,6 +7471,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       document.getElementById("btn-open-add-part").addEventListener("click", () => {
         if (!hasPerm("ADD_STOCK")) return showToast("No ADD STOCK permission");
         uiState.editingPartId = null;
+        setPartModalMode(false);
         document.getElementById("part-modal-title").textContent = "ADD PART";
         document.getElementById("pm-code").value = "";
         document.getElementById("pm-desc").value = "";
@@ -7359,6 +7495,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const it = db.items.find((x) => x.id === partId);
         if (!it) return;
         uiState.editingPartId = it.id;
+        setPartModalMode(true); // Modify window: no field is mandatory
         document.getElementById("part-modal-title").textContent = "MODIFY PART";
         document.getElementById("pm-code").value = it.code;
         document.getElementById("pm-sap").value = it.sapCode || "";
@@ -7386,12 +7523,20 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       document.getElementById("part-form").addEventListener("submit", (e) => {
         e.preventDefault();
         const sapCode = document.getElementById("pm-sap").value.trim().toUpperCase();
-        const code = document.getElementById("pm-code").value.trim().toUpperCase() || sapCode;
+        const isEditing = Boolean(uiState.editingPartId);
+        const editingItem = isEditing ? db.items.find((x) => x.id === uiState.editingPartId) : null;
+        const code = document.getElementById("pm-code").value.trim().toUpperCase() || sapCode || (editingItem ? String(editingItem.code || "").toUpperCase() : "");
         if (!uiState.editingPartId && !sapCode) { document.getElementById("pm-sap").focus(); return showToast("SAP Part Code is mandatory for a new part"); }
         const description = document.getElementById("pm-desc").value.trim().toUpperCase();
-        const good = Math.max(0, parseInt(document.getElementById("pm-good").value, 10) || 0);
-        const defect = Math.max(0, parseInt(document.getElementById("pm-defect").value, 10) || 0);
-        const repaired = Math.max(0, parseInt(document.getElementById("pm-repaired").value, 10) || 0);
+        // In the Modify window a blank quantity keeps the current stock value
+        const pmNum = (id, cur) => {
+          const raw = document.getElementById(id).value;
+          if (isEditing && raw === "") return Number(cur) || 0;
+          return Math.max(0, parseInt(raw, 10) || 0);
+        };
+        const good = pmNum("pm-good", editingItem && editingItem.good);
+        const defect = pmNum("pm-defect", editingItem && editingItem.defect);
+        const repaired = pmNum("pm-repaired", editingItem && editingItem.repaired);
         const receivedFrom = document.getElementById("pm-received-from").value.trim().toUpperCase();
         const docketDetails = document.getElementById("pm-docket").value.trim().toUpperCase();
         const remarks = document.getElementById("pm-remarks").value.trim();
@@ -7402,14 +7547,14 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           customValues[inp.getAttribute("data-pm-custom-id")] = (inp.value || "").trim().toUpperCase();
         });
         const serialsAreExplicitlyNone = serials.length === 1 && ["N/A", "NA", "NIL", "NO SERIAL", "NON SERIALIZED"].includes(serials[0]);
-        if (!code || !description || !locationInput || !receivedFrom || !docketDetails ||
+        if (!isEditing && (!code || !description || !locationInput || !receivedFrom || !docketDetails ||
             document.getElementById("pm-good").value === "" ||
             document.getElementById("pm-defect").value === "" ||
             document.getElementById("pm-repaired").value === "" ||
-            (!serials.length && !serialsAreExplicitlyNone)) {
+            (!serials.length && !serialsAreExplicitlyNone))) {
           return showToast("Complete all mandatory fields. Use N/A if the part has no serial number.");
         }
-        const emptyCustom = Array.from(document.querySelectorAll("[data-pm-custom-id]")).find((inp) => !String(inp.value || "").trim());
+        const emptyCustom = isEditing ? null : Array.from(document.querySelectorAll("[data-pm-custom-id]")).find((inp) => !String(inp.value || "").trim());
         if (emptyCustom) {
           emptyCustom.focus();
           return showToast("All custom fields are mandatory");
@@ -7844,10 +7989,13 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           return "ENG ISSUE • NON-RETURNABLE";
         }
         if (n === "SOD_OUT") {
+          if (r.linkedInLedgerId) return "SOD FACTORY • DEFECTIVE RETURNED";
           if (isNonRet) return "SOD FACTORY • NON-RETURNABLE";
           return isRec ? "SOD FACTORY • REPLACED (GOOD IN)" : "SOD FACTORY • PENDING GOOD";
         }
         if (n === "SOD_IN") {
+          if (r.sodFlow === "IN_FIRST" && isNonRet) return "SOD • GOOD IN • NON-RETURNABLE";
+          if (r.sodFlow === "IN_FIRST") return isRec ? "SOD • GOOD IN • DEFECTIVE RETURNED" : "SOD • GOOD IN • DEFECTIVE PENDING";
           return "SOD • GOOD RECEIVED";
         }
         if (n === "SMC_OUT") {
@@ -7972,7 +8120,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
 
           const receiveBtnLabel =
             grp === "ENG_ISSUE" ? "Receive Return" :
-            grp === "SOD" ? "Receive Good" :
+            grp === "SOD" ? (r.type === "IN" ? "Send Defective" : "Receive Good") :
             grp === "SMC" ? "Receive Serviced" : "Receive IN";
 
           const actionHtml = (isPending && canIo)
@@ -8015,6 +8163,18 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             const outId = btn.getAttribute("data-receive-ret");
             const outEntry = db.ledger.find((x) => x.id === outId);
             if (!outEntry) return;
+            if (outEntry.type === "IN" && outEntry.materialNature === "SOD_IN") {
+              // SOD good spare already received: open SOD OUT to send the defective back against it
+              const sentCode = String(outEntry.sent_part_code || outEntry.code || "").trim().toUpperCase();
+              const defItem = db.items.find((x) => String(x.code || "").trim().toUpperCase() === sentCode) || db.items.find((x) => x.id === outEntry.itemId);
+              if (!defItem) return showToast("Part not found in Stock Register");
+              openIoModal(defItem.id, "OUT");
+              const oSel = document.getElementById("io-out-nature");
+              if (oSel) { oSel.value = "SOD_OUT"; oSel.dispatchEvent(new Event("change")); }
+              const rSel = document.getElementById("io-pending-ref-select");
+              if (rSel) { rSel.value = outEntry.id; rSel.dispatchEvent(new Event("change")); }
+              return;
+            }
             const item = db.items.find((x) => x.id === outEntry.itemId || x.code === outEntry.code);
             if (!item) return showToast("Part not found in Stock Register");
             openIoModal(item.id, "IN");
@@ -8040,6 +8200,10 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const idx = db.ledger.findIndex((x) => x.id === logId);
         if (idx === -1) return;
         const entry = db.ledger[idx];
+        if (entry.type === "IN" && db.ledger.some((x) => x.type === "OUT" && x.linkedInLedgerId === entry.id)) {
+          showToast("This SOD receipt already has its defective sent back - undo that SOD OUT first");
+          return;
+        }
         if (entry.type === "OUT" && db.ledger.some((x) => x.type === "IN" && x.linkedOutLedgerId === entry.id)) {
           showToast("This OUT already has a received IN entry - undo that IN first");
           return;
@@ -8074,6 +8238,16 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             if (Array.isArray(entry.serials) && entry.serials.length) {
               item.serials = Array.from(new Set([...(item.serials || []), ...entry.serials]));
             }
+          }
+        }
+        if (entry.type === "OUT" && entry.linkedInLedgerId) {
+          const linkedIn = db.ledger.find((x) => x.id === entry.linkedInLedgerId);
+          if (linkedIn) {
+            linkedIn.returnStatus = "PENDING";
+            delete linkedIn.receivedDate;
+            delete linkedIn.receivedTime;
+            delete linkedIn.receivedBucket;
+            delete linkedIn.receivedBy;
           }
         }
         db.ledger.splice(idx, 1);
