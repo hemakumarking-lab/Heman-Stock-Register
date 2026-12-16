@@ -1699,50 +1699,6 @@
             </div>
           </section>
 
-          <!-- PART CODE EQUIVALENCE / SUPERSESSION CROSS-REFERENCE TABLE -->
-          <section class="settings-card" id="part-equivalence-section" data-settings-panel="general">
-            <div class="settings-card-head">
-              <div>
-                <h3 style="margin:0;font-size:17px;">Part Code Cross-Reference &amp; Supersession Table</h3>
-                <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">Tracks upgraded/alternate part codes that supersede older part codes across searches, RGP receipts, and Firebase cloud sync</div>
-              </div>
-              <span class="status-badge" style="background:var(--accent-soft);color:var(--accent-ink);">PART EQUIVALENCE</span>
-            </div>
-            <form id="part-equiv-form" style="background:var(--card-alt);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;">
-              <div class="grid-3">
-                <div class="field-group" style="margin-bottom:0;">
-                  <label class="field-label" for="eq-old-code">Original / Superseded Part Code <span class="req-star">*</span></label>
-                  <input id="eq-old-code" class="caps-input" type="text" placeholder="E.G. 401(0.00)" required />
-                </div>
-                <div class="field-group" style="margin-bottom:0;">
-                  <label class="field-label" for="eq-new-code">Upgraded / Alternate Part Code <span class="req-star">*</span></label>
-                  <input id="eq-new-code" class="caps-input" type="text" placeholder="E.G. 401-V2(1.00)" required />
-                </div>
-                <div class="field-group" style="margin-bottom:0;">
-                  <label class="field-label" for="eq-note">Supersession Note / Remarks</label>
-                  <input id="eq-note" class="caps-input" type="text" placeholder="E.G. UPGRADED REVISION" />
-                </div>
-              </div>
-              <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="submit" class="btn-accent btn-sm">+ Add / Update Equivalence</button>
-              </div>
-            </form>
-            <div class="table-wrap" style="max-height:240px;">
-              <table class="users-table">
-                <thead>
-                  <tr>
-                    <th>Original Part Code</th>
-                    <th>Superseded By (New Code)</th>
-                    <th>Note / RGP Ref</th>
-                    <th>Updated</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody id="part-equiv-tbody"></tbody>
-              </table>
-            </div>
-          </section>
-
           <!-- SECTION B: APPEARANCE & SYSTEM THEME + FULL BACKUP / RESTORE -->
           <section class="settings-card" id="theme-backup-section" data-settings-panel="general">
             <div class="settings-card-head">
@@ -2209,11 +2165,6 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           <strong id="io-rgp-id-display" style="font-family:monospace;font-size:14.5px;color:var(--ink);">RGP-000</strong>
         </div>
 
-        <div id="io-supersede-banner" class="returnable-alert-box hidden" style="border-color:#0284c7;background:var(--accent-soft);color:var(--accent-ink);">
-          <div style="font-size:12px;font-weight:900;text-transform:uppercase;margin-bottom:2px;">⇄ Part Code Supersession / Cross-Reference</div>
-          <div id="io-supersede-banner-text" style="font-size:12.5px;line-height:1.35;"></div>
-        </div>
-
         <!-- Open / Pending Transaction Verification Alert (Engineer / SOD / SMC / MTO) -->
         <div id="io-returnable-alert" class="returnable-alert-box hidden">
           <div style="font-size:12.5px;font-weight:900;text-transform:uppercase;margin-bottom:4px;" id="io-returnable-alert-title">⚠ Open / Pending RGP / Transaction Found</div>
@@ -2245,10 +2196,6 @@ Find the updated chennai stock report of {{DATE}}</textarea>
               <label class="field-label" for="io-received-desc">Upgraded Part Description / Version (Optional)</label>
               <input id="io-received-desc" class="caps-input" type="text" placeholder="LEAVE BLANK TO KEEP / AUTO-FILL DESCRIPTION" />
             </div>
-            <label class="keep-login-row" for="io-save-equivalence" style="margin-bottom:0;background:var(--card);padding:8px 10px;font-size:12.5px;">
-              <input id="io-save-equivalence" type="checkbox" checked />
-              <span>Save in Part Equivalence Table (Link new code as superseding original code)</span>
-            </label>
           </div>
         </div>
 
@@ -2308,7 +2255,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
             <input id="io-qty" type="number" min="1" step="1" value="1" required />
           </div>
           <div class="field-group">
-            <label class="field-label" for="io-date">IN / OUT Date (±1 Day Only) <span class="req-star">*</span></label>
+            <label class="field-label" for="io-date">IN / OUT Date (±3 Days Only) <span class="req-star">*</span></label>
             <input id="io-date" type="date" required />
           </div>
         </div>
@@ -2345,7 +2292,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
             <label class="field-label" id="io-machine-sl-label" for="io-machine-sl">Machine Sl No</label>
             <input id="io-machine-sl" class="caps-input" type="text" placeholder="MACHINE SL NO" />
           </div>
-          <div class="field-group">
+          <div class="field-group" id="io-engineer-wrap">
             <label class="field-label" id="io-engineer-label" for="io-engineer">Engineer Details</label>
             <input id="io-engineer" class="caps-input" type="text" placeholder="ENGINEER NAME / ID" />
           </div>
@@ -2413,8 +2360,24 @@ Find the updated chennai stock report of {{DATE}}</textarea>
             <input id="pm-repaired" type="number" min="0" step="1" value="0" required />
           </div>
           <div class="field-group">
-            <label class="field-label" for="pm-received-from">Received From / Received Against <span class="req-star">*</span></label>
-            <input id="pm-received-from" class="caps-input" type="text" placeholder="FACTORY / ENGINEER / SMC / BRANCH / PO / RGP" required />
+            <label class="field-label" for="pm-received-from">Received From <span class="req-star">*</span></label>
+            <input id="pm-received-from" class="caps-input" type="text" placeholder="FACTORY / ENGINEER / BRANCH / PARTY" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field-group">
+            <label class="field-label" for="pm-received-type">Received Against <span class="req-star">*</span></label>
+            <select id="pm-received-type" required>
+              <option value="">SELECT</option>
+              <option value="SOD">SOD</option>
+              <option value="MTO">MTO</option>
+              <option value="SMC">SMC</option>
+              <option value="OTHER">OTHER</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" id="pm-received-ref-label" for="pm-received-ref">SMC / MTO / SOD Details <span class="req-star">*</span></label>
+            <input id="pm-received-ref" class="caps-input" type="text" placeholder="SELECT RECEIVED AGAINST FIRST" required />
           </div>
         </div>
         <div class="grid-2">
@@ -2753,7 +2716,6 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       const defaultState = {
         items: createDefaultItems(),
         ledger: [],
-        partEquivalences: [],
         rgpCounter: 100,
         users: createDefaultUsers(),
         cloud: { mode: "LOCAL", url: "https://hemans-store-register-default-rtdb.asia-southeast1.firebasedatabase.app/hsr_register.json", key: "" },
@@ -2829,7 +2791,9 @@ Find the updated chennai stock report of {{DATE}}</textarea>
                 defect: Number.isFinite(Number(it.defect)) ? Number(it.defect) : 0,
                 repaired: Number.isFinite(Number(it.repaired)) ? Number(it.repaired) : 0,
                 remarks: String(it.remarks || ""),
-                receivedFrom: String(it.receivedAgainst || it.receivedFrom || "").toUpperCase(),
+                receivedFrom: String(it.receivedFrom || it.receivedAgainst || "").toUpperCase(),
+                receivedType: String(it.receivedType || "").toUpperCase(),
+                receivedRef: String(it.receivedRef || "").toUpperCase(),
                 receivedAgainst: String(it.receivedAgainst || it.receivedFrom || "").toUpperCase(),
                 docketDetails: String(it.docketDetails || it.docket || "").toUpperCase(),
                 location: String(it.location || "").toUpperCase(),
@@ -2889,17 +2853,6 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           reportTime: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(rawMailCfg.reportTime || "")) ? String(rawMailCfg.reportTime) : "19:00",
           adminFcmTokens: Array.isArray(rawMailCfg.adminFcmTokens) ? rawMailCfg.adminFcmTokens : []
         };
-        const partEquivalences = Array.isArray(base.partEquivalences)
-          ? base.partEquivalences
-              .filter((e) => e && e.oldCode && e.newCode)
-              .map((e) => ({
-                id: String(e.id || ("EQ_" + e.oldCode + "_" + e.newCode)),
-                oldCode: String(e.oldCode).trim().toUpperCase(),
-                newCode: String(e.newCode).trim().toUpperCase(),
-                note: String(e.note || "").trim().toUpperCase(),
-                updatedAt: String(e.updatedAt || "")
-              }))
-          : [];
         const maxExistingRgp = ledger.reduce((mx, r) => {
           const m = /^RGP-(\d+)$/i.exec(String((r && r.rgpId) || ""));
           return m ? Math.max(mx, parseInt(m[1], 10)) : mx;
@@ -2917,7 +2870,6 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         return {
           items,
           ledger,
-          partEquivalences,
           rgpCounter,
           users,
           cloud,
@@ -3027,7 +2979,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           const added = (l.serials || []).filter((x) => !(b.serials || []).includes(x));
           const removed = (b.serials || []).filter((x) => !(l.serials || []).includes(x));
           m.serials = Array.from(new Set([...(m.serials || []), ...added])).filter((x) => !removed.includes(x));
-          ["code", "sapCode", "description", "location", "remarks", "receivedFrom", "receivedAgainst", "docketDetails"].forEach((f) => { if (l[f] !== b[f]) m[f] = l[f]; });
+          ["code", "sapCode", "description", "location", "remarks", "receivedFrom", "receivedType", "receivedRef", "receivedAgainst", "docketDetails"].forEach((f) => { if (l[f] !== b[f]) m[f] = l[f]; });
           const cv = Object.assign({}, m.customValues);
           Object.keys(l.customValues || {}).forEach((k) => { if (J((l.customValues || {})[k]) !== J((b.customValues || {})[k])) cv[k] = l.customValues[k]; });
           m.customValues = cv;
@@ -3042,11 +2994,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         });
         (local.users || []).forEach((l) => { if (!rU.has(l.username) && !bU.has(l.username)) users.push(clone(l)); });
         out.users = users;
-        // Part Equivalences: union by oldCode->newCode
-        const eqMap = new Map();
-        (remote.partEquivalences || []).forEach((e) => eqMap.set(e.oldCode + "->" + e.newCode, clone(e)));
-        (local.partEquivalences || []).forEach((e) => eqMap.set(e.oldCode + "->" + e.newCode, clone(e)));
-        out.partEquivalences = Array.from(eqMap.values());
+        delete out.partEquivalences; // cross-reference table removed; supersession lives in the IN/OUT ledger only
         out.rgpCounter = Math.max(Number(remote.rgpCounter) || 100, Number(local.rgpCounter) || 100);
         // Settings: local value wins only if changed on this device
         ["mandatoryFields", "customColumns", "registerColumns"].forEach((k) => { if (J(local[k]) !== J(base[k])) out[k] = clone(local[k]); });
@@ -5670,90 +5618,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         return "RGP-" + (Math.max(Number(db.rgpCounter) || 100, maxInLedger) + 1);
       }
 
-      function getEquivalenceInfoForCode(code) {
-        const clean = String(code || "").trim().toUpperCase();
-        if (!clean || !Array.isArray(db.partEquivalences)) return { supersededBy: [], supersedes: [] };
-        const supersededBy = db.partEquivalences.filter((e) => e.oldCode === clean);
-        const supersedes = db.partEquivalences.filter((e) => e.newCode === clean);
-        return { supersededBy, supersedes };
-      }
-
       function getRelatedPartCodes(code) {
-        const clean = String(code || "").trim().toUpperCase();
-        const related = new Set([clean]);
-        (db.partEquivalences || []).forEach((e) => {
-          if (e.oldCode === clean) related.add(e.newCode);
-          if (e.newCode === clean) related.add(e.oldCode);
-        });
-        return Array.from(related);
-      }
-
-      function upsertPartEquivalence(oldCode, newCode, note) {
-        const o = String(oldCode || "").trim().toUpperCase();
-        const n = String(newCode || "").trim().toUpperCase();
-        if (!o || !n || o === n) return;
-        if (!Array.isArray(db.partEquivalences)) db.partEquivalences = [];
-        const existing = db.partEquivalences.find((e) => e.oldCode === o && e.newCode === n);
-        const todayStr = formatDateInput(new Date());
-        if (existing) {
-          if (note) existing.note = String(note).trim().toUpperCase();
-          existing.updatedAt = todayStr;
-        } else {
-          db.partEquivalences.unshift({
-            id: "EQ_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-            oldCode: o,
-            newCode: n,
-            note: String(note || "").trim().toUpperCase(),
-            updatedAt: todayStr
-          });
-        }
-      }
-
-      function renderPartEquivalenceTable() {
-        const tbody = document.getElementById("part-equiv-tbody");
-        if (!tbody) return;
-        const list = Array.isArray(db.partEquivalences) ? db.partEquivalences : [];
-        if (!list.length) {
-          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:16px;color:var(--muted);">No part code supersessions recorded yet.</td></tr>';
-          return;
-        }
-        const canEdit = currentUserIsAdmin() || hasPerm("MODIFY_STOCK");
-        tbody.innerHTML = list.map((e) => `
-          <tr>
-            <td style="font-weight:800;">${escapeHtml(e.oldCode)}</td>
-            <td style="font-weight:800;color:var(--accent-ink);">→ ${escapeHtml(e.newCode)}</td>
-            <td>${escapeHtml(e.note || "-")}</td>
-            <td>${escapeHtml(e.updatedAt || "-")}</td>
-            <td>${canEdit ? `<button type="button" class="btn-red btn-sm" style="min-height:26px;padding:3px 8px;font-size:11px;" data-del-equiv="${escapeAttr(e.id)}">Del</button>` : "—"}</td>
-          </tr>
-        `).join("");
-
-        tbody.querySelectorAll("[data-del-equiv]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const id = btn.getAttribute("data-del-equiv");
-            db.partEquivalences = (db.partEquivalences || []).filter((x) => x.id !== id);
-            persistDb(true);
-            renderAll();
-            showToast("Part equivalence removed");
-          });
-        });
-      }
-
-      const partEquivForm = document.getElementById("part-equiv-form");
-      if (partEquivForm) {
-        partEquivForm.addEventListener("submit", (e) => {
-          e.preventDefault();
-          const oldC = document.getElementById("eq-old-code").value.trim().toUpperCase();
-          const newC = document.getElementById("eq-new-code").value.trim().toUpperCase();
-          const note = document.getElementById("eq-note").value.trim().toUpperCase();
-          if (!oldC || !newC) return showToast("Enter both Original and Upgraded part codes");
-          if (oldC === newC) return showToast("Original and Upgraded part codes must be different");
-          upsertPartEquivalence(oldC, newC, note || "MANUAL CROSS-REFERENCE");
-          persistDb(true);
-          partEquivForm.reset();
-          renderAll();
-          showToast(`Linked ${oldC} → ${newC}`);
-        });
+        return [String(code || "").trim().toUpperCase()];
       }
 
       function getFilteredSortedItems() {
@@ -5765,17 +5631,9 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         }
         if (uiState.searchQuery) {
           const q = uiState.searchQuery;
-          const equivMatches = new Set();
-          (db.partEquivalences || []).forEach((e) => {
-            if (e.oldCode.includes(q) || e.newCode.includes(q)) {
-              equivMatches.add(e.oldCode);
-              equivMatches.add(e.newCode);
-            }
-          });
           list = list.filter((it) =>
             it.code.includes(q) ||
             (it.sapCode || "").includes(q) ||
-            equivMatches.has(it.code) ||
             it.description.includes(q) ||
             it.location.includes(q) ||
             (it.serials || []).some((sn) => sn.includes(q))
@@ -6060,16 +5918,9 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           const cellsHtml = visibleCols.map((colCfg) => {
             switch (colCfg.id) {
               case "code": {
-                const eqInfo = getEquivalenceInfoForCode(it.code);
-                const eqTagHtml = eqInfo.supersededBy.length
-                  ? `<div style="margin-top:2px;"><span class="status-badge st-returnable" title="Superseded by newer part code">SUPERSEDED → ${escapeHtml(eqInfo.supersededBy.map((x) => x.newCode).join(", "))}</span></div>`
-                  : (eqInfo.supersedes.length
-                      ? `<div style="margin-top:2px;"><span class="status-badge" style="background:var(--accent-soft);color:var(--accent-ink);" title="Supersedes older part code">UPGRADE OF ${escapeHtml(eqInfo.supersedes.map((x) => x.oldCode).join(", "))}</span></div>`
-                      : "");
                 return `
                   <td class="code-cell" data-part-history="${escapeAttr(it.id)}" title="Open part transaction history">
                     <div>${escapeHtml(it.code)}</div>
-                    ${eqTagHtml}
                     ${statusMetaHtml}
                     ${visibleCols.some((c) => c.id === "sapCode") ? "" : snMetaHtml}
                   </td>
@@ -6505,8 +6356,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         document.getElementById("io-part-desc-banner").textContent = item.description;
 
         const today = new Date();
-        const minD = new Date(today); minD.setDate(today.getDate() - 1);
-        const maxD = new Date(today); maxD.setDate(today.getDate() + 1);
+        const minD = new Date(today); minD.setDate(today.getDate() - 3);
+        const maxD = new Date(today); maxD.setDate(today.getDate() + 3);
         const dateInp = document.getElementById("io-date");
         dateInp.min = formatDateInput(minD);
         dateInp.max = formatDateInput(maxD);
@@ -6689,6 +6540,12 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         if (label && title) label.innerHTML = title + ' <span class="req-star">*</span>';
         input.placeholder = title ? "ENTER " + title.toUpperCase() : "ENTER REFERENCE NUMBER";
         if (!title) input.value = "";
+        // Engineer details are not needed when stock comes IN through SOD / MTO / SMC
+        const engWrap = document.getElementById("io-engineer-wrap");
+        const engInp = document.getElementById("io-engineer");
+        const hideEng = uiState.ioType === "IN" && ["MTO_IN", "MTO_REQ", "SOD_IN", "SMC_IN"].includes(nature);
+        if (engWrap) engWrap.classList.toggle("hidden", hideEng);
+        if (engInp && hideEng) engInp.value = "";
       }
 
       function setupIoMaterialNatureControls(item) {
@@ -6707,30 +6564,12 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
 
         const rgpBanner = document.getElementById("io-rgp-banner");
         const rgpIdDisplay = document.getElementById("io-rgp-id-display");
-        const supBanner = document.getElementById("io-supersede-banner");
-        const supBannerText = document.getElementById("io-supersede-banner-text");
         const upgSec = document.getElementById("io-upgrade-section");
         const upgChk = document.getElementById("io-is-upgraded");
         const upgFields = document.getElementById("io-upgrade-fields");
         const sentCodeRo = document.getElementById("io-sent-code-ro");
         const rcvdCodeInp = document.getElementById("io-received-code");
         const rcvdDescInp = document.getElementById("io-received-desc");
-        const saveEqChk = document.getElementById("io-save-equivalence");
-
-        const eqInfo = getEquivalenceInfoForCode(item.code);
-        if (eqInfo.supersededBy.length || eqInfo.supersedes.length) {
-          supBanner.classList.remove("hidden");
-          const parts = [];
-          if (eqInfo.supersededBy.length) {
-            parts.push(`Part ${item.code} is superseded by: ${eqInfo.supersededBy.map((x) => x.newCode).join(", ")}`);
-          }
-          if (eqInfo.supersedes.length) {
-            parts.push(`Part ${item.code} supersedes older code(s): ${eqInfo.supersedes.map((x) => x.oldCode).join(", ")}`);
-          }
-          supBannerText.textContent = parts.join(" • ");
-        } else {
-          supBanner.classList.add("hidden");
-        }
 
         if (uiState.ioType === "OUT") {
           outWrap.classList.remove("hidden");
@@ -7137,7 +6976,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const minD = document.getElementById("io-date").min;
         const maxD = document.getElementById("io-date").max;
         if (!chosenDate || chosenDate < minD || chosenDate > maxD) {
-          showToast("Date must be within Today +/- 1 day");
+          showToast("Date must be within Today +/- 3 days");
           return;
         }
 
@@ -7169,7 +7008,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           document.getElementById("io-machine-sl").focus();
           return showToast("Machine Sl No is mandatory (*)");
         }
-        if (mf.engineer && !engineerRaw) {
+        if (mf.engineer && !engineerRaw && !(document.getElementById("io-engineer-wrap") || {classList:{contains:()=>false}}).classList.contains("hidden")) {
           document.getElementById("io-engineer").focus();
           return showToast("Engineer Details is mandatory (*)");
         }
@@ -7279,7 +7118,6 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           const isUpgradeChecked = Boolean(document.getElementById("io-is-upgraded")?.checked);
           const customRcvdCode = (document.getElementById("io-received-code")?.value || "").trim().toUpperCase();
           const customRcvdDesc = (document.getElementById("io-received-desc")?.value || "").trim().toUpperCase();
-          const shouldSaveEq = Boolean(document.getElementById("io-save-equivalence")?.checked);
 
           if (isUpgradeChecked) {
             if (!customRcvdCode) {
@@ -7368,9 +7206,6 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           if (is_part_upgraded) {
             const autoUpgRemark = `UPGRADED VERSION RECEIVED${rgpId ? " AGAINST " + rgpId : ""}; OLD CODE: ${sent_part_code} → NEW CODE: ${received_part_code}`;
             remarks = remarks === "-" ? autoUpgRemark : `${remarks} | ${autoUpgRemark}`;
-            if (shouldSaveEq) {
-              upsertPartEquivalence(sent_part_code, received_part_code, rgpId ? `VIA ${rgpId}` : "UPGRADED RECEIPT");
-            }
           }
 
           if (materialNature === "SOD_IN" && !pendingEntry) {
@@ -7441,10 +7276,21 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         });
       }
 
+      function updateReceivedAgainstLabel() {
+        const t = document.getElementById("pm-received-type").value;
+        const lab = document.getElementById("pm-received-ref-label");
+        const inp = document.getElementById("pm-received-ref");
+        const name = t === "OTHER" ? "Other Details" : (t ? t + " Details" : "SMC / MTO / SOD Details");
+        const isEdit = document.getElementById("part-modal").classList.contains("pm-edit-mode");
+        lab.innerHTML = escapeHtml(name) + (isEdit ? "" : ' <span class="req-star">*</span>');
+        inp.placeholder = t ? "ENTER " + name.toUpperCase() : "SELECT RECEIVED AGAINST FIRST";
+      }
+      document.getElementById("pm-received-type").addEventListener("change", updateReceivedAgainstLabel);
+
       function setPartModalMode(isEdit) {
         const m = document.getElementById("part-modal");
         if (m) m.classList.toggle("pm-edit-mode", Boolean(isEdit));
-        ["pm-desc", "pm-good", "pm-defect", "pm-repaired", "pm-received-from", "pm-serials", "pm-loc", "pm-docket"].forEach((id) => {
+        ["pm-desc", "pm-good", "pm-defect", "pm-repaired", "pm-received-from", "pm-received-type", "pm-received-ref", "pm-serials", "pm-loc", "pm-docket"].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.required = !isEdit;
         });
@@ -7479,6 +7325,9 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         document.getElementById("pm-defect").value = "0";
         document.getElementById("pm-repaired").value = "0";
         document.getElementById("pm-received-from").value = "";
+        document.getElementById("pm-received-type").value = "";
+        document.getElementById("pm-received-ref").value = "";
+        updateReceivedAgainstLabel();
         document.getElementById("pm-sap").value = "";
         document.getElementById("pm-sap").required = true;
         document.getElementById("pm-docket").value = "";
@@ -7504,7 +7353,10 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         document.getElementById("pm-good").value = Number(it.good) || 0;
         document.getElementById("pm-defect").value = Number(it.defect) || 0;
         document.getElementById("pm-repaired").value = Number(it.repaired) || 0;
-        document.getElementById("pm-received-from").value = it.receivedAgainst || it.receivedFrom || "";
+        document.getElementById("pm-received-from").value = it.receivedFrom || "";
+        document.getElementById("pm-received-type").value = it.receivedType || "";
+        document.getElementById("pm-received-ref").value = it.receivedRef || "";
+        updateReceivedAgainstLabel();
         document.getElementById("pm-docket").value = it.docketDetails || it.docket || "";
         document.getElementById("pm-remarks").value = it.remarks || "";
         document.getElementById("pm-loc").value = it.location || "";
@@ -7538,6 +7390,9 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const defect = pmNum("pm-defect", editingItem && editingItem.defect);
         const repaired = pmNum("pm-repaired", editingItem && editingItem.repaired);
         const receivedFrom = document.getElementById("pm-received-from").value.trim().toUpperCase();
+        const receivedType = document.getElementById("pm-received-type").value.trim().toUpperCase();
+        const receivedRef = document.getElementById("pm-received-ref").value.trim().toUpperCase();
+        const receivedAgainstText = [receivedType, receivedRef].filter(Boolean).join(" ");
         const docketDetails = document.getElementById("pm-docket").value.trim().toUpperCase();
         const remarks = document.getElementById("pm-remarks").value.trim();
         const locationInput = document.getElementById("pm-loc").value.trim().toUpperCase();
@@ -7547,7 +7402,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           customValues[inp.getAttribute("data-pm-custom-id")] = (inp.value || "").trim().toUpperCase();
         });
         const serialsAreExplicitlyNone = serials.length === 1 && ["N/A", "NA", "NIL", "NO SERIAL", "NON SERIALIZED"].includes(serials[0]);
-        if (!isEditing && (!code || !description || !locationInput || !receivedFrom || !docketDetails ||
+        if (!isEditing && (!code || !description || !locationInput || !receivedFrom || !receivedType || !receivedRef || !docketDetails ||
             document.getElementById("pm-good").value === "" ||
             document.getElementById("pm-defect").value === "" ||
             document.getElementById("pm-repaired").value === "" ||
@@ -7585,7 +7440,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           if (it) {
             const finalLoc = (hasPerm("STOCK_LOCATION") || hasPerm("MODIFY_STOCK")) ? locationInput : (it.location || locationInput);
             it.code = code; it.sapCode = sapCode; it.description = description; it.good = good; it.defect = defect; it.repaired = repaired;
-            it.receivedFrom = receivedFrom; it.receivedAgainst = receivedFrom; it.docketDetails = docketDetails;
+            it.receivedFrom = receivedFrom; it.receivedType = receivedType; it.receivedRef = receivedRef; it.receivedAgainst = receivedAgainstText; it.docketDetails = docketDetails;
             it.remarks = remarks; it.location = finalLoc; it.serials = activeSerials;
             it.customValues = Object.assign({}, it.customValues || {}, customValues);
           }
@@ -7593,13 +7448,14 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           if (!hasPerm("ADD_STOCK")) return showToast("No ADD STOCK permission");
           const newPartId = "P" + Date.now();
           db.items.unshift({ id: newPartId, code, sapCode, description, good, defect, repaired,
-            receivedFrom, receivedAgainst: receivedFrom, docketDetails, remarks, location: locationInput,
+            receivedFrom, receivedType, receivedRef, receivedAgainst: receivedAgainstText, docketDetails, remarks, location: locationInput,
             serials: activeSerials, customValues });
           // A new part is a stock receipt: record it in the IN / OUT Ledger like a normal IN transaction
           const nowD = new Date();
           const addDate = formatDateInput(nowD);
           const addTime = nowD.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).toUpperCase();
-          const rf = receivedFrom.toUpperCase();
+          const rf = (receivedFrom + " " + receivedType).toUpperCase();
+          const addNature = receivedType === "SOD" ? "SOD_IN" : (receivedType === "SMC" ? "SMC_IN" : "MTO_IN");
           const addPartyCat = /ENGINEER|ENGR|\bENG\b/.test(rf) ? "ENGINEER" : (/BRANCH/.test(rf) ? "OTHER BRANCH" : (/FACTORY|SOD|SMC/.test(rf) ? "FACTORY" : "OTHER"));
           const addEntries = [["GOOD", good], ["REPAIRED", repaired], ["DEFECT", defect]].filter((b) => b[1] > 0);
           addEntries.forEach((b, bi) => {
@@ -7623,10 +7479,10 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
               machineSl: "",
               engineer: addPartyCat === "ENGINEER" ? receivedFrom : "",
               docket: docketDetails,
-              workflowRef: "NEW PART ADDED",
-              remarks: remarks ? ("NEW PART ADDED | " + remarks) : "NEW PART ADDED",
+              workflowRef: receivedRef || "NEW PART ADDED",
+              remarks: "NEW PART ADDED" + (receivedAgainstText ? " | AGAINST " + receivedAgainstText : "") + (remarks ? " | " + remarks : ""),
               location: locationInput,
-              materialNature: "MTO_IN",
+              materialNature: addNature,
               returnStatus: "",
               linkedOutLedgerId: "",
               user: uiState.currentUser
@@ -9173,7 +9029,6 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         renderKpis();
         renderRegisterTable();
         renderLedgerTable();
-        renderPartEquivalenceTable();
         renderMandatoryFieldSettings();
         renderUsersTable();
         document.getElementById("about-app-version").textContent = APP_META.version;
