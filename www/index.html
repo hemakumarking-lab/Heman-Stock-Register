@@ -6676,7 +6676,6 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           sentCodeRo.value = item.code;
           rcvdCodeInp.value = "";
           rcvdDescInp.value = "";
-          saveEqChk.checked = true;
 
           const allPendingForCode = getPendingReturnableEntriesForCode(item.code, null, false);
           const allOpenRgps = getPendingReturnableEntriesForCode(item.code, null, true);
@@ -7083,9 +7082,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             if (!chosenSn || !avail.includes(chosenSn)) return showToast("Select a valid serial number from stock");
             if (qty !== 1) return showToast("For serialized stock, process one serial number per transaction.");
             recordedSerials = [chosenSn];
-          } else if (mf.serialNo) {
-            return showToast("Part Serial Number is mandatory (*) — no serial available in stock");
           }
+          // Non-serialized stock (serial N/A) has no serial to pick, so the mandatory-serial rule must not block the OUT
           const availableBucketQty = bucket === "GOOD" ? (Number(item.good) || 0)
             : bucket === "REPAIRED" ? (Number(item.repaired) || 0) : (Number(item.defect) || 0);
           if (availableBucketQty < qty) return showToast("Insufficient " + bucket + " stock");
@@ -7134,7 +7132,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           // Validate incoming serials before changing quantities, creating a new
           // part record, or closing the linked RGP.
           const incomingSerials = rawSnIn
-            ? rawSnIn.split(",").map((sn) => sn.trim().toUpperCase()).filter(Boolean)
+            ? rawSnIn.split(",").map((sn) => sn.trim().toUpperCase()).filter((sn) => sn && !["N/A", "NA", "NIL", "NO SERIAL", "NON SERIALIZED"].includes(sn))
             : [];
           if (new Set(incomingSerials).size !== incomingSerials.length) {
             return showToast("Duplicate serial numbers entered in this receipt.");
