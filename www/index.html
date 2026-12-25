@@ -7124,7 +7124,9 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             }
             received_part_code = customRcvdCode;
           } else {
-            received_part_code = sent_part_code;
+            // Stock is received into the part code this IN was opened for (the code shown in the dialog header),
+            // even when the open RGP was sent under an older / equivalent code.
+            received_part_code = String(item.code || "").trim().toUpperCase() || sent_part_code;
           }
 
           is_part_upgraded = sent_part_code !== received_part_code;
@@ -7202,7 +7204,9 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           }
 
           if (is_part_upgraded) {
-            const autoUpgRemark = `UPGRADED VERSION RECEIVED${rgpId ? " AGAINST " + rgpId : ""}; OLD CODE: ${sent_part_code} → NEW CODE: ${received_part_code}`;
+            const autoUpgRemark = isUpgradeChecked
+              ? `UPGRADED VERSION RECEIVED${rgpId ? " AGAINST " + rgpId : ""}; OLD CODE: ${sent_part_code} → NEW CODE: ${received_part_code}`
+              : `RECEIVED AS ${received_part_code}${rgpId ? " AGAINST " + rgpId : ""}; RGP WAS SENT UNDER ${sent_part_code}`;
             remarks = remarks === "-" ? autoUpgRemark : `${remarks} | ${autoUpgRemark}`;
           }
 
