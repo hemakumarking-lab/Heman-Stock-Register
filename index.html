@@ -1433,6 +1433,8 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
+      .ledger-flash td { background: #fde68a !important; box-shadow: inset 0 0 0 2px #f59e0b; transition: background 1s; }
+    #part-history-tbody tr:hover td { background: var(--accent-soft); }
   </style>
 </head>
 <body>
@@ -1544,6 +1546,7 @@
               <button type="button" class="pill" data-reg-stock-filter="AVAILABLE">Available</button>
               <button type="button" class="pill" data-reg-stock-filter="OUT_OF_STOCK">Out of Stock</button>
               <button type="button" class="btn-ghost btn-sm" id="btn-open-col-layout" title="Add, remove, reorder, or resize Stock Register columns">⊞ Columns</button>
+              <button type="button" class="btn-ghost btn-sm" id="btn-data-check" title="Find parts whose code / SAP / description do not agree">✔ Data Check</button>
               <button type="button" class="btn-ghost btn-sm hidden" id="btn-clear-reg-filters">✕ Clear Filters (<span id="reg-filter-count">0</span>)</button>
             </div>
           </div>
@@ -1609,6 +1612,7 @@
                   <th><span class="th-inner"><span>REMARKS</span><button type="button" class="col-dd-btn" data-col-menu="ledger:remarks">▾</button></span></th>
                   <th><span class="th-inner"><span>USER</span><button type="button" class="col-dd-btn" data-col-menu="ledger:user">▾</button></span></th>
                   <th>ACTION</th>
+                  <th data-sap-col="1">SAP PART CODE</th>
                 </tr>
               </thead>
               <tbody id="ledger-tbody"></tbody>
@@ -1655,6 +1659,7 @@
                   <th>CLOSED / IN DATE</th>
                   <th>USER</th>
                   <th>ACTION</th>
+                  <th data-sap-col="1">SAP PART CODE</th>
                 </tr>
               </thead>
               <tbody id="ret-ledger-tbody"></tbody>
@@ -2340,6 +2345,10 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           <label class="field-label" for="pm-sap">SAP Part Code <span class="req-star">*</span></label>
           <input id="pm-sap" class="caps-input" type="text" placeholder="MANDATORY FOR A NEW PART" />
         </div>
+        <details id="pm-history-wrap" class="hidden" style="margin-bottom:10px;">
+          <summary style="cursor:pointer;font-weight:800;font-size:13px;">Change history (code / SAP / description)</summary>
+          <div id="pm-history"></div>
+        </details>
         <div class="field-group">
           <label class="field-label" for="pm-desc">Part Description <span class="req-star">*</span></label>
           <textarea id="pm-desc" class="caps-input" rows="3" required></textarea>
@@ -2731,10 +2740,10 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         settingsTab: "general",
         prevTab: "register",
         ledgerType: "ALL",
-        ledgerDatePreset: "ALL",
+        ledgerDatePreset: "TODAY",
         retFilter: "ALL",
         retQuery: "",
-        ledgerDateFrom: "",
+        ledgerDateFrom: "",   // filled with today's date by applyLedgerDatePreset("TODAY") at start-up
         ledgerDateTo: "",
         regStockFilter: "ALL",
         searchQuery: "",
@@ -2786,6 +2795,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
                 id: String(it.id || "P" + (idx + 1)),
                 code: String(it.code || "").toUpperCase(),
                 sapCode: String(it.sapCode || "").toUpperCase(),
+                history: Array.isArray(it.history) ? it.history.slice(-30) : [],
                 description: String(it.description || "").toUpperCase(),
                 good: Number.isFinite(Number(it.good)) ? Number(it.good) : 0,
                 defect: Number.isFinite(Number(it.defect)) ? Number(it.defect) : 0,
@@ -2980,6 +2990,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           const removed = (b.serials || []).filter((x) => !(l.serials || []).includes(x));
           m.serials = Array.from(new Set([...(m.serials || []), ...added])).filter((x) => !removed.includes(x));
           ["code", "sapCode", "description", "location", "remarks", "receivedFrom", "receivedType", "receivedRef", "receivedAgainst", "docketDetails"].forEach((f) => { if (l[f] !== b[f]) m[f] = l[f]; });
+          if (J(l.history) !== J(b.history)) m.history = clone(l.history || []);
           const cv = Object.assign({}, m.customValues);
           Object.keys(l.customValues || {}).forEach((k) => { if (J((l.customValues || {})[k]) !== J((b.customValues || {})[k])) cv[k] = l.customValues[k]; });
           m.customValues = cv;
@@ -4028,6 +4039,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           "Status": entry.returnStatus || formatMaterialNatureLabel(entry) || "-",
           "Sent Part Code": entry.sent_part_code || entry.code || "",
           "Received Part Code": entry.received_part_code || entry.code || "",
+          "SAP Part Code": (() => { const v = sapForLedgerRow(entry); return v === "-" ? "" : v; })(),
           "Part Description": entry.description || "",
           "Bucket": entry.bucket || "GOOD",
           "Qty": Number(entry.qty) || 0,
@@ -4049,6 +4061,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           "Time": entry.time || "",
           "Sent Part Code": entry.sent_part_code || entry.code || "",
           "Received Part Code": entry.received_part_code || entry.code || "",
+          "SAP Part Code": (() => { const v = sapForLedgerRow(entry); return v === "-" ? "" : v; })(),
           "Upgraded Part?": entry.is_part_upgraded ? "YES" : "NO",
           "Part Description": entry.description || "",
           "Bucket": entry.bucket || "GOOD",
@@ -5527,6 +5540,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         });
       }
 
+      applyLedgerDatePreset("TODAY"); // IN / OUT Ledger opens on today's entries by default
+
       document.getElementById("ledger-date-from").addEventListener("change", (e) => {
         uiState.ledgerDateFrom = e.target.value || "";
         uiState.ledgerDatePreset = "CUSTOM";
@@ -5550,7 +5565,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         uiState.ledgerQuery = "";
         document.getElementById("ledger-search").value = "";
         document.querySelectorAll("[data-ledger-type]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-ledger-type") === "ALL"));
-        applyLedgerDatePreset("ALL");
+        applyLedgerDatePreset("TODAY");
         renderLedgerTable();
       });
 
@@ -6104,6 +6119,14 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         showToast("Added column: " + label);
       });
 
+      document.getElementById("btn-data-check").addEventListener("click", showDataCheck);
+      document.getElementById("pm-history").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-restore-field]");
+        if (!b) return;
+        const f = b.getAttribute("data-restore-field");
+        const target = document.getElementById(f === "code" ? "pm-code" : f === "sapCode" ? "pm-sap" : "pm-desc");
+        if (target) { target.value = b.getAttribute("data-restore-val") || ""; showToast("Old value placed in the form - press Save to apply"); }
+      });
       document.getElementById("btn-open-col-layout").addEventListener("click", () => {
         uiState.draftCustomColumns = (db.customColumns || []).map((c) => Object.assign({}, c));
         const activeSource = getSessionRegisterColumns() || uiState.activeRegColumnsOverride || db.registerColumns;
@@ -7139,9 +7162,9 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           if (new Set(incomingSerials).size !== incomingSerials.length) {
             return showToast("Duplicate serial numbers entered in this receipt.");
           }
-          const existingTargetForSerials = db.items.find((x) =>
-            String(x.code || "").trim().toUpperCase() === received_part_code
-          );
+          const existingTargetForSerials = (item && String(item.code || "").trim().toUpperCase() === received_part_code)
+            ? item
+            : db.items.find((x) => String(x.code || "").trim().toUpperCase() === received_part_code);
           const duplicateInTarget = incomingSerials.find((sn) =>
             (existingTargetForSerials && (existingTargetForSerials.serials || []).includes(sn))
           );
@@ -7175,7 +7198,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
               customValues: {}
             };
             db.items.unshift(targetStockItem);
-          } else if (customRcvdDesc) {
+          } else if (customRcvdDesc && !String(targetStockItem.description || "").trim()) {
             targetStockItem.description = customRcvdDesc;
           }
 
@@ -7332,6 +7355,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         updateReceivedAgainstLabel();
         document.getElementById("pm-sap").value = "";
         document.getElementById("pm-sap").required = true;
+        renderPartHistory(null);
         document.getElementById("pm-docket").value = "";
         document.getElementById("pm-remarks").value = "";
         document.getElementById("pm-loc").value = "";
@@ -7351,6 +7375,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         document.getElementById("pm-code").value = it.code;
         document.getElementById("pm-sap").value = it.sapCode || "";
         document.getElementById("pm-sap").required = false;
+        renderPartHistory(it);
         document.getElementById("pm-desc").value = it.description;
         document.getElementById("pm-good").value = Number(it.good) || 0;
         document.getElementById("pm-defect").value = Number(it.defect) || 0;
@@ -7416,13 +7441,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           emptyCustom.focus();
           return showToast("All custom fields are mandatory");
         }
-        const duplicateCode = db.items.find((x) =>
-          String(x.code || "").trim().toUpperCase() === code && x.id !== uiState.editingPartId
-        );
-        if (duplicateCode) {
-          document.getElementById("pm-code").focus();
-          return showToast("Part code already exists. Modify the existing stock record instead of creating a duplicate.");
-        }
+        // The same ERP Part Code may exist on more than one row (different SAP code / description / stock lots),
+        // so Add Part and Modify Part never block on a repeated code.
         const activeSerials = serials.filter((sn) => !["N/A", "NA", "NIL", "NO SERIAL", "NON SERIALIZED"].includes(sn));
         const serialConflict = activeSerials.find((sn) => db.items.some((x) =>
           x.id !== uiState.editingPartId && Array.isArray(x.serials) && x.serials.includes(sn)
@@ -7440,6 +7460,14 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           if (!hasPerm("MODIFY_STOCK")) return showToast("No MODIFY STOCK permission");
           const it = db.items.find((x) => x.id === uiState.editingPartId);
           if (it) {
+            const masterChanges = [];
+            if (String(it.code || "") !== code) masterChanges.push("ERP CODE: " + (it.code || "-") + " → " + code);
+            if (String(it.sapCode || "") !== sapCode) masterChanges.push("SAP CODE: " + (it.sapCode || "-") + " → " + sapCode);
+            if (String(it.description || "") !== description) masterChanges.push("DESCRIPTION: " + (it.description || "-") + " → " + description);
+            if (masterChanges.length && !confirm("Confirm change to this part's master data?\n\n" + masterChanges.join("\n"))) return;
+            logMasterChange(it, "code", it.code, code, "MODIFY PART");
+            logMasterChange(it, "sapCode", it.sapCode, sapCode, "MODIFY PART");
+            logMasterChange(it, "description", it.description, description, "MODIFY PART");
             const finalLoc = (hasPerm("STOCK_LOCATION") || hasPerm("MODIFY_STOCK")) ? locationInput : (it.location || locationInput);
             it.code = code; it.sapCode = sapCode; it.description = description; it.good = good; it.defect = defect; it.repaired = repaired;
             it.receivedFrom = receivedFrom; it.receivedType = receivedType; it.receivedRef = receivedRef; it.receivedAgainst = receivedAgainstText; it.docketDetails = docketDetails;
@@ -7515,6 +7543,28 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         );
       });
 
+      function openLedgerAtEntry(entryId) {
+        if (!hasPerm("VIEW_LEDGER")) return showToast("No permission to view History Ledger");
+        document.getElementById("part-history-modal").classList.add("hidden");
+        uiState.ledgerType = "ALL";
+        uiState.ledgerQuery = "";
+        uiState.ledgerColFilters = {};
+        uiState.ledgerSortCol = null;
+        const si = document.getElementById("ledger-search");
+        if (si) si.value = "";
+        document.querySelectorAll("[data-ledger-type]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-ledger-type") === "ALL"));
+        applyLedgerDatePreset("ALL");
+        navigateToTab("ledger");
+        renderLedgerTable();
+        setTimeout(() => {
+          const tr = Array.from(document.querySelectorAll("#ledger-tbody tr[data-ledger-id]")).find((x) => x.getAttribute("data-ledger-id") === String(entryId));
+          if (!tr) return showToast("Transaction not found in the ledger");
+          tr.scrollIntoView({ block: "center", behavior: "smooth" });
+          tr.classList.add("ledger-flash");
+          setTimeout(() => tr.classList.remove("ledger-flash"), 4500);
+        }, 150);
+      }
+
       let activeHistoryPartId = null;
       function openPartTransactionHistory(partId) {
         const part = db.items.find((x) => x.id === partId);
@@ -7522,12 +7572,16 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         activeHistoryPartId = partId;
         const rows = (db.ledger || []).filter((r) => r.itemId === part.id || [r.code, r.sent_part_code, r.received_part_code].some((v) => String(v || "").toUpperCase() === String(part.code || "").toUpperCase()));
         document.getElementById("part-history-title").textContent = "TRANSACTIONS — " + part.code;
-        document.getElementById("part-history-subtitle").textContent = part.description || "";
+        document.getElementById("part-history-subtitle").textContent = (part.description || "") + "  ·  Tap a transaction to open it in the IN / OUT Ledger";
         const headers = ["DATE", "TIME", "TYPE", "RGP / REF", "ERP PART CODE", "BUCKET", "QTY", "PARTY", "ENGINEER", "LOCATION", "NATURE / STATUS", "REMARKS", "USER"];
         document.getElementById("part-history-thead").innerHTML = "<tr>" + headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("") + "</tr>";
-        document.getElementById("part-history-tbody").innerHTML = rows.length ? rows.map((r) => `<tr>${[r.date,r.time,r.type,r.rgpId || "-",r.sent_part_code || r.received_part_code || r.code,r.bucket,r.qty,r.partyName,r.engineer,r.location,formatMaterialNatureLabel(r),r.remarks,r.user].map((v) => `<td>${escapeHtml(v == null ? "-" : v)}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="13" style="text-align:center;padding:22px;">No transactions found for this part.</td></tr>`;
+        document.getElementById("part-history-tbody").innerHTML = rows.length ? rows.map((r) => `<tr data-hist-ledger-id="${escapeAttr(r.id)}" style="cursor:pointer;" title="Open this transaction in the IN / OUT Ledger">${[r.date,r.time,r.type,r.rgpId || "-",r.sent_part_code || r.received_part_code || r.code,r.bucket,r.qty,r.partyName,r.engineer,r.location,formatMaterialNatureLabel(r),r.remarks,r.user].map((v) => `<td>${escapeHtml(v == null ? "-" : v)}</td>`).join("")}</tr>`).join("") : `<tr><td colspan="13" style="text-align:center;padding:22px;">No transactions found for this part.</td></tr>`;
         document.getElementById("part-history-modal").classList.remove("hidden");
       }
+      document.getElementById("part-history-tbody").addEventListener("click", (e) => {
+        const tr = e.target.closest("[data-hist-ledger-id]");
+        if (tr) openLedgerAtEntry(tr.getAttribute("data-hist-ledger-id"));
+      });
       document.getElementById("part-history-close").addEventListener("click", () => document.getElementById("part-history-modal").classList.add("hidden"));
       document.getElementById("part-history-export").addEventListener("click", async () => {
         const part = db.items.find((x) => x.id === activeHistoryPartId);
@@ -7540,6 +7594,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           "Type": r.type || "",
           "RGP / Ref": r.rgpId || "-",
           "ERP Part Code": r.sent_part_code || r.received_part_code || r.code || "",
+          "SAP Part Code": (() => { const v = sapForLedgerRow(r); return v === "-" ? "" : v; })(),
           "Bucket": r.bucket || "GOOD",
           "Qty": Number(r.qty) || 0,
           "Party": r.partyName || "-",
@@ -7595,6 +7650,27 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
 
       let activeConfigTable = null;
       let draftTableColumnConfig = [];
+      function sapForLedgerRow(r) {
+        const byId = r && r.itemId ? db.items.find((x) => x.id === r.itemId) : null;
+        const code = String((r && (r.received_part_code || r.code || r.sent_part_code)) || "").trim().toUpperCase();
+        const it = byId || db.items.find((x) => String(x.code || "").trim().toUpperCase() === code);
+        return (it && it.sapCode) || "-";
+      }
+
+      // The SAP column is the last cell of the table so older saved layouts keep their column numbers;
+      // by default it is shown right after the ERP part code column.
+      function withSapColumn(cfg, table) {
+        const sapTh = table.querySelector("thead th[data-sap-col]");
+        if (!sapTh || !Array.isArray(cfg)) return cfg;
+        const sapIdx = Number(sapTh.dataset.baseColIndex);
+        if (cfg.some((c) => Number(c.index) === sapIdx)) return cfg;
+        const codeIdx = table.id === "ledger-table" ? 3 : 4;
+        const at = cfg.findIndex((c) => Number(c.index) === codeIdx);
+        const out = cfg.slice();
+        out.splice(at === -1 ? out.length : at + 1, 0, { index: sapIdx, visible: true, width: 120 });
+        return out;
+      }
+
       function tableConfigKey(tableId) { return tableId === "ledger-table" ? "ledger" : "tracker"; }
 
       // Keep each column's original identity even after the user reorders it.
@@ -7623,6 +7699,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           db.tableColumnLayouts[key] = cfg;
         }
 
+        cfg = withSapColumn(cfg, table);
+        db.tableColumnLayouts[key] = cfg;
         const orderedCfg = cfg.slice();
         const rows = Array.from(table.querySelectorAll("tr"));
         rows.forEach((tr) => {
@@ -7763,6 +7841,11 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       });
 
       function renderLedgerTable() {
+        if (uiState.ledgerDatePreset === "TODAY") {
+          // keep "Today" correct if the app stays open past midnight
+          const todayStr = formatDateInput(new Date());
+          if (uiState.ledgerDateFrom !== todayStr || uiState.ledgerDateTo !== todayStr) applyLedgerDatePreset("TODAY");
+        }
         const tbody = document.getElementById("ledger-tbody");
         const rows = getFilteredSortedLedger();
         updateColumnHeaderBadges();
@@ -7788,7 +7871,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             ? `<div>${escapeHtml(rcvdCode)}</div><div style="font-size:10.5px;color:#d97706;font-weight:800;">SENT: ${escapeHtml(sentCode)} (UPGRADED)</div>`
             : `<div>${escapeHtml(rcvdCode)}</div>`;
           return `
-            <tr>
+            <tr data-ledger-id="${escapeAttr(r.id)}">
               <td><div>${escapeHtml(r.date || "")}</div><div style="font-size:11.5px;color:var(--muted);">${escapeHtml(r.time || "")}</div></td>
               <td>${rgpHtml}</td>
               <td>${badge}</td>
@@ -7806,6 +7889,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
               <td>${escapeHtml(r.remarks || "-")}</td>
               <td style="font-weight:700;">${escapeHtml(r.user || "")}</td>
               <td>${canDel ? `<button type="button" class="btn-ghost btn-sm" data-del-log="${escapeAttr(r.id)}">Undo</button>` : '<span style="color:var(--muted);">—</span>'}</td>
+              <td style="font-weight:700;">${escapeHtml(sapForLedgerRow(r))}</td>
             </tr>
           `;
         }).join("");
@@ -8011,6 +8095,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
               <td>${recInfo}</td>
               <td style="font-weight:700;">${escapeHtml(r.user || "")}</td>
               <td>${actionHtml}</td>
+              <td style="font-weight:700;">${escapeHtml(sapForLedgerRow(r))}</td>
             </tr>
           `;
         }).join("");
@@ -8157,7 +8242,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const delim = firstLine.includes("\t") ? "\t" : (firstLine.split(";").length > firstLine.split(",").length ? ";" : ",");
         const matrix = [];
         let row = [], cur = "", inQuotes = false;
-        const endCell = () => { row.push(cur.replace(/\s*[\r\n]+\s*/g, " ").trim().toUpperCase()); cur = ""; };
+        const endCell = () => { row.push(cur.replace(/[\u00e2\u00c2]\u20ac[\u201c\u201d]/gi, "-").replace(/\s*[\r\n]+\s*/g, " ").trim().toUpperCase()); cur = ""; };
         const endRow = () => { endCell(); if (row.some((c) => c !== "")) matrix.push(row); row = []; };
         for (let i = 0; i < t.length; i++) {
           const ch = t[i];
@@ -8380,6 +8465,51 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         }
       });
 
+      // Master-data audit trail: every change of ERP code / SAP code / description is recorded on the part
+      function logMasterChange(item, field, oldV, newV, source) {
+        if (!item || String(oldV || "") === String(newV || "")) return;
+        item.history = Array.isArray(item.history) ? item.history : [];
+        item.history.push({ ts: Date.now(), user: uiState.currentUser || "", field, old: String(oldV || ""), new: String(newV || ""), source });
+        if (item.history.length > 30) item.history = item.history.slice(-30);
+      }
+
+      function renderPartHistory(it) {
+        const wrap = document.getElementById("pm-history-wrap");
+        const box = document.getElementById("pm-history");
+        if (!wrap || !box) return;
+        const list = it && Array.isArray(it.history) ? it.history.slice().reverse() : [];
+        wrap.classList.toggle("hidden", !list.length);
+        const label = { code: "ERP PART CODE", sapCode: "SAP PART CODE", description: "DESCRIPTION" };
+        box.innerHTML = list.map((h) => `<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px;">
+          <b>${escapeHtml(label[h.field] || h.field)}</b> · ${escapeHtml(new Date(h.ts).toLocaleString())} · ${escapeHtml(h.user || "")} · ${escapeHtml(h.source || "")}<br>
+          <span style="color:var(--muted);">${escapeHtml(h.old || "-")}</span> → <span>${escapeHtml(h.new || "-")}</span>
+          <button type="button" class="btn-ghost btn-sm" data-restore-field="${escapeAttr(h.field)}" data-restore-val="${escapeAttr(h.old || "")}" style="margin-left:6px;">Restore old</button></div>`).join("");
+      }
+
+      function showDataCheck() {
+        const old = document.getElementById("data-check-overlay");
+        if (old) old.remove();
+        const norm = (v) => String(v || "").trim().toUpperCase();
+        const groupBy = (keyFn) => { const m = new Map(); db.items.forEach((it) => { const k = keyFn(it); if (!k) return; if (!m.has(k)) m.set(k, []); m.get(k).push(it); }); return m; };
+        const issues = [];
+        groupBy((it) => norm(it.sapCode)).forEach((arr, k) => { if (new Set(arr.map((x) => norm(x.description))).size > 1) issues.push({ title: "SAP Part Code " + k + " has different descriptions", arr }); });
+        groupBy((it) => norm(it.code)).forEach((arr, k) => { if (arr.length > 1 && new Set(arr.map((x) => norm(x.description))).size > 1) issues.push({ title: "ERP Part Code " + k + " has different descriptions", arr }); });
+        groupBy((it) => norm(it.description)).forEach((arr, k) => { if (new Set(arr.map((x) => norm(x.code))).size > 1 && new Set(arr.map((x) => norm(x.sapCode))).size > 1) { /* same text under different codes is normal */ } });
+        const ov = document.createElement("div");
+        ov.id = "data-check-overlay";
+        ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;padding:14px;";
+        const body = issues.length
+          ? issues.map((i) => `<div style="margin:0 0 12px;"><div style="font-weight:800;color:#b45309;">⚠ ${escapeHtml(i.title)}</div>${i.arr.map((x) => `<div style="font-size:12.5px;padding:3px 0;border-bottom:1px solid var(--line);"><b>${escapeHtml(x.code)}</b> · SAP ${escapeHtml(x.sapCode || "-")} · G${Number(x.good) || 0}/R${Number(x.repaired) || 0}/D${Number(x.defect) || 0}<br>${escapeHtml(x.description)}</div>`).join("")}</div>`).join("")
+          : `<div style="font-weight:800;color:#15803d;">✔ No conflicts found: every SAP Part Code and ERP Part Code has one consistent description.</div>`;
+        ov.innerHTML = `<div style="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;max-width:520px;width:100%;max-height:80vh;display:flex;flex-direction:column;">
+          <h3 style="margin:0 0 8px;font-size:17px;">Data Check</h3>
+          <div style="overflow:auto;flex:1;">${body}</div>
+          <div style="font-size:12px;color:var(--muted);margin:8px 0;">Fix a record with Modify Part (tap its row). Its change history lets you restore an earlier value.</div>
+          <button type="button" class="btn-primary" id="data-check-close">Close</button></div>`;
+        document.body.appendChild(ov);
+        document.getElementById("data-check-close").addEventListener("click", () => ov.remove());
+      }
+
       function showDuplicateChoice(dupCodes, done) {
         const old = document.getElementById("dup-choice-overlay");
         if (old) old.remove();
@@ -8508,14 +8638,44 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             customValues: buildCustomValuesMap(r.extraValues)
           }));
         } else {
-          const mergeSeen = new Map();
+          {
+            // Dry run: which existing parts would get a different description / SAP code from this file?
+            const dryUsed = new Set(), dryCount = new Map(), changes = [];
+            const preIds = new Set(db.items.map((x) => x.id));
+            rows.forEach((r) => { const k = String(r.code).trim().toUpperCase(); dryCount.set(k, (dryCount.get(k) || 0) + 1); });
+            rows.forEach((r) => {
+              const k = String(r.code).trim().toUpperCase();
+              const d = String(r.description || "").trim().toUpperCase();
+              const sp = String(r.sapCode || "").trim().toUpperCase();
+              const same = db.items.filter((x) => preIds.has(x.id) && !dryUsed.has(x.id) && String(x.code || "").trim().toUpperCase() === k);
+              let ex = same.find((x) => String(x.description || "").trim().toUpperCase() === d);
+              if (!ex) ex = dryCount.get(k) === 1 ? same[0] : (sp ? same.find((x) => String(x.sapCode || "").trim().toUpperCase() === sp) : null);
+              if (!ex) return;
+              dryUsed.add(ex.id);
+              if (d && String(ex.description || "").trim().toUpperCase() !== d) changes.push(k + ": " + (ex.description || "-").slice(0, 40) + " → " + d.slice(0, 40));
+              if (sp && String(ex.sapCode || "").trim().toUpperCase() && String(ex.sapCode || "").trim().toUpperCase() !== sp) changes.push(k + " SAP: " + ex.sapCode + " → " + sp);
+            });
+            if (changes.length && !confirm(changes.length + " existing part(s) will get a DIFFERENT description / SAP code from this file:\n\n" + changes.slice(0, 6).join("\n") + (changes.length > 6 ? "\n…" : "") + "\n\nOK = apply the file, Cancel = stop the import.")) return;
+          }
+          const usedMergeIds = new Set();
+          const preMergeIds = new Set(db.items.map((x) => x.id));
+          const fileCodeCount = new Map();
+          rows.forEach((r) => { const k = String(r.code).trim().toUpperCase(); fileCodeCount.set(k, (fileCodeCount.get(k) || 0) + 1); });
           rows.forEach((r, idx) => {
             const importedCv = buildCustomValuesMap(r.extraValues);
             const rowKey = String(r.code).trim().toUpperCase();
-            const occ = mergeSeen.get(rowKey) || 0;
-            mergeSeen.set(rowKey, occ + 1);
-            const existing = db.items.filter((x) => String(x.code || "").trim().toUpperCase() === rowKey)[occ];
+            const rowDesc = String(r.description || "").trim().toUpperCase();
+            const rowSap = String(r.sapCode || "").trim().toUpperCase();
+            const sameCode = db.items.filter((x) => preMergeIds.has(x.id) && !usedMergeIds.has(x.id) && String(x.code || "").trim().toUpperCase() === rowKey);
+            let existing = sameCode.find((x) => String(x.description || "").trim().toUpperCase() === rowDesc);
+            if (!existing) {
+              if (fileCodeCount.get(rowKey) === 1) existing = sameCode[0];
+              else existing = rowSap ? sameCode.find((x) => String(x.sapCode || "").trim().toUpperCase() === rowSap) : null;
+            }
+            if (existing) usedMergeIds.add(existing.id);
             if (existing) {
+              if (r.description && String(existing.description || "") !== r.description) logMasterChange(existing, "description", existing.description, r.description, "UPLOAD");
+              if (r.sapCode && String(existing.sapCode || "") !== r.sapCode.toUpperCase()) logMasterChange(existing, "sapCode", existing.sapCode, r.sapCode.toUpperCase(), "UPLOAD");
               existing.description = r.description || existing.description;
               if (r.sapCode) existing.sapCode = r.sapCode.toUpperCase();
               existing.good = r.good;
