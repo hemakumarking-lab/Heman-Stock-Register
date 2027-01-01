@@ -754,7 +754,6 @@
     .returnable-alert-box {
       background: #fffbeb;
       border: 1.5px solid #f59e0b;
-      border-left: 5px solid #d97706;
       border-radius: 11px;
       padding: 11px 13px;
       margin-bottom: 12px;
@@ -1173,7 +1172,6 @@
     }
     .notif-item-card {
       border: 1px solid var(--line);
-      border-left: 4px solid #0284c7;
       border-radius: 12px;
       padding: 11px 12px;
       background: var(--card-alt);
@@ -1270,7 +1268,6 @@
     .desc-banner {
       background: var(--accent-soft);
       border: 1px solid rgba(2, 132, 199, 0.35);
-      border-left: 5px solid #0284c7;
       border-radius: 10px;
       padding: 11px 13px;
       margin-bottom: 14px;
@@ -1560,16 +1557,16 @@
 
     /* Dialogs & menus */
     .modal-backdrop { background: rgba(2,6,23,0.62); }
-    .modal-box { border-radius: 22px; border: 1px solid rgba(148,163,184,0.32); border-top: 3px solid #0ea5e9; box-shadow: var(--shadow-lg); animation: popScale 0.22s var(--ease-decel) both; }
+    .modal-box { border-radius: 22px; border: 1px solid rgba(148,163,184,0.32); box-shadow: var(--shadow-lg); animation: popScale 0.22s var(--ease-decel) both; }
     .modal-box h3 { font-weight: 800; letter-spacing: -0.015em; }
-    .desc-banner { border-radius: 12px; border-left: 4px solid #0284c7; }
+    .desc-banner { border-radius: 12px; }
     .popover { border-radius: 14px; box-shadow: var(--shadow-lg); border: 1px solid rgba(148,163,184,0.4); }
     .notif-drawer-panel { box-shadow: var(--shadow-lg); }
     .notif-item-card { border-radius: 13px; }
     .toast { background: rgba(15,23,42,0.96); border: 1px solid rgba(56,189,248,0.4); border-radius: 14px; box-shadow: 0 18px 40px -12px rgba(2,6,23,0.7); letter-spacing: -0.005em; }
 
     /* Login */
-    .login-card { border-radius: 26px; border: 1px solid rgba(148,163,184,0.25); border-top: 3px solid #0ea5e9; box-shadow: 0 40px 90px -28px rgba(2,6,23,0.75); }
+    .login-card { border-radius: 26px; border: 1px solid rgba(148,163,184,0.25); box-shadow: 0 40px 90px -28px rgba(2,6,23,0.75); }
     .login-wrap { background: radial-gradient(900px 520px at 85% -10%, rgba(14,165,233,0.55) 0%, rgba(14,165,233,0) 60%), linear-gradient(160deg, #111d36 0%, #0b1220 55%, #050912 100%); }
     .hsr-brand-badge { letter-spacing: 0.14em; }
 
@@ -1660,6 +1657,391 @@
       .topbar-utils .btn-logout { padding: 0 8px; font-size: 11px; letter-spacing: 0.02em; }
       .topbar-utils .notif-bell-btn, .topbar-utils .btn-settings-icon { width: 34px; height: 34px; min-width: 34px; min-height: 0; }
     }
+
+    .notif-drawer-foot { flex-wrap: wrap; gap: 8px 10px; }
+    .notif-drawer-foot > span { flex: 1 1 100%; }
+    .notif-drawer-foot > button { flex: 1 1 0; white-space: nowrap; }
+
+    .pm-suggest { border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: var(--shadow-md); margin: -4px 0 12px; overflow: hidden; }
+    .pm-suggest-item { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); padding: 9px 12px; font-size: 13.5px; box-shadow: none; }
+    .pm-suggest-item:last-child { border-bottom: 0; }
+    .pm-suggest-item:hover { background: var(--accent-soft); transform: none; }
+    .pm-suggest-item span { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .pm-suggest-more { padding: 7px 12px; font-size: 12px; color: var(--muted); }
+
+    .logs-list { max-height: 380px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+    .log-row { display: grid; grid-template-columns: 58px 1fr; gap: 2px 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+    .log-row:last-child { border-bottom: 0; }
+    .log-lv { grid-row: span 2; align-self: start; text-align: center; font-weight: 800; font-size: 10.5px; letter-spacing: 0.06em; padding: 3px 0; border-radius: 6px; background: #e0f2fe; color: #075985; }
+    .log-warn .log-lv { background: #fef3c7; color: #92400e; }
+    .log-error .log-lv { background: #fee2e2; color: #b91c1c; }
+    .log-error { background: color-mix(in srgb, #fee2e2 35%, var(--card)); }
+    .log-t { color: var(--muted); font-size: 11.5px; }
+    .log-msg { word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+
+    .about-credit { margin-top: 16px; padding: 18px 16px; border-radius: 14px; text-align: center; background: linear-gradient(135deg, #0b1220 0%, #16233f 100%); border: 1px solid rgba(56,189,248,0.35); box-shadow: var(--shadow-sm); }
+    .about-credit-label { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #94a3b8; }
+    .about-credit-name { margin-top: 6px; font-size: 22px; font-weight: 900; letter-spacing: 0.04em; background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    /* ===== Summary tiles: icon badge, tinted glass, coloured glow ===== */
+    .kpi-grid { gap: clamp(8px, 1.2vw, 12px); margin-bottom: 12px; }
+    .kpi-grid .kpi-card {
+      --k: #0284c7;
+      position: relative; overflow: hidden; justify-content: flex-start; gap: 12px;
+      padding: 10px clamp(12px, 1.3vw, 16px); border-radius: 18px; min-height: 66px;
+      background:
+        radial-gradient(140px 90px at 100% 0%, color-mix(in srgb, var(--k) 17%, transparent) 0%, transparent 72%),
+        linear-gradient(180deg, var(--card) 0%, var(--card-alt) 100%);
+      border: 1px solid color-mix(in srgb, var(--k) 26%, var(--line));
+      box-shadow: 0 14px 26px -18px color-mix(in srgb, var(--k) 85%, transparent), 0 1px 2px rgba(15,23,42,0.05), inset 0 1px 0 rgba(255,255,255,0.7) !important;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    html[data-theme="dark"] .kpi-grid .kpi-card { box-shadow: 0 14px 26px -18px color-mix(in srgb, var(--k) 90%, transparent), inset 0 1px 0 rgba(255,255,255,0.06) !important; background: radial-gradient(140px 90px at 100% 0%, color-mix(in srgb, var(--k) 26%, transparent) 0%, transparent 72%), linear-gradient(180deg, var(--card) 0%, var(--card-alt) 100%); }
+    .kpi-grid .kpi-card:hover { transform: translateY(-2px); }
+    #kpi-skus-card { --k: #0284c7; }
+    #kpi-good-card { --k: #16a34a; }
+    #kpi-defect-card { --k: #ef4444; }
+    #kpi-repaired-card { --k: #f59e0b; }
+    .kpi-ico {
+      flex: 0 0 auto; width: 42px; height: 42px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; color: #fff;
+      background: linear-gradient(145deg, color-mix(in srgb, var(--k) 70%, #fff) 0%, var(--k) 55%, color-mix(in srgb, var(--k) 78%, #000) 100%);
+      box-shadow: 0 8px 16px -8px var(--k), inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+    .kpi-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+    .kpi-grid .kpi-title { font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; color: var(--muted); }
+    .kpi-grid .kpi-val { font-size: clamp(22px, 2vw, 28px); line-height: 1.05; font-weight: 900; letter-spacing: -0.02em; color: color-mix(in srgb, var(--k) 88%, #000); }
+    html[data-theme="dark"] .kpi-grid .kpi-val { color: color-mix(in srgb, var(--k) 70%, #fff); }
+    @media (max-width: 720px) {
+      .kpi-grid .kpi-card { gap: 9px; padding: 9px 10px; border-radius: 16px; min-height: 60px; }
+      .kpi-ico { width: 36px; height: 36px; border-radius: 11px; }
+      .kpi-ico svg { width: 18px; height: 18px; }
+      .kpi-grid .kpi-title { font-size: 9px; letter-spacing: 0.07em; }
+      .kpi-grid .kpi-val { font-size: 22px; }
+    }
+    @media (max-width: 360px) {
+      .kpi-grid .kpi-card { padding: 8px 8px; gap: 7px; }
+      .kpi-ico { width: 32px; height: 32px; }
+      .kpi-grid .kpi-title { font-size: 8.5px; letter-spacing: 0.04em; }
+    }
+
+    /* ===== Sleek table finish: slim header, hairline rows, calm hover ===== */
+    .table-wrap { border-radius: 16px; border: 1px solid color-mix(in srgb, var(--line) 80%, transparent); box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 16px 30px -22px rgba(15,23,42,0.35); background: var(--card); }
+    table.sheet { border-collapse: separate; border-spacing: 0; }
+    table.sheet th {
+      padding: 9px 8px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.09em;
+      background: linear-gradient(180deg, #0a7cc0 0%, #075f96 100%);
+      border-right: 1px solid rgba(255,255,255,0.10); border-bottom: 0;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -2px 0 rgba(3,30,58,0.35);
+    }
+    table.sheet th:last-child { border-right: 0; }
+    table.sheet td { padding: 9px 8px; border-right: 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 75%, transparent); font-size: 13px; }
+    table.sheet tbody tr:last-child td { border-bottom: 0; }
+    table.sheet tbody tr:nth-child(even) { background: color-mix(in srgb, var(--card-alt) 42%, var(--card)); }
+    table.sheet tbody tr { transition: background .12s ease; }
+    table.sheet tbody tr:hover { background: color-mix(in srgb, #0284c7 7%, var(--card)); }
+    table.sheet tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 #0284c7; }
+    .col-dd-btn { width: 20px; height: 20px; min-height: 0; padding: 0; border-radius: 6px; font-size: 9px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); }
+    .col-dd-btn:hover { background: rgba(255,255,255,0.28); }
+    .col-dd-btn.active { background: #0b1220; color: #38bdf8; border-color: #38bdf8; }
+    .code-cell { font-size: 13px; letter-spacing: 0.01em; }
+    .status-badge { font-size: 9.5px; padding: 2px 8px 2px 7px; letter-spacing: 0.06em; }
+    .sn-chip { font-size: 10.5px; padding: 2px 7px; border-radius: 6px; }
+    table.sheet td input[type="text"], table.sheet td textarea { border-radius: 9px; border-width: 1px; padding: 7px 10px; font-size: 12.5px; background: color-mix(in srgb, var(--card-alt) 60%, var(--card)); }
+    table.sheet td .btn-in, table.sheet td .btn-out { min-height: 30px; padding: 5px 14px; font-size: 12px; border-radius: 8px; letter-spacing: 0.04em; box-shadow: 0 4px 10px -6px currentColor; }
+    html[data-theme="dark"] .table-wrap { box-shadow: 0 16px 30px -22px rgba(0,0,0,0.8); }
+    html[data-theme="dark"] table.sheet tbody tr:hover { background: color-mix(in srgb, #38bdf8 9%, var(--card)); }
+
+    /* ===== Mail recipients list ===== */
+    .mail-to-block { margin: 6px 0 12px; }
+    .mail-to-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; }
+    .mail-to-count { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: #0369a1; background: rgba(2,132,199,.10); border: 1px solid rgba(2,132,199,.25); padding: 3px 10px; border-radius: 999px; }
+    .mail-to-list { display: grid; gap: 8px; grid-template-columns: 1fr; }
+    @media (min-width: 900px) { .mail-to-list { grid-template-columns: 1fr 1fr; gap: 8px 14px; } }
+    .mail-to-row { display: flex; align-items: center; gap: 8px; }
+    .mail-to-no { flex: 0 0 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; background: linear-gradient(135deg,#0ea5e9,#0369a1); }
+    .mail-to-input { flex: 1 1 auto; min-width: 0; }
+    .mail-to-rm { flex: 0 0 30px; height: 30px; min-height: 0; padding: 0; border-radius: 8px; border: 1px solid rgba(220,38,38,.35); background: rgba(220,38,38,.08); color: #dc2626; font-weight: 800; cursor: pointer; }
+    .mail-to-rm:hover { background: rgba(220,38,38,.18); }
+    .mail-to-add { margin-top: 10px; min-height: 36px; padding: 6px 16px; border-radius: 10px; border: 1.5px dashed #0284c7; background: rgba(2,132,199,.06); color: #0369a1; font-weight: 800; font-size: 12.5px; cursor: pointer; }
+    .mail-to-add:hover:not(:disabled) { background: rgba(2,132,199,.14); }
+    .mail-to-add:disabled { opacity: .55; cursor: not-allowed; border-color: #94a3b8; color: #64748b; }
+
+    /* ===== Premium pop-up windows (IN / OUT / Add Part / Modify / dialogs): even rounded edges, no one-sided borders ===== */
+    .modal-backdrop { background: radial-gradient(1200px 600px at 50% 0%, rgba(14,116,182,0.28), rgba(2,6,23,0.72)) !important; backdrop-filter: blur(5px) !important; -webkit-backdrop-filter: blur(5px) !important; }
+    .modal-box {
+      border-radius: 24px !important; border: 1px solid rgba(148,163,184,0.38) !important; padding: clamp(18px, 3vw, 28px) !important;
+      background:
+        linear-gradient(90deg, #0ea5e9, #2563eb 55%, #0ea5e9) top / 100% 4px no-repeat border-box,
+        linear-gradient(180deg, color-mix(in srgb, var(--card) 92%, #e0f2fe) 0%, var(--card) 140px) padding-box !important;
+      background-origin: border-box !important;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.5) inset, 0 40px 80px -24px rgba(2,6,23,0.55), 0 12px 24px -12px rgba(2,6,23,0.35) !important;
+      scrollbar-width: thin; scrollbar-color: rgba(100,116,139,0.45) transparent;
+    }
+    .modal-box::-webkit-scrollbar { width: 8px; }
+    .modal-box::-webkit-scrollbar-track { background: transparent; margin: 18px 0; }
+    .modal-box::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.40); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+    .modal-box > div:first-child h3 { font-size: 19px !important; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink); }
+    .modal-box > div:first-child { padding-bottom: 12px; margin-bottom: 16px !important; border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent); }
+    .modal-box > div:first-child .btn-ghost { width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; background: color-mix(in srgb, var(--card-alt) 70%, var(--card)); border: 1px solid var(--line); }
+    .modal-box > div:first-child .btn-ghost:hover { background: rgba(220,38,38,0.10); border-color: rgba(220,38,38,0.4); color: #dc2626; }
+    .desc-banner { border: 1px solid rgba(2,132,199,0.28) !important; border-radius: 16px !important; padding: 13px 16px !important;
+      background: linear-gradient(135deg, rgba(14,165,233,0.13), rgba(37,99,235,0.05)) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.55); }
+    .desc-banner-title { font-size: 10.5px !important; letter-spacing: 0.1em; color: #0369a1 !important; }
+    .desc-banner-text { font-size: 14.5px !important; line-height: 1.35; }
+    .notif-item-card, .returnable-alert-box { border-radius: 14px !important; }
+    .modal-box .field-label { font-size: 10.5px; letter-spacing: 0.09em; font-weight: 800; color: color-mix(in srgb, var(--ink) 62%, transparent); margin-bottom: 6px; }
+    .modal-box input[type="text"], .modal-box input[type="number"], .modal-box input[type="email"], .modal-box input[type="date"], .modal-box input[type="time"], .modal-box select, .modal-box textarea {
+      border-radius: 13px !important; border: 1px solid color-mix(in srgb, var(--line) 90%, #94a3b8) !important; min-height: 44px;
+      background: color-mix(in srgb, var(--card-alt) 55%, var(--card)) !important; box-shadow: inset 0 1px 2px rgba(15,23,42,0.05); transition: border-color .15s, box-shadow .15s, background .15s; }
+    .modal-box input:focus, .modal-box select:focus, .modal-box textarea:focus { border-color: #0ea5e9 !important; background: var(--card) !important; box-shadow: 0 0 0 4px rgba(14,165,233,0.16) !important; outline: none; }
+    .modal-box .clock-bar { border-radius: 13px; }
+    .modal-box .cat-pills button, .modal-box .cat-pills .pill { border-radius: 999px; }
+    .modal-box .btn-primary, .modal-box button[type="submit"] { border-radius: 14px; min-height: 46px; letter-spacing: 0.04em; font-weight: 800; box-shadow: 0 10px 20px -10px rgba(2,132,199,0.7); }
+    html[data-theme="dark"] .modal-box { box-shadow: 0 0 0 1px rgba(255,255,255,0.05) inset, 0 40px 80px -24px rgba(0,0,0,0.85) !important;
+      background: linear-gradient(90deg, #0ea5e9, #2563eb 55%, #0ea5e9) top / 100% 4px no-repeat border-box, linear-gradient(180deg, color-mix(in srgb, var(--card) 90%, #0ea5e9) 0%, var(--card) 140px) padding-box !important; }
+    html[data-theme="dark"] .desc-banner { box-shadow: none; }
+    @media (max-width: 640px) { .modal-box { border-radius: 20px !important; padding: 16px 14px !important; } }
+
+    /* ===== Data Verify window ===== */
+    .dv-card { background: var(--card); color: var(--ink); border: 1px solid rgba(148,163,184,0.38); border-radius: 24px; padding: 20px; max-width: 620px; width: 100%; max-height: 86vh; display: flex; flex-direction: column; box-shadow: 0 40px 80px -24px rgba(2,6,23,0.6); }
+    .dv-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .dv-top h3 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
+    .dv-count { font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 4px 12px; border-radius: 999px; }
+    .dv-count.bad { background: rgba(245,158,11,.15); color: #b45309; border: 1px solid rgba(245,158,11,.4); }
+    .dv-count.good { background: rgba(22,163,74,.12); color: #15803d; border: 1px solid rgba(22,163,74,.35); }
+    .dv-hint { font-size: 12px; color: var(--muted); margin: 10px 0 8px; line-height: 1.45; }
+    .dv-body { overflow: auto; flex: 1; padding-right: 4px; }
+    .dv-group { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; background: color-mix(in srgb, var(--card-alt) 50%, var(--card)); }
+    .dv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 4px; }
+    .dv-title { font-weight: 800; color: #b45309; cursor: pointer; font-size: 13.5px; line-height: 1.35; }
+    .dv-title.ok { color: #15803d; }
+    .dv-title:hover, .dv-code:hover { text-decoration: underline; }
+    .dv-row { font-size: 12.5px; padding: 6px 0; border-top: 1px solid color-mix(in srgb, var(--line) 75%, transparent); }
+    .dv-code { font-weight: 800; color: #0369a1; cursor: pointer; }
+    .dv-desc { color: var(--ink); opacity: .85; }
+    .dv-btn { flex: 0 0 auto; min-height: 30px; padding: 4px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .dv-btn-add { border: 1px solid rgba(22,163,74,.45); background: rgba(22,163,74,.10); color: #15803d; }
+    .dv-btn-add:hover { background: rgba(22,163,74,.2); }
+    .dv-btn-remove { border: 1px solid rgba(220,38,38,.4); background: rgba(220,38,38,.08); color: #dc2626; }
+    .dv-btn-remove:hover { background: rgba(220,38,38,.16); }
+    .dv-wl { margin-top: 6px; }
+    .dv-wl summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #15803d; padding: 8px 2px; }
+    .dv-listed { opacity: .92; border-style: dashed; }
+
+    .dv-x { width: 34px; height: 34px; min-height: 0; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: color-mix(in srgb, var(--card-alt) 70%, var(--card)); color: var(--ink); font-weight: 800; cursor: pointer; }
+    .dv-x:hover { background: rgba(220,38,38,.10); border-color: rgba(220,38,38,.4); color: #dc2626; }
+    .dv-tabs { display: flex; gap: 6px; margin: 12px 0 2px; padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--card-alt) 80%, var(--line)); }
+    .dv-tab { flex: 1; min-height: 38px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font-weight: 800; font-size: 13px; letter-spacing: .03em; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .dv-tab.active { background: var(--card); color: var(--ink); box-shadow: 0 2px 8px -2px rgba(15,23,42,.28); }
+    .dv-badge { min-width: 22px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .dv-badge.bad { background: rgba(245,158,11,.18); color: #b45309; }
+    .dv-badge.good { background: rgba(22,163,74,.15); color: #15803d; }
+    .dv-badge.neutral { background: rgba(2,132,199,.14); color: #0369a1; }
+
+    .status-badge.st-low { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; margin-left: 6px; }
+    html[data-theme="dark"] .status-badge.st-low { background: rgba(245,158,11,.18); color: #fbbf24; }
+    .pill.has-low { border-color: #f59e0b; color: #b45309; }
+    .pill.has-low.active { color: #fff; }
+
+    /* ===== Tracer holders, audit, print ===== */
+    .holders-card { border: 1px solid var(--line); border-radius: 16px; background: var(--card); margin: 0 0 12px; padding: 0 14px; }
+    .holders-card summary { cursor: pointer; font-weight: 800; padding: 12px 0; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+    .holders-badge { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(2,132,199,.12); color: #0369a1; }
+    .holders-badge.bad { background: rgba(220,38,38,.12); color: #dc2626; }
+    .holders-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 6px; }
+    .holders-table th { text-align: left; font-size: 10.5px; letter-spacing: .08em; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+    .holders-table td { padding: 8px; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); vertical-align: top; }
+    .holder-row { cursor: pointer; } .holder-row:hover { background: color-mix(in srgb, #0284c7 7%, var(--card)); }
+    .holder-cat { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; color: var(--accent-ink); }
+    .holders-table td.over { color: #dc2626; font-weight: 800; } .holders-table td.warn { color: #b45309; font-weight: 800; }
+    .holders-note { font-size: 12px; color: var(--muted); padding: 2px 0 12px; }
+    #print-head { display: none; }
+    @media print {
+      body[data-printing] .topbar, body[data-printing] .kpi-grid, body[data-printing] .nav-tabs, body[data-printing] .toolbar, body[data-printing] .modal-backdrop,
+      body[data-printing] #toast, body[data-printing] .holders-card, body[data-printing] #login-screen, body[data-printing] .btn-in, body[data-printing] .btn-out,
+      body[data-printing] .col-dd-btn, body[data-printing] .col-resizer { display: none !important; }
+      body[data-printing] #print-head { display: flex !important; justify-content: space-between; align-items: baseline; gap: 12px; padding: 0 0 8px; margin: 0 0 8px; border-bottom: 2px solid #0369a1; font-size: 14px; color: #000; }
+      body[data-printing] #print-head span { font-size: 11px; color: #334155; }
+      body[data-printing], body[data-printing] .container, body[data-printing] .panel { background: #fff !important; color: #000 !important; box-shadow: none !important; }
+      body[data-printing] .table-wrap { overflow: visible !important; border: 0 !important; box-shadow: none !important; }
+      body[data-printing] table.sheet { min-width: 0 !important; width: 100% !important; font-size: 10px; }
+      body[data-printing] table.sheet th { background: #e2e8f0 !important; color: #000 !important; box-shadow: none !important; border: 1px solid #94a3b8 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body[data-printing] table.sheet td { border: 1px solid #cbd5e1 !important; background: #fff !important; color: #000 !important; }
+      body[data-printing] table.sheet tr { break-inside: avoid; }
+      body[data-printing] textarea { border: 0 !important; background: transparent !important; resize: none; }
+      body[data-printing] .panel.hidden { display: none !important; }
+    }
+
+    /* ===== Single-line pill toolbars (Register + Ledger) with icon-only print ===== */
+    .filter-pills.single-line, .filter-pills.one-line.single-line { flex-wrap: nowrap !important; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .filter-pills.single-line::-webkit-scrollbar { display: none; }
+    .filter-pills.single-line > * { flex: 0 0 auto !important; white-space: nowrap; width: auto; }
+    .filter-pills.single-line > #btn-open-col-layout, .filter-pills.single-line > #btn-ledger-columns { margin-left: auto; }
+    .btn-print-icon { width: 36px; min-width: 36px; height: 34px; min-height: 0 !important; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; font-size: 16px !important; line-height: 1; border-radius: 10px; }
+    @media (max-width: 640px) {
+      .filter-pills.single-line > * { font-size: 11.5px !important; padding: 7px 9px !important; min-height: 34px; }
+      .filter-pills.single-line > .btn-print-icon { width: 34px; padding: 0 !important; font-size: 15px !important; }
+      .filter-pills.single-line { gap: 5px; }
+    }
+    @media (max-width: 380px) { .filter-pills.single-line > * { font-size: 10.5px !important; padding: 6px 7px !important; } }
+    .views-box { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 0 0 12px; background: color-mix(in srgb, var(--card-alt) 60%, var(--card)); }
+    .views-title { font-size: 10.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .views-row { display: flex; gap: 8px; align-items: center; }
+    .views-row .pill-select { flex: 1 1 auto; min-height: 38px; padding: 6px 28px 6px 12px; }
+    .views-hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.4; }
+
+    @media (max-width: 480px) {
+      .filter-pills.single-line .btn-lbl { display: none; }
+      .filter-pills.single-line > * { padding: 6px 8px !important; }
+      .filter-pills.single-line > .pill { padding: 6px 7px !important; font-size: 11px !important; }
+      .filter-pills.single-line > .btn-sm { font-size: 11px !important; padding: 6px 7px !important; }
+      .filter-pills.single-line { gap: 4px; }
+    }
+    @media (max-width: 380px) { .filter-pills.single-line > .pill, .filter-pills.single-line > .btn-sm { padding: 5px 5px !important; font-size: 10px !important; } .filter-pills.single-line > .btn-print-icon { width: 30px; min-width: 30px; } }
+
+    /* ===== Filter bar alignment: equal heights, one visual family, nothing clipped ===== */
+    .filter-pills.single-line, .filter-pills.one-line.single-line { padding: 5px 4px 7px !important; margin: -5px -4px -7px; box-sizing: content-box; gap: 8px; }
+    .filter-pills.single-line > * {
+      height: 38px !important; min-height: 38px !important; box-sizing: border-box; display: inline-flex !important; align-items: center; justify-content: center;
+      line-height: 1 !important; margin: 0 !important; border-radius: 999px !important; padding: 0 16px !important; font-size: 13px !important; font-weight: 700; letter-spacing: 0 !important;
+    }
+    .filter-pills.single-line > .btn-print-icon { width: 38px !important; min-width: 38px; padding: 0 !important; font-size: 16px !important; }
+    .filter-pills.single-line > #btn-open-col-layout, .filter-pills.single-line > #btn-ledger-columns { margin-left: auto !important; }
+    .filter-pills.single-line > #btn-open-col-layout + .btn-print-icon, .filter-pills.single-line > #btn-ledger-columns + .btn-print-icon { margin-left: 0 !important; }
+    .filter-pills.single-line > .pill.active { box-shadow: 0 6px 14px -8px rgba(2,6,23,.6); }
+    .filter-pills.single-line > .btn-red { box-shadow: 0 6px 14px -8px rgba(220,38,38,.7); }
+    .filter-pills.single-line > .hidden { display: none !important; }
+    .filter-pills.single-line > button { gap: 3px; }
+    @media (max-width: 640px) {
+      .filter-pills.single-line > * { height: 34px !important; min-height: 34px !important; padding: 0 11px !important; font-size: 11.5px !important; }
+      .filter-pills.single-line > .btn-print-icon { width: 34px !important; min-width: 34px; padding: 0 !important; font-size: 15px !important; }
+      .filter-pills.single-line { gap: 6px; }
+    }
+    @media (max-width: 480px) {
+      .filter-pills.single-line { gap: 4px; }
+      .filter-pills.single-line > *, .filter-pills.single-line > .pill, .filter-pills.single-line > .btn-sm { height: 32px !important; min-height: 32px !important; padding: 0 8px !important; font-size: 11px !important; }
+      .filter-pills.single-line > .btn-print-icon { width: 32px !important; min-width: 32px; padding: 0 !important; }
+    }
+    @media (max-width: 480px) {
+      .filter-pills.single-line, .filter-pills.one-line.single-line { padding: 5px 0 7px !important; margin: -5px 0 -7px; }
+    }
+    @media (max-width: 430px) {
+      .filter-pills.single-line > .pill[data-short] { font-size: 0 !important; }
+      .filter-pills.single-line > .pill[data-short]::before { content: attr(data-short); font-size: 11px; font-weight: 700; }
+    }
+    @media (max-width: 380px) {
+      .filter-pills.single-line > *, .filter-pills.single-line > .pill, .filter-pills.single-line > .btn-sm { padding: 0 6px !important; font-size: 10px !important; }
+      .filter-pills.single-line > .btn-print-icon { width: 30px !important; min-width: 30px; }
+    }
+
+    /* ===== Filter bar (Stock Register / IN-OUT Ledger / Stock Tracer): one uniform pill family ===== */
+    .filter-pills.fbar { display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; width: 100%; padding: 6px 4px 8px; margin: -6px -4px -8px; box-sizing: content-box; overflow: visible; }
+    .filter-pills.fbar > * {
+      flex: 0 0 auto; height: 42px; min-height: 42px !important; min-width: 108px; box-sizing: border-box; margin: 0 !important;
+      display: inline-flex !important; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; line-height: 1 !important;
+      padding: 0 18px !important; font-size: 14.5px !important; font-weight: 800; letter-spacing: 0 !important; border-radius: 999px !important; border-width: 2px !important;
+    }
+    .filter-pills.fbar > .pill:not(.active), .filter-pills.fbar > .btn-ghost { border-style: solid; border-color: #d6deee; background: var(--card); color: var(--ink); }
+    html[data-theme="dark"] .filter-pills.fbar > .pill:not(.active), html[data-theme="dark"] .filter-pills.fbar > .btn-ghost { border-color: rgba(148,163,184,.32); }
+    .filter-pills.fbar > .pill.active { box-shadow: 0 8px 16px -8px rgba(2,6,23,.65); }
+    .filter-pills.fbar > .hidden { display: none !important; }
+    .filter-pills.fbar > .btn-print-icon { min-width: 42px; width: 42px; padding: 0 !important; font-size: 17px !important; }
+    .filter-pills.fbar > #btn-open-col-layout, .filter-pills.fbar > #btn-ledger-columns, .filter-pills.fbar > #btn-tracker-columns { margin-left: auto !important; }
+    .filter-pills.fbar > .pill-select { flex: 1 1 200px; min-width: 160px; max-width: 340px; padding: 0 34px 0 18px !important; justify-content: flex-start; }
+    .filter-pills.fbar > .btn-red { border-color: #b91c1c !important; }
+    @media (max-width: 720px) {
+      .filter-pills.fbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .filter-pills.fbar > * { min-width: 0; width: 100%; height: 40px; min-height: 40px !important; padding: 0 6px !important; font-size: 13px !important; }
+      .filter-pills.fbar > .btn-print-icon { width: 100%; min-width: 0; font-size: 17px !important; }
+      .filter-pills.fbar > #btn-open-col-layout, .filter-pills.fbar > #btn-ledger-columns, .filter-pills.fbar > #btn-tracker-columns { margin-left: 0 !important; }
+      .filter-pills.fbar > .pill-select { grid-column: span 2; max-width: none; min-width: 0; }
+      .filter-pills.fbar > #btn-tracker-columns { grid-column: span 2; }
+      .filter-pills.fbar:has(#btn-clear-ledger-filters:not(.hidden)) > #btn-ledger-columns { grid-column: span 2; }
+      .filter-pills.fbar > #btn-clear-ledger-filters { grid-column: span 2; }
+    }
+    @media (max-width: 380px) { .filter-pills.fbar > * { font-size: 12px !important; padding: 0 4px !important; } }
+
+    /* ===== Sleek summary tiles and page tabs ===== */
+    .tab-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; padding: 0 6px; margin-left: 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(2,132,199,.13); color: #0369a1; }
+    .nav-tabs .pill.active .tab-count { background: rgba(255,255,255,.25); color: #fff; }
+    .kpi-grid { gap: 8px; margin-bottom: 10px; }
+    .kpi-grid .kpi-card { min-height: 54px !important; padding: 7px 14px !important; border-radius: 16px !important; gap: 11px !important;
+      box-shadow: 0 8px 18px -14px color-mix(in srgb, var(--k) 80%, transparent), inset 0 1px 0 rgba(255,255,255,0.6) !important; }
+    .kpi-ico { width: 34px !important; height: 34px !important; border-radius: 11px !important; box-shadow: 0 5px 10px -6px var(--k), inset 0 1px 0 rgba(255,255,255,0.45) !important; }
+    .kpi-ico svg { width: 17px !important; height: 17px !important; }
+    .kpi-grid .kpi-title { font-size: 9.5px !important; letter-spacing: .09em !important; }
+    .kpi-grid .kpi-val { font-size: 22px !important; }
+    .nav-tabs { gap: 8px; margin-bottom: 10px; }
+    .nav-tabs .pill { height: 40px; min-height: 0 !important; padding: 0 12px !important; border-radius: 999px !important; font-size: 13.5px !important; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; line-height: 1; border-width: 1.5px; box-shadow: none !important; }
+    .nav-tabs .pill.active { box-shadow: 0 8px 16px -9px rgba(29,78,216,.75) !important; }
+    @media (max-width: 430px) {
+      .kpi-grid { gap: 7px; }
+      .kpi-grid .kpi-card { min-height: 46px !important; padding: 6px 10px !important; gap: 8px !important; border-radius: 14px !important; }
+      .kpi-ico { width: 28px !important; height: 28px !important; border-radius: 9px !important; }
+      .kpi-ico svg { width: 15px !important; height: 15px !important; }
+      .kpi-grid .kpi-title { font-size: 8.5px !important; letter-spacing: .06em !important; }
+      .kpi-grid .kpi-val { font-size: 18px !important; }
+      .nav-tabs { gap: 6px; }
+      .nav-tabs .pill { height: 36px; padding: 0 4px !important; font-size: 11.5px !important; letter-spacing: -0.01em; }
+      .tab-count { min-width: 16px; height: 16px; padding: 0 4px; margin-left: 4px; font-size: 9.5px; }
+    }
+
+    /* ===== Filter bar on phones: ONE line, icon-only Columns / Clear / Print ===== */
+    @media (max-width: 720px) {
+      .filter-pills.fbar, .filter-pills.one-line.fbar { display: flex !important; flex-wrap: nowrap !important; gap: 6px; overflow: visible; }
+      .filter-pills.fbar > * { width: auto !important; min-width: 0 !important; height: 38px; min-height: 38px !important; padding: 0 11px !important; font-size: 13px !important; flex: 0 1 auto; }
+      .filter-pills.fbar > .pill { flex: 1 1 auto; }
+      .filter-pills.fbar > .btn-lbl, .filter-pills.fbar .btn-lbl { display: none; }
+      .filter-pills.fbar > .btn-print-icon, .filter-pills.fbar > #btn-open-col-layout, .filter-pills.fbar > #btn-ledger-columns, .filter-pills.fbar > #btn-tracker-columns,
+      .filter-pills.fbar > #btn-clear-ledger { flex: 0 0 38px; width: 38px !important; padding: 0 !important; font-size: 16px !important; }
+      .filter-pills.fbar > #btn-clear-ledger-filters, .filter-pills.fbar > #btn-clear-reg-filters { flex: 0 0 auto; grid-column: auto; padding: 0 10px !important; }
+      .filter-pills.fbar > .pill-select { flex: 1 1 auto; grid-column: auto; min-width: 0 !important; }
+      .filter-pills.fbar > #btn-open-col-layout, .filter-pills.fbar > #btn-ledger-columns, .filter-pills.fbar > #btn-tracker-columns { margin-left: 0 !important; grid-column: auto; }
+    }
+    @media (max-width: 430px) {
+      .filter-pills.fbar > .pill { padding: 0 8px !important; font-size: 12px !important; }
+    }
+    @media (max-width: 350px) {
+      .filter-pills.fbar > .pill[data-short] { font-size: 0 !important; }
+      .filter-pills.fbar > .pill[data-short]::before { content: attr(data-short); font-size: 11.5px; font-weight: 800; }
+      .filter-pills.fbar { gap: 4px; }
+      .filter-pills.fbar > .pill { padding: 0 6px !important; font-size: 11.5px !important; }
+      .filter-pills.fbar > .pill[data-short]::before { font-size: 11.5px; }
+      .filter-pills.fbar > .btn-print-icon, .filter-pills.fbar > #btn-open-col-layout, .filter-pills.fbar > #btn-ledger-columns, .filter-pills.fbar > #btn-tracker-columns, .filter-pills.fbar > #btn-clear-ledger { flex-basis: 34px; width: 34px !important; }
+    }
+
+    @media (max-width: 400px) {
+      .nav-tabs .pill { position: relative; white-space: nowrap !important; overflow: visible !important; }
+      .nav-tabs .pill .tab-count { position: absolute; top: -7px; right: 6px; margin: 0; min-width: 17px; height: 17px; box-shadow: 0 0 0 2px var(--bg, #f1f5f9); background: #0284c7; color: #fff; }
+      .nav-tabs .pill.active .tab-count { background: #0f172a; color: #fff; }
+    }
+    @media (max-width: 340px) { .nav-tabs .pill { font-size: 10px !important; } }
+
+    /* Ledger: no Clear Filters button; the red button is named "Clear Records" */
+    #btn-clear-ledger-filters { display: none !important; }
+    @media (max-width: 720px) {
+      .filter-pills.fbar > #btn-clear-ledger { flex: 0 0 auto; width: auto !important; padding: 0 12px !important; font-size: 12px !important; }
+      .filter-pills.fbar > #btn-clear-ledger .btn-lbl { display: inline !important; }
+      .filter-pills.fbar > #btn-clear-ledger .ico-trash { display: none; }
+    }
+    @media (max-width: 380px) {
+      #view-ledger .fbar > .pill[data-short] { font-size: 0 !important; }
+      #view-ledger .fbar > .pill[data-short]::before { content: attr(data-short); font-size: 12px; font-weight: 800; }
+    }
+
+    /* Ledger date bar: Range, From and To on ONE line (phones) */
+    @media (max-width: 720px) {
+      .ledger-date-filter-bar { flex-wrap: nowrap !important; overflow: visible !important; gap: 6px !important; padding: 7px !important; border-radius: 999px; }
+      .ledger-date-group { flex-wrap: nowrap !important; gap: 5px !important; min-width: 0; }
+      .ledger-date-group:first-child { flex: 0 0 31%; }
+      .ledger-date-group:last-child { flex: 1 1 0; }
+      .ledger-date-label[for="ledger-date-range-select"], .ledger-date-label[for="ledger-date-from"] { display: none; }
+      .ledger-date-label[for="ledger-date-to"] { font-size: 10px; }
+      .ledger-date-select, .ledger-date-input { width: 100% !important; min-width: 0 !important; max-width: none !important; height: 36px; min-height: 36px !important; padding: 0 8px !important; font-size: 12.5px !important; border-radius: 999px !important; flex: 1 1 0; }
+      .ledger-date-input::-webkit-calendar-picker-indicator { display: none; }
+      .ledger-date-select { padding-right: 22px !important; }
+    }
+    @media (max-width: 350px) { .ledger-date-select, .ledger-date-input { font-size: 11.5px !important; padding: 0 5px !important; } }
   </style>
 </head>
 <body>
@@ -1669,7 +2051,7 @@
       <div class="brand-row">
         <span class="hsr-brand-badge">INVENTORY &amp; SERVICE PORTAL</span>
         <h1 style="margin:0;font-size:24px;font-weight:900;letter-spacing:-0.01em;">HSR — Stock Register</h1>
-        <div style="font-size:13px;color:var(--muted);margin-top:3px;">Stock IN / OUT Register • v1.0.2026.12.03.1111.r89</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">Stock IN / OUT Register • v1.0.2027.01.01.2300.r90</div>
       </div>
 
       <form id="login-form">
@@ -1730,34 +2112,47 @@
       </div>
     </header>
 
+    <div id="print-head"></div>
     <main class="container">
       <!-- MAIN WORKSPACE PAGE (Register + Ledger) -->
       <div id="main-workspace-page" class="animate-view">
         <!-- KPI CARDS -->
         <div class="kpi-grid">
           <div class="kpi-card" id="kpi-skus-card">
-            <div class="kpi-title">TOTAL SKUS</div>
-            <div class="kpi-val" id="kpi-skus">0</div>
+            <span class="kpi-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 7.5 12 12l8.5-4.5L12 3Z"/><path d="M3.5 12 12 16.5 20.5 12"/><path d="M3.5 16.5 12 21l8.5-4.5"/></svg></span>
+            <div class="kpi-text">
+              <div class="kpi-title">TOTAL SKUS</div>
+              <div class="kpi-val" id="kpi-skus">0</div>
+            </div>
           </div>
           <div class="kpi-card" id="kpi-good-card">
-            <div class="kpi-title">TOTAL GOOD</div>
-            <div class="kpi-val" style="color:#16a34a;" id="kpi-good">0</div>
+            <span class="kpi-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.3 9.5"/></svg></span>
+            <div class="kpi-text">
+              <div class="kpi-title">TOTAL GOOD</div>
+              <div class="kpi-val" id="kpi-good">0</div>
+            </div>
           </div>
           <div class="kpi-card" id="kpi-defect-card">
-            <div class="kpi-title">TOTAL DEFECT</div>
-            <div class="kpi-val" style="color:#dc2626;" id="kpi-defect">0</div>
+            <span class="kpi-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 2.8 19.5h18.4L12 3.5Z"/><path d="M12 10v4.2"/><path d="M12 17.2h.01"/></svg></span>
+            <div class="kpi-text">
+              <div class="kpi-title">TOTAL DEFECT</div>
+              <div class="kpi-val" id="kpi-defect">0</div>
+            </div>
           </div>
           <div class="kpi-card" id="kpi-repaired-card">
-            <div class="kpi-title">TOTAL REPAIRED</div>
-            <div class="kpi-val" style="color:#b8860b;" id="kpi-repaired">0</div>
+            <span class="kpi-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+            <div class="kpi-text">
+              <div class="kpi-title">TOTAL REPAIRED</div>
+              <div class="kpi-val" id="kpi-repaired">0</div>
+            </div>
           </div>
         </div>
 
         <!-- NAVIGATION TABS -->
         <div class="nav-tabs">
           <button type="button" class="pill active" id="tab-register" data-perm="VIEW_REGISTER">Stock Register</button>
-          <button type="button" class="pill" id="tab-ledger" data-perm="VIEW_LEDGER">IN / OUT Ledger (0)</button>
-          <button type="button" class="pill" id="tab-returnable" data-perm="VIEW_LEDGER">Stock Tracer (0)</button>
+          <button type="button" class="pill" id="tab-ledger" data-perm="VIEW_LEDGER">IN / OUT Ledger <span class="tab-count">0</span></button>
+          <button type="button" class="pill" id="tab-returnable" data-perm="VIEW_LEDGER">Stock Tracer <span class="tab-count">0</span></button>
         </div>
 
         <!-- NO ACCESS FALLBACK -->
@@ -1770,12 +2165,13 @@
         <div id="view-register" class="panel">
           <div class="toolbar">
             <input id="reg-search" class="search-box caps-input" type="text" placeholder="SEARCH ERP PART CODE, DESCRIPTION, SERIAL NO, OR LOCATION..." />
-            <div class="filter-pills">
+            <div class="filter-pills fbar">
               <button type="button" class="pill active" data-reg-stock-filter="ALL">All</button>
               <button type="button" class="pill" data-reg-stock-filter="AVAILABLE">Available</button>
-              <button type="button" class="pill" data-reg-stock-filter="OUT_OF_STOCK">Out of Stock</button>
-              <button type="button" class="btn-ghost btn-sm" id="btn-open-col-layout" title="Add, remove, reorder, or resize Stock Register columns">⊞ Columns</button>
-              <button type="button" class="btn-ghost btn-sm hidden" id="btn-clear-reg-filters">✕ Clear Filters (<span id="reg-filter-count">0</span>)</button>
+              <button type="button" class="pill" data-reg-stock-filter="OUT_OF_STOCK" data-short="Out">Out of Stock</button>
+              <button type="button" class="pill" data-reg-stock-filter="LOW" id="pill-low-stock" data-short="Low">Low Stock</button>
+              <button type="button" class="btn-ghost btn-sm" id="btn-open-col-layout" title="Add, remove, reorder, or resize Stock Register columns">⊞<span class="btn-lbl"> Columns</span></button>
+              <button type="button" class="btn-ghost btn-sm hidden" id="btn-clear-reg-filters"><span>✕<span class="btn-lbl"> Clear Filters</span> (<span id="reg-filter-count">0</span>)</span></button>
             </div>
           </div>
 
@@ -1791,13 +2187,13 @@
         <div id="view-ledger" class="panel hidden">
           <div class="toolbar">
             <input id="ledger-search" class="search-box caps-input" type="text" placeholder="SEARCH ERP PART CODE, SERIAL NO, PARTY, MACHINE SL, ENGINEER, OR DOCKET..." />
-            <div class="filter-pills one-line">
+            <div class="filter-pills fbar">
               <button type="button" class="pill active" data-ledger-type="ALL">All</button>
-              <button type="button" class="pill" data-ledger-type="IN">IN Only</button>
-              <button type="button" class="pill" data-ledger-type="OUT">OUT Only</button>
-              <button type="button" class="btn-ghost btn-sm hidden" id="btn-clear-ledger-filters">✕ Clear Filters (<span id="ledger-filter-count">0</span>)</button>
-              <button type="button" class="btn-red btn-sm" id="btn-clear-ledger" data-perm="DELETE_RECORDS">Clear Log</button>
-              <button type="button" class="btn-ghost btn-sm" id="btn-ledger-columns" title="Configure existing ledger columns">⊞ Columns</button>
+              <button type="button" class="pill" data-ledger-type="IN" data-short="IN">IN Only</button>
+              <button type="button" class="pill" data-ledger-type="OUT" data-short="OUT">OUT Only</button>
+              <button type="button" class="btn-ghost btn-sm hidden" id="btn-clear-ledger-filters"><span>✕<span class="btn-lbl"> Clear Filters</span> (<span id="ledger-filter-count">0</span>)</span></button>
+              <button type="button" class="btn-red btn-sm" id="btn-clear-ledger" data-perm="DELETE_RECORDS" title="Clear all ledger records"><span class="ico-trash">🗑</span><span class="btn-lbl"> Clear Records</span></button>
+              <button type="button" class="btn-ghost btn-sm" id="btn-ledger-columns" title="Configure existing ledger columns">⊞<span class="btn-lbl"> Columns</span></button>
             </div>
           </div>
           <div class="ledger-date-filter-bar" id="ledger-date-filter">
@@ -1852,7 +2248,7 @@
         <div id="view-returnable" class="panel hidden">
           <div class="toolbar">
             <input id="ret-search" class="search-box caps-input" type="text" placeholder="SEARCH ERP PART CODE, WORKFLOW (ENG/SOD/SMC/MTO), SERIAL NO, PARTY, ENGINEER, OR DOCKET..." />
-            <div class="filter-pills one-line">
+            <div class="filter-pills fbar">
               <button type="button" class="pill active" id="ret-filter-all">All</button>
               <select id="ret-filter-select" class="pill-select" aria-label="Tracker filter">
                 <option value="" disabled hidden selected>Open / Pending</option>
@@ -1864,9 +2260,14 @@
                 <option value="SMC">SMC (Service)</option>
                 <option value="MTO">MTO (Stock Req)</option>
               </select>
-              <button type="button" class="btn-ghost btn-sm" id="btn-tracker-columns" title="Configure existing stock tracer columns">⊞ Columns</button>
+              <button type="button" class="btn-ghost btn-sm" id="btn-tracker-columns" title="Configure existing stock tracer columns">⊞<span class="btn-lbl"> Columns</span></button>
             </div>
           </div>
+
+          <details id="ret-holders" class="holders-card">
+            <summary>Who is holding our parts <span class="holders-badge" id="ret-holders-badge">0</span></summary>
+            <div id="ret-holders-body"></div>
+          </details>
 
           <div class="table-wrap">
             <table class="sheet ledger-sheet" id="ret-ledger-table" style="min-width:1790px;">
@@ -1909,13 +2310,115 @@
         <div class="settings-tabs-bar" id="settings-category-tabs" role="tablist" aria-label="Settings Categories">
           <button type="button" class="settings-tab-btn active" data-settings-tab="general" id="stab-general">🎨 General &amp; Backup</button>
           <button type="button" class="settings-tab-btn" data-settings-tab="fields" id="stab-fields">📋 Mandatory Fields</button>
+          <button type="button" class="settings-tab-btn" data-settings-tab="master" id="stab-master">📚 Part Master</button>
           <button type="button" class="settings-tab-btn" data-settings-tab="users" id="stab-users">👥 Users &amp; Passwords</button>
           <button type="button" class="settings-tab-btn" data-settings-tab="alerts" id="stab-alerts">🔔 Push &amp; Auto Mail</button>
           <button type="button" class="settings-tab-btn" data-settings-tab="cloud" id="stab-cloud">☁ Cloud Sync</button>
+          <button type="button" class="settings-tab-btn" data-settings-tab="audit" id="stab-audit">🧾 Audit Trail</button>
+          <button type="button" class="settings-tab-btn" data-settings-tab="logs" id="stab-logs">🐞 Logs &amp; Bug Report</button>
           <button type="button" class="settings-tab-btn" data-settings-tab="about" id="stab-about">ℹ About</button>
         </div>
 
         <div class="settings-stack">
+          <!-- IN / OUT DATE LIMIT (ADMIN ONLY) -->
+          <section class="settings-card hidden" id="io-date-limit-section" data-settings-panel="fields">
+            <div class="settings-card-head">
+              <div>
+                <h3 style="margin:0;font-size:17px;">IN / OUT Date Limit</h3>
+                <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">How far from today a Stock IN / OUT entry may be dated. Applies to every user.</div>
+              </div>
+              <span class="status-badge" style="background:var(--accent-soft);color:var(--accent-ink);" id="io-limit-badge">-3 / +3 DAYS</span>
+            </div>
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="io-limit-back">Days allowed BEFORE today (0 - 365)</label>
+                <input id="io-limit-back" type="number" min="0" max="365" step="1" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="io-limit-forward">Days allowed AFTER today (0 - 365)</label>
+                <input id="io-limit-forward" type="number" min="0" max="365" step="1" />
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn-primary" id="btn-save-io-limit">Save Date Limit</button>
+              <button type="button" class="btn-ghost" id="btn-reset-io-limit">Reset to 3 / 3</button>
+            </div>
+          </section>
+
+          <!-- AUDIT TRAIL (ADMIN ONLY) -->
+          <section class="settings-card hidden" id="audit-section" data-settings-panel="audit">
+            <div class="settings-card-head">
+              <div>
+                <h3 style="margin:0;font-size:17px;">Audit Trail</h3>
+                <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">Every part-data change (ERP / SAP code, description) and every IN / OUT transaction, with who and when. Password, settings and user-account changes are not listed here.</div>
+              </div>
+              <span class="status-badge" style="background:var(--accent-soft);color:var(--accent-ink);" id="audit-count">0</span>
+            </div>
+            <div class="toolbar" style="margin-bottom:10px;">
+              <input id="audit-search" class="search-box" type="text" placeholder="Search code, user, detail..." />
+              <div class="filter-pills one-line">
+                <select id="audit-kind" class="pill-select"><option value="ALL">All activity</option><option value="PART">Part changes</option><option value="TXN">Transactions</option></select>
+                <select id="audit-user" class="pill-select"><option value="">All users</option></select>
+                <button type="button" class="btn-ghost btn-sm" id="btn-audit-export">↓ Export CSV</button>
+              </div>
+            </div>
+            <div class="table-wrap"><table class="sheet" style="min-width:640px;"><thead><tr><th style="width:150px;">TIME</th><th style="width:110px;">TYPE</th><th style="width:110px;">USER</th><th>DETAIL</th></tr></thead><tbody id="audit-tbody"></tbody></table></div>
+            <div style="font-size:12px;color:var(--muted);margin-top:6px;" id="audit-note"></div>
+          </section>
+
+          <!-- LOGS & BUG REPORT (ADMIN ONLY) -->
+          <section class="settings-card hidden" id="logs-section" data-settings-panel="logs">
+            <div class="settings-card-head">
+              <div>
+                <h3 style="margin:0;font-size:17px;">Logs &amp; Bug Report</h3>
+                <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">The app records errors, warnings and key events on this device. Build a bug report to view, copy, download or share.</div>
+              </div>
+              <span class="status-badge" style="background:var(--accent-soft);color:var(--accent-ink);" id="logs-count">0 EVENTS</span>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="logs-note">What went wrong? (optional - added to the report)</label>
+              <textarea id="logs-note" rows="2" placeholder="Example: OUT for part 11300554 did not save after pressing Save"></textarea>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+              <button type="button" class="btn-primary" id="logs-share">Share report</button>
+              <button type="button" class="btn-accent" id="logs-copy">Copy report</button>
+              <button type="button" class="btn-ghost" id="logs-download">Download .txt</button>
+              <button type="button" class="btn-red btn-sm" id="logs-clear">Clear logs</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;" id="logs-filter">
+              <button type="button" class="pill active" data-logs-filter="ALL">All</button>
+              <button type="button" class="pill" data-logs-filter="PROBLEMS">Errors &amp; Warnings</button>
+              <button type="button" class="pill" data-logs-filter="ERROR">Errors only</button>
+            </div>
+            <div id="logs-list" class="logs-list"></div>
+          </section>
+
+          <!-- PART MASTER: ERP / SAP codes with descriptions, used to auto-fill Add Part -->
+          <section class="settings-card hidden" id="part-master-section" data-settings-panel="master">
+            <div class="settings-card-head">
+              <div>
+                <h3 style="margin:0;font-size:17px;">Part Master List</h3>
+                <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">Upload your ERP Part Code, SAP Part Code and Description list. In Add Part, typing an ERP or SAP code fills the description automatically. A new part you type by hand is added to this list for next time.</div>
+              </div>
+              <span class="status-badge" style="background:var(--accent-soft);color:var(--accent-ink);" id="pmaster-count">0 PARTS</span>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="pmaster-file">Upload list (.xlsx or .csv - columns: ERP Part Code, SAP Part Code, Description)</label>
+              <input id="pmaster-file" type="file" accept=".csv,.tsv,.txt,.xlsx" />
+            </div>
+            <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;font-weight:700;margin:4px 0 8px;">
+              <input type="checkbox" id="pmaster-replace" style="width:auto;" /> Replace the description of codes that are already in the list
+            </label>
+            <div id="pmaster-preview" style="font-size:13.5px;margin-bottom:8px;color:var(--muted);">No file selected yet.</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+              <button type="button" class="btn-primary" id="pmaster-apply" disabled>Add to Part Master</button>
+              <button type="button" class="btn-ghost" id="pmaster-export">Download list (CSV)</button>
+              <button type="button" class="btn-red btn-sm" id="pmaster-clear">Clear list</button>
+            </div>
+            <input id="pmaster-search" type="text" class="caps-input" placeholder="SEARCH THE LIST BY ERP / SAP CODE OR DESCRIPTION" />
+            <div id="pmaster-table" class="table-wrap" style="margin-top:10px;max-height:340px;overflow:auto;"></div>
+          </section>
+
           <!-- SECTION A: MANDATORY FIELDS CONFIGURATION (ADMIN ONLY) -->
           <section class="settings-card hidden" id="mandatory-fields-section" data-settings-panel="fields">
             <div class="settings-card-head">
@@ -1937,7 +2440,7 @@
             <div class="settings-card-head">
               <div>
                 <h3 style="margin:0;font-size:17px;">Appearance Theme &amp; Full Backup / Restore</h3>
-                <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">Follow device System Theme automatically and backup/restore all app settings and stock data</div>
+                <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">Follow device System Theme automatically. The backup file holds everything: stock, ledger, users and passwords, Part Master, custom columns, column layouts, mandatory fields, date limit, alerts and cloud settings. Keep it private.</div>
               </div>
               <span class="status-badge st-avail">SYSTEM &amp; DATA</span>
             </div>
@@ -1950,11 +2453,48 @@
                   <option value="dark">Dark Theme</option>
                 </select>
               </div>
+              <div id="backup-last-line" style="grid-column:1/-1;font-size:12.5px;font-weight:700;"></div>
               <div style="display:flex;gap:10px;flex-wrap:wrap;" id="backup-restore-btns">
-                <button type="button" class="btn-green" id="btn-backup-all">↓ Backup All Settings &amp; Data</button>
+                <button type="button" class="btn-green" id="btn-backup-all">↓ Backup Complete App Configuration</button>
                 <button type="button" class="btn-purple" id="btn-restore-trigger">↑ Restore From Backup</button>
                 <input type="file" id="restore-file-input" accept=".json,application/json" class="hidden" />
               </div>
+            </div>
+          </section>
+
+          <!-- MONTHLY REPORT (ADMIN ONLY) -->
+          <section class="settings-card" id="monthly-report-section" data-settings-panel="general">
+            <div class="settings-card-head">
+              <div>
+                <h3 style="margin:0;font-size:17px;">Monthly Report (Excel)</h3>
+                <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">IN / OUT totals per part for a month, top movers, low stock, and dead stock (no movement for 90 days).</div>
+              </div>
+              <span class="status-badge" style="background:var(--accent-soft);color:var(--accent-ink);">REPORT</span>
+            </div>
+            <div class="grid-2" style="align-items:end;">
+              <div class="field-group" style="margin-bottom:0;">
+                <label class="field-label" for="mr-month">Month</label>
+                <input id="mr-month" type="month" />
+              </div>
+              <div><button type="button" class="btn-green" id="btn-monthly-report">↓ Download Monthly Report</button></div>
+            </div>
+          </section>
+
+          <!-- AUTO-LOCK (ADMIN ONLY) -->
+          <section class="settings-card" id="autolock-section" data-settings-panel="general">
+            <div class="settings-card-head">
+              <div>
+                <h3 style="margin:0;font-size:17px;">Auto-Lock (Idle Logout)</h3>
+                <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">Log every user out after this many idle minutes, so an unattended laptop or phone does not stay open. 0 = off.</div>
+              </div>
+              <span class="status-badge" style="background:var(--accent-soft);color:var(--accent-ink);" id="autolock-badge">OFF</span>
+            </div>
+            <div class="grid-2" style="align-items:end;">
+              <div class="field-group" style="margin-bottom:0;">
+                <label class="field-label" for="autolock-min">Idle minutes (0 - 720)</label>
+                <input id="autolock-min" type="number" min="0" max="720" step="1" />
+              </div>
+              <div><button type="button" class="btn-primary" id="btn-save-autolock">Save Auto-Lock</button></div>
             </div>
           </section>
 
@@ -2084,7 +2624,7 @@
             <div class="settings-card-head">
               <div>
                 <h3 style="margin:0;font-size:17px;">Daily Stock &amp; Ledger Email Report + Admin Push Alerts</h3>
-                <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">Configure sender email, up to 4 recipient emails, report time and content. Daily mail runs from the server even when HSR is closed; Android push alerts are separate.</div>
+                <div style="font-size:13.5px;color:var(--muted);margin-top:2px;">Configure sender email, up to 20 recipient emails, report time and content. Daily mail runs from the server even when HSR is closed; Android push alerts are separate.</div>
               </div>
               <span class="status-badge" style="background:var(--accent-soft);color:var(--accent-ink);">ADMIN ALERTS &amp; MAIL</span>
             </div>
@@ -2103,26 +2643,13 @@
               </div>
             </div>
 
-            <div class="grid-2">
-              <div class="field-group">
-                <label class="field-label" for="cfg-mail-to-1">To Email ID 1 (Primary) <span class="req-star">*</span></label>
-                <input id="cfg-mail-to-1" type="email" placeholder="admin1@company.com" />
+            <div class="field-group mail-to-block">
+              <div class="mail-to-head">
+                <label class="field-label" for="cfg-mail-to-1" style="margin:0">To Email IDs (recipients) <span class="req-star">*</span></label>
+                <span class="mail-to-count" id="mail-to-count">1 / 20</span>
               </div>
-              <div class="field-group">
-                <label class="field-label" for="cfg-mail-to-2">To Email ID 2 (Optional)</label>
-                <input id="cfg-mail-to-2" type="email" placeholder="admin2@company.com" />
-              </div>
-            </div>
-
-            <div class="grid-2">
-              <div class="field-group">
-                <label class="field-label" for="cfg-mail-to-3">To Email ID 3 (Optional)</label>
-                <input id="cfg-mail-to-3" type="email" placeholder="manager@company.com" />
-              </div>
-              <div class="field-group">
-                <label class="field-label" for="cfg-mail-to-4">To Email ID 4 (Optional)</label>
-                <input id="cfg-mail-to-4" type="email" placeholder="accounts@company.com" />
-              </div>
+              <div id="cfg-mail-to-list" class="mail-to-list"></div>
+              <button type="button" id="btn-add-mail-to" class="mail-to-add">+ Add another recipient</button>
             </div>
 
             <div class="grid-2">
@@ -2164,6 +2691,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
               <button type="button" class="btn-green" id="btn-export-7pm-excel-now">↓ Download Excel Report Now</button>
               <button type="button" class="btn-accent" id="btn-send-test-report-now">✉ Send Report Email Now</button>
               <span id="email-report-status-msg" style="font-size:12.5px;color:var(--muted);"></span>
+              <div id="mail-last-status" style="flex-basis:100%;font-size:12.5px;line-height:1.5;margin-top:6px;"></div>
             </div>
           </section>
 
@@ -2222,16 +2750,20 @@ Find the updated chennai stock report of {{DATE}}</textarea>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">App Version</div>
-                <div class="about-kv-val" id="about-app-version">1.0.2026.12.03.1111.r89</div>
+                <div class="about-kv-val" id="about-app-version">1.0.2027.01.01.2300.r90</div>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">Build Number</div>
-                <div class="about-kv-val" id="about-build-number">89</div>
+                <div class="about-kv-val" id="about-build-number">90</div>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">Package ID</div>
                 <div class="about-kv-val">com.hsr.stockregister</div>
               </div>
+            </div>
+            <div class="about-credit">
+              <div class="about-credit-label">Designed and Developed By</div>
+              <div class="about-credit-name">Hemakumar V</div>
             </div>
           </section>
         </div>
@@ -2283,6 +2815,15 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">
         Add or remove custom columns, show/hide columns, adjust width (px), and reorder columns. Use <strong>Save</strong> for active view or <strong>Save as Default</strong> to set default layout.
       </p>
+      <div class="views-box">
+        <div class="views-title">Saved filter views</div>
+        <div class="views-row">
+          <select id="reg-views" class="pill-select" title="Apply a saved view" aria-label="Saved filter views"><option value="">★ Choose a saved view</option></select>
+          <button type="button" class="btn-accent btn-sm" id="btn-save-view" title="Save the current search, filters and sort as a view">＋ Save current</button>
+          <button type="button" class="btn-ghost btn-sm hidden" id="btn-del-view" title="Delete the selected view">🗑</button>
+        </div>
+        <div class="views-hint">Set a search / filter / sort on the register, then save it here. Views are private to your login on this device.</div>
+      </div>
       <div style="display:flex;gap:8px;margin-bottom:10px;">
         <input id="new-col-name-input" class="caps-input" type="text" placeholder="NEW COLUMN NAME (E.G. RACK NO / MAKE)" />
         <button type="button" class="btn-accent btn-sm" id="btn-add-custom-col" style="white-space:nowrap;">+ Add Column</button>
@@ -2488,7 +3029,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
             <input id="io-qty" type="number" min="1" step="1" value="1" required />
           </div>
           <div class="field-group">
-            <label class="field-label" for="io-date">IN / OUT Date (±3 Days Only) <span class="req-star">*</span></label>
+            <label class="field-label" for="io-date" id="io-date-label">IN / OUT Date (±3 Days Only) <span class="req-star">*</span></label>
             <input id="io-date" type="date" required />
           </div>
         </div>
@@ -2573,6 +3114,8 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           <label class="field-label" for="pm-sap">SAP Part Code <span class="req-star">*</span></label>
           <input id="pm-sap" class="caps-input" type="text" placeholder="MANDATORY FOR A NEW PART" />
         </div>
+        <div id="pm-suggest" class="pm-suggest hidden"></div>
+        <div id="pm-master-hint" class="hidden" style="font-size:12.5px;font-weight:700;margin:-4px 0 10px;"></div>
         <details id="pm-history-wrap" class="hidden" style="margin-bottom:10px;">
           <summary style="cursor:pointer;font-weight:800;font-size:13px;">Change history (code / SAP / description)</summary>
           <div id="pm-history"></div>
@@ -2630,6 +3173,10 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         <div class="field-group">
           <label class="field-label" for="pm-docket">Docket Details <span class="req-star">*</span></label>
           <input id="pm-docket" class="caps-input" type="text" placeholder="DOCKET / CHALLAN / COURIER / INVOICE REFERENCE" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="pm-minqty">Minimum stock alert (optional)</label>
+          <input id="pm-minqty" type="number" min="0" step="1" placeholder="0 = no alert. Alert when Good + Repaired is below this number" />
         </div>
         <div class="field-group">
           <label class="field-label" for="pm-remarks">Remarks</label>
@@ -2702,6 +3249,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       <div class="notif-drawer-body" id="notif-drawer-list"></div>
       <div class="notif-drawer-foot">
         <span id="notif-bg-status">Background &amp; Closed-App Alert Sync: Active</span>
+        <button type="button" class="btn-green btn-sm" id="btn-enable-push" style="min-height:30px;padding:4px 10px;font-size:11.5px;">Enable closed-app alerts</button>
         <button type="button" class="btn-accent btn-sm" id="btn-notif-go-ledger" style="min-height:30px;padding:4px 10px;font-size:11.5px;">Open Ledger →</button>
       </div>
     </div>
@@ -2714,7 +3262,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
     (function () {
       const APP_META = {
         name: "HSR",
-        version: "1.0.2026.12.05.r90",
+        version: "1.0.2027.01.01.2300.r90",
         buildNumber: "90",
         packageId: "com.hsr.stockregister"
       };
@@ -2743,16 +3291,40 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           const now = Date.now();
           if (!safeSet._warnAt || now - safeSet._warnAt > 60000) {
             safeSet._warnAt = now;
+            hsrLog("ERROR", "Storage", "Device storage is full or blocked while saving " + key);
             try { showToast("Device storage is full or blocked - recent changes may not be saved. Export a backup now."); } catch (e2) {}
           }
         }
       }
+
+      /* ---------- App log: errors, warnings and key events (viewable / shareable in Settings > Logs & Bug Report) ---------- */
+      const HSR_APP_VERSION = "1.0.2027.01.01.2300.r90";
+      const HSR_LOG_KEY = "HSR_APP_LOG_V1";
+      const HSR_LOG_MAX = 400;
+      function hsrLogRead() {
+        try { const r = window.localStorage.getItem(HSR_LOG_KEY); const a = r ? JSON.parse(r) : []; return Array.isArray(a) ? a : []; } catch (e) { return []; }
+      }
+      function hsrLog(level, ev, detail) {
+        let u = "";
+        try { u = (uiState && uiState.currentUser) || ""; } catch (e) { u = ""; }
+        try {
+          const list = hsrLogRead();
+          list.push({ t: new Date().toISOString(), lv: level, ev: String(ev || "").slice(0, 80), d: String(detail == null ? "" : detail).slice(0, 500), u });
+          window.localStorage.setItem(HSR_LOG_KEY, JSON.stringify(list.slice(-HSR_LOG_MAX)));
+        } catch (e) {}
+      }
+      function hsrLogToast(msg) {
+        const bad = /fail|error|could not|cannot|can't|denied|blocked|invalid|wrong|refused|mandatory|already|must be|not allowed|no .*permission|unable/i.test(String(msg));
+        hsrLog(bad ? "WARN" : "INFO", "Message", msg);
+      }
+      hsrLog("INFO", "App started", "v" + HSR_APP_VERSION + " | " + String(navigator.userAgent || "").slice(0, 160));
 
       // Global safety net: a single unexpected error must never leave the app half-broken without telling the user.
       (function installErrorGuards() {
         const logErr = (kind, err) => {
           try {
             const msg = String((err && (err.stack || err.message)) || err || "").slice(0, 400);
+            hsrLog("ERROR", kind, msg);
             const raw = window.localStorage ? window.localStorage.getItem("HSR_ERROR_LOG") : null;
             const list = raw ? JSON.parse(raw) : [];
             list.push({ t: new Date().toISOString(), kind, msg });
@@ -3039,6 +3611,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
 
       function normalizeDb(raw) {
         const base = raw && typeof raw === "object" ? raw : {};
+        const partMaster = cleanPartMaster(base.partMaster);
         const customColumns = Array.isArray(base.customColumns)
           ? base.customColumns
               .filter((c) => c && c.id && c.label)
@@ -3063,6 +3636,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
                 code: String(it.code || "").toUpperCase(),
                 sapCode: String(it.sapCode || "").toUpperCase(),
                 history: Array.isArray(it.history) ? it.history.slice(-30) : [],
+                minQty: Math.max(0, Math.floor(Number(it.minQty)) || 0),
                 description: String(it.description || "").toUpperCase(),
                 good: Number.isFinite(Number(it.good)) ? Number(it.good) : 0,
                 defect: Number.isFinite(Number(it.defect)) ? Number(it.defect) : 0,
@@ -3116,12 +3690,12 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         const emailReport = {
           fromEmail: String(rawMailCfg.fromEmail || "").trim(),
           appPassword: String(rawMailCfg.appPassword || "").trim(),
-          toEmails: [
-            String(rawToList[0] || rawMailCfg.toEmail1 || "").trim(),
-            String(rawToList[1] || rawMailCfg.toEmail2 || "").trim(),
-            String(rawToList[2] || rawMailCfg.toEmail3 || "").trim(),
-            String(rawToList[3] || rawMailCfg.toEmail4 || "").trim()
-          ],
+          toEmails: (() => {
+            const all = rawToList.concat([rawMailCfg.toEmail1, rawMailCfg.toEmail2, rawMailCfg.toEmail3, rawMailCfg.toEmail4])
+              .map((e) => String(e || "").trim()).filter(Boolean);
+            const uniq = Array.from(new Set(all)).slice(0, 20);
+            return uniq.length ? uniq : [""];
+          })(),
           subject: String(rawMailCfg.subject || "HSR stock report"),
           body: String(rawMailCfg.body || defaultMailBody),
           webhookUrl: String(rawMailCfg.webhookUrl || "").trim(),
@@ -3136,6 +3710,10 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         }, 100);
         const rgpCounter = Math.max(maxExistingRgp, Number.isFinite(Number(base.rgpCounter)) ? Number(base.rgpCounter) : 100);
         const mandatoryFields = Object.assign(defaultMandatoryFields(), base.mandatoryFields || {});
+        const clampDays = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.min(365, Math.max(0, n)) : d; };
+        const autoLockMinutes = (() => { const m = Math.floor(Number(base.autoLockMinutes)) || 0; return m > 0 && m <= 720 ? m : 0; })();
+        const dataVerifyWhitelist = Array.from(new Set((Array.isArray(base.dataVerifyWhitelist) ? base.dataVerifyWhitelist : []).map((x) => String(x || "").trim().toUpperCase()).filter((x) => /^(SAP|ERP)\|/.test(x))));
+        const ioDateLimit = { back: clampDays(base.ioDateLimit && base.ioDateLimit.back, 3), forward: clampDays(base.ioDateLimit && base.ioDateLimit.forward, 3) };
         const registerColumns = normalizeRegisterColumns(base.registerColumns || loadRegisterColumns(), customColumns);
         try {
           if (!safeGet("HSR_SERIAL_UNTICK_V1")) {
@@ -3152,7 +3730,11 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           cloud,
           emailReport,
           mandatoryFields,
+          ioDateLimit,
+          dataVerifyWhitelist,
+          autoLockMinutes,
           customColumns,
+          partMaster,
           registerColumns,
           tableColumnLayouts: (base.tableColumnLayouts && typeof base.tableColumnLayouts === "object") ? base.tableColumnLayouts : {},
           updatedAt: Number.isFinite(Number(base.updatedAt)) ? Number(base.updatedAt) : 0
@@ -3275,7 +3857,24 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         delete out.partEquivalences; // cross-reference table removed; supersession lives in the IN/OUT ledger only
         out.rgpCounter = Math.max(Number(remote.rgpCounter) || 100, Number(local.rgpCounter) || 100);
         // Settings: local value wins only if changed on this device
-        ["mandatoryFields", "customColumns", "registerColumns"].forEach((k) => { if (J(local[k]) !== J(base[k])) out[k] = clone(local[k]); });
+        // Part Master list: merge by code pair so two devices adding parts never overwrite each other
+        {
+          const pk = (e) => (e.erp || "") + "|" + (e.sap || "");
+          const bMap = new Map((base.partMaster || []).map((e) => [pk(e), e]));
+          const lMap = new Map((local.partMaster || []).map((e) => [pk(e), e]));
+          const merged = new Map();
+          (remote.partMaster || []).forEach((e) => { if (!(bMap.has(pk(e)) && !lMap.has(pk(e)))) merged.set(pk(e), clone(e)); });
+          lMap.forEach((e, k) => { if (!bMap.has(k) || J(bMap.get(k)) !== J(e)) merged.set(k, clone(e)); });
+          out.partMaster = Array.from(merged.values());
+        }
+        {
+          const bW = new Set((base.dataVerifyWhitelist || [])), lW = new Set((local.dataVerifyWhitelist || []));
+          const res = new Set(remote.dataVerifyWhitelist || []);
+          lW.forEach((k) => { if (!bW.has(k)) res.add(k); });
+          bW.forEach((k) => { if (!lW.has(k)) res.delete(k); });
+          out.dataVerifyWhitelist = Array.from(res);
+        }
+        ["mandatoryFields", "ioDateLimit", "autoLockMinutes", "customColumns", "registerColumns"].forEach((k) => { if (J(local[k]) !== J(base[k])) out[k] = clone(local[k]); });
         const er = Object.assign({}, remote.emailReport);
         Object.keys(local.emailReport || {}).forEach((k) => { if (k !== "adminFcmTokens" && J(local.emailReport[k]) !== J((base.emailReport || {})[k])) er[k] = local.emailReport[k]; });
         er.adminFcmTokens = Array.from(new Set([...(remote.emailReport && remote.emailReport.adminFcmTokens || []), ...(local.emailReport && local.emailReport.adminFcmTokens || [])])).slice(-10);
@@ -4038,6 +4637,86 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       }
       registerBackgroundNotificationWorker();
 
+      /* ---- Closed-app push (installed web app): subscribe this device so the server can alert it ---- */
+      const HSR_VAPID_PUBLIC = "BEKOoi_G8J3sUo598uITRjSD-cRs7Z7bbnzA1QqXj-WKGWeoL6k6yhYOzYHAEYwCN5ZKgVD9C9ZSCXh-od362_w";
+      const HSR_PUSH_NODE = "hsr_push_subs";
+      function hsrB64uToU8(b64) {
+        const pad = "=".repeat((4 - (b64.length % 4)) % 4);
+        const raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+        return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+      }
+      async function hsrSha256Hex(text) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32);
+      }
+      function setPushStatus(text) {
+        const el = document.getElementById("notif-bg-status");
+        if (el) el.textContent = text;
+      }
+      function pushEligibleUser() {
+        const u = getCurrentUserObj();
+        if (!u) return false;
+        if (db.emailReport && db.emailReport.adminPushEnabled === false) return false;
+        return u.username === "ADMIN" || Boolean(u.perms && (u.perms.ADMIN_SETTINGS || u.perms.RECEIVE_NOTIFICATIONS));
+      }
+      async function registerWebPush(userGesture) {
+        try {
+          if (window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform()) return false; // APK uses its own FCM path
+          if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+            if (userGesture) setPushStatus("This browser cannot receive closed-app alerts. Use Chrome and install the app.");
+            return false;
+          }
+          if (!db.cloud || db.cloud.mode !== "REST" || !db.cloud.url) {
+            if (userGesture) setPushStatus("Turn on Cloud sync first - alerts are sent from the cloud.");
+            return false;
+          }
+          if (!pushEligibleUser()) {
+            if (userGesture) setPushStatus("This login does not receive stock alerts (needs Admin or Receive Notifications permission).");
+            return false;
+          }
+          let perm = Notification.permission;
+          if (perm === "default" && userGesture) perm = await Notification.requestPermission();
+          if (perm !== "granted") {
+            if (userGesture || perm === "denied") setPushStatus(perm === "denied" ? "Notifications are blocked - allow them in Android Settings > Apps > this app > Notifications." : "Tap 'Enable closed-app alerts' and choose Allow.");
+            return false;
+          }
+          const reg = await Promise.race([
+            navigator.serviceWorker.ready,
+            new Promise((_, rej) => setTimeout(() => rej(new Error("service worker not ready")), 8000))
+          ]);
+          let sub = await reg.pushManager.getSubscription();
+          if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: hsrB64uToU8(HSR_VAPID_PUBLIC) });
+          const j = sub.toJSON();
+          const id = await hsrSha256Hex(j.endpoint);
+          const u = new URL(db.cloud.url, window.location.href);
+          u.pathname = u.pathname.replace(/[^\/]*$/, "") + HSR_PUSH_NODE + "/" + id + ".json";
+          const headers = await firebaseAuthHeaders({ "Content-Type": "application/json" });
+          const res = await fetch(await firebaseAuthUrl(u.toString()), {
+            method: "PUT", headers,
+            body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys, user: uiState.currentUser || "", ts: Date.now() })
+          });
+          if (!res.ok) throw new Error("cloud refused (" + res.status + ") - add the hsr_push_subs rule in Firebase");
+          safeSet("HSR_WEBPUSH_OK", String(Date.now()));
+          setPushStatus("Closed-app alerts: ON for this device");
+          if (userGesture) showToast("Closed-app alerts enabled on this device");
+          return true;
+        } catch (e) {
+          if (userGesture) { setPushStatus("Could not enable alerts: " + ((e && e.message) || e)); showToast("Could not enable closed-app alerts"); }
+          return false;
+        }
+      }
+      document.addEventListener("click", (ev) => {
+        const t = ev.target && ev.target.closest ? ev.target.closest("#btn-enable-push") : null;
+        if (t) registerWebPush(true);
+      });
+      // quietly (re)register after login when permission was already given
+      setInterval(() => {
+        if (uiState.currentUser && uiState._pushUser !== uiState.currentUser) {
+          uiState._pushUser = uiState.currentUser;
+          setTimeout(() => registerWebPush(false), 2000);
+        }
+      }, 3000);
+
       /* Unified Closed-App & Background Cloud Ledger Delta Check (works whether app just opened, woke from closed state, or is on login screen) */
       async function checkClosedAppAndBackgroundAlerts(forcePull = true) {
         if (!db.cloud || db.cloud.mode !== "REST" || !db.cloud.url) return;
@@ -4235,7 +4914,54 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         return `${dd}-${mm}-${yyyy}`;
       }
 
+      /* Recipient list: add one by one, up to 20 */
+      const MAIL_TO_MAX = 20;
+      function readMailToList() {
+        const out = [];
+        document.querySelectorAll("#cfg-mail-to-list .mail-to-input").forEach((i) => {
+          const v = i.value.trim();
+          if (v && !out.some((x) => x.toLowerCase() === v.toLowerCase())) out.push(v);
+        });
+        return out.slice(0, MAIL_TO_MAX);
+      }
+      function updateMailToCount() {
+        const n = document.querySelectorAll("#cfg-mail-to-list .mail-to-row").length;
+        const c = document.getElementById("mail-to-count"); if (c) c.textContent = n + " / " + MAIL_TO_MAX;
+        const b = document.getElementById("btn-add-mail-to");
+        if (b) { b.disabled = n >= MAIL_TO_MAX; b.textContent = n >= MAIL_TO_MAX ? "Maximum 20 recipients reached" : "+ Add another recipient"; }
+        document.querySelectorAll("#cfg-mail-to-list .mail-to-rm").forEach((x) => { x.style.visibility = n <= 1 ? "hidden" : "visible"; });
+      }
+      function addMailToRow(value, focus) {
+        const list = document.getElementById("cfg-mail-to-list"); if (!list) return null;
+        if (list.querySelectorAll(".mail-to-row").length >= MAIL_TO_MAX) { showToast("Maximum " + MAIL_TO_MAX + " recipients"); return null; }
+        const row = document.createElement("div"); row.className = "mail-to-row";
+        const no = document.createElement("span"); no.className = "mail-to-no";
+        const inp = document.createElement("input"); inp.type = "email"; inp.className = "mail-to-input"; inp.placeholder = "name@company.com"; inp.value = value || "";
+        inp.autocomplete = "off"; inp.setAttribute("inputmode", "email");
+        const rm = document.createElement("button"); rm.type = "button"; rm.className = "mail-to-rm"; rm.title = "Remove this recipient"; rm.textContent = "\u2715";
+        rm.addEventListener("click", () => { row.remove(); renumberMailTo(); });
+        row.appendChild(no); row.appendChild(inp); row.appendChild(rm); list.appendChild(row);
+        renumberMailTo();
+        if (focus) inp.focus();
+        return inp;
+      }
+      function renumberMailTo() {
+        document.querySelectorAll("#cfg-mail-to-list .mail-to-row").forEach((r, i) => {
+          r.querySelector(".mail-to-no").textContent = i + 1;
+          const inp = r.querySelector(".mail-to-input"); inp.id = i === 0 ? "cfg-mail-to-1" : "cfg-mail-to-" + (i + 1);
+        });
+        updateMailToCount();
+      }
+      function renderMailToRows(list) {
+        const box = document.getElementById("cfg-mail-to-list"); if (!box) return;
+        box.innerHTML = "";
+        const items = (Array.isArray(list) ? list : []).map((e) => String(e || "").trim()).filter(Boolean).slice(0, MAIL_TO_MAX);
+        (items.length ? items : [""]).forEach((e) => addMailToRow(e, false));
+      }
+      (function () { const b = document.getElementById("btn-add-mail-to"); if (b) b.addEventListener("click", () => addMailToRow("", true)); })();
+
       function populateEmailReportSettingsForm() {
+        setTimeout(renderMailLastStatus, 0);
         const cfg = db.emailReport || {};
         const setVal = (id, v) => {
           const el = document.getElementById(id);
@@ -4244,10 +4970,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         setVal("cfg-mail-from", cfg.fromEmail);
         setVal("cfg-mail-app-pw", cfg.appPassword);
         const toList = Array.isArray(cfg.toEmails) ? cfg.toEmails : [];
-        setVal("cfg-mail-to-1", toList[0] || "");
-        setVal("cfg-mail-to-2", toList[1] || "");
-        setVal("cfg-mail-to-3", toList[2] || "");
-        setVal("cfg-mail-to-4", toList[3] || "");
+        renderMailToRows(toList);
         setVal("cfg-mail-subject", cfg.subject || "HSR stock report");
         setVal("cfg-mail-webhook", cfg.webhookUrl || "");
         setVal("cfg-mail-time", cfg.reportTime || "19:00");
@@ -4263,11 +4986,17 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         const cfg = db.emailReport || {};
         const subject = (cfg.subject || "HSR stock report").trim() || "HSR stock report";
         const rawBody = cfg.body || "Hi Dear,\n\nFind the updated chennai stock report of {{DATE}}";
-        const bodyText = rawBody.replace(/\{\{DATE\}\}/gi, dateStr);
+        const lowItems = (db.items || []).filter(isLowStock);
+        const lowText = lowItems.length
+          ? "\n\nLOW STOCK ALERT (" + lowItems.length + " part" + (lowItems.length === 1 ? "" : "s") + " below minimum):\n" +
+            lowItems.slice(0, 25).map((x) => "- " + (x.code || x.sapCode) + (x.sapCode ? " / SAP " + x.sapCode : "") + " : " + ((Number(x.good) || 0) + (Number(x.repaired) || 0)) + " available, minimum " + x.minQty).join("\n") +
+            (lowItems.length > 25 ? "\n...and " + (lowItems.length - 25) + " more" : "")
+          : "";
+        const bodyText = rawBody.replace(/\{\{DATE\}\}/gi, dateStr) + lowText;
         const toEmails = (Array.isArray(cfg.toEmails) ? cfg.toEmails : [])
           .map((e) => String(e || "").trim())
           .filter((e) => e.includes("@"))
-          .slice(0, 4);
+          .slice(0, 20);
 
         const stockRows = (db.items || []).map((it, idx) => {
           const good = Number(it.good) || 0;
@@ -4429,7 +5158,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           return parts.join("");
         };
 
-        const allSheets = [
+        const allSheets = payload.customSheets ? payload.customSheets : [
           { key: "stockRows", name: "Stock Register", rows: payload.stockRows },
           { key: "ledgerRows", name: "IN OUT Ledger", rows: payload.ledgerRows },
           { key: "trackerRows", name: "Stock Tracer", rows: payload.trackerRows }
@@ -4844,6 +5573,28 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       // (which includes the mail password) to it would just write that data into the database.
       function isDatabaseEndpointUrl(u) { return /firebasedatabase\.app|firebaseio\.com|\.json(\?|$)/i.test(String(u || "")); }
 
+      function setMailLast(ok, manual, msg) {
+        try { safeSet("HSR_MAIL_LAST", JSON.stringify({ ts: Date.now(), ok, manual, msg: String(msg || "").slice(0, 160) })); } catch (e) {}
+        hsrLog(ok ? "INFO" : "WARN", "Report e-mail " + (ok ? "sent" : "FAILED"), (manual ? "manual: " : "auto: ") + msg);
+        renderMailLastStatus();
+      }
+      function renderMailLastStatus() {
+        const el = document.getElementById("mail-last-status"); if (!el) return;
+        const cfg = db.emailReport || {};
+        const now = new Date();
+        const todayStr = formatReportDateDDMMYYYY(now);
+        const rt = String(cfg.reportTime || "19:00").split(":");
+        const dueMin = (parseInt(rt[0], 10) || 0) * 60 + (parseInt(rt[1], 10) || 0);
+        const pastDue = now.getHours() * 60 + now.getMinutes() >= dueMin + 60;
+        let last = null; try { last = JSON.parse(safeGet("HSR_MAIL_LAST") || "null"); } catch (e) {}
+        const lines = [];
+        if (cfg.lastSentDate) lines.push("<b>Daily auto report on record:</b> " + escapeHtml(cfg.lastSentDate) + (cfg.lastSentDate === todayStr ? " ✔ today's report is recorded" : ""));
+        else lines.push("<b>Daily auto report on record:</b> none yet");
+        if (cfg.lastSentDate !== todayStr && pastDue) lines.push('<span style="color:#b45309;font-weight:800;">⚠ Today\'s report (due ' + escapeHtml(cfg.reportTime || "19:00") + ') is not recorded as sent. Check the Apps Script Triggers / Executions pages.</span>');
+        if (last && last.ts) lines.push("<b>Last send from this app:</b> " + new Date(last.ts).toLocaleString() + " — " + (last.ok ? '<span style="color:#15803d;font-weight:800;">✔ ' : '<span style="color:#dc2626;font-weight:800;">✕ ') + (last.manual ? "manual, " : "auto, ") + escapeHtml(last.msg) + "</span>");
+        lines.push('<span style="color:var(--muted);">The automatic daily mail is sent by your Google Apps Script trigger; this panel shows only what this app has on record.</span>');
+        el.innerHTML = lines.join("<br>");
+      }
       async function sendDailyExcelReportEmail(isManual = false) {
         const dateStr = formatReportDateDDMMYYYY(new Date());
         const payload = buildExcelReportPayload(dateStr);
@@ -4890,6 +5641,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             // Only the scheduled send marks today as done (a manual send must not block the automatic one).
             // persistDb(true) syncs it, so a second device does not send the same report again.
             if (!isManual) { db.emailReport.lastSentDate = dateStr; persistDb(true); }
+            setMailLast(true, isManual, "Sent to " + payload.toEmails.length + " recipient(s)");
             if (statusEl) {
               statusEl.style.color = "var(--success, #16a34a)";
               statusEl.textContent = `${isManual ? "Report" : "Auto report"} sent (${dateStr} ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}) to ${payload.toEmails.join(", ")}`;
@@ -4897,6 +5649,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             if (isManual) showToast("Stock & Ledger Excel report emailed!");
             return true;
           } catch (err) {
+            setMailLast(false, isManual, err && err.message ? err.message : "connection error");
             if (isManual) {
               // Fallback to native Android Share / Mail intent with generated Excel file
               await shareOrDownloadExcelFallback(payload, excelData, true);
@@ -4959,12 +5712,9 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           if (!currentUserIsAdmin()) return showToast("Only Admin accounts can modify mail settings");
           const fromEmail = document.getElementById("cfg-mail-from").value.trim();
           const appPassword = document.getElementById("cfg-mail-app-pw").value.trim();
-          const toEmails = [
-            document.getElementById("cfg-mail-to-1").value.trim(),
-            document.getElementById("cfg-mail-to-2").value.trim(),
-            document.getElementById("cfg-mail-to-3").value.trim(),
-            document.getElementById("cfg-mail-to-4").value.trim()
-          ].slice(0, 4);
+          const toEmails = readMailToList();
+          const badTo = toEmails.find((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+          if (badTo) return showToast("Check this recipient e-mail: " + badTo);
           const subject = document.getElementById("cfg-mail-subject").value.trim() || "HSR stock report";
           const body = document.getElementById("cfg-mail-body").value || "Hi Dear,\n\nFind the updated chennai stock report of {{DATE}}";
           const webhookUrl = document.getElementById("cfg-mail-webhook").value.trim();
@@ -5009,12 +5759,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const statusEl = document.getElementById("email-report-status-msg");
         const fromEmail = (document.getElementById("cfg-mail-from")?.value || (db.emailReport && db.emailReport.fromEmail) || "").trim();
         const appPassword = (document.getElementById("cfg-mail-app-pw")?.value || (db.emailReport && db.emailReport.appPassword) || "").replace(/\s+/g, "");
-        const toEmails = [
-          document.getElementById("cfg-mail-to-1")?.value.trim(),
-          document.getElementById("cfg-mail-to-2")?.value.trim(),
-          document.getElementById("cfg-mail-to-3")?.value.trim(),
-          document.getElementById("cfg-mail-to-4")?.value.trim()
-        ].filter((e) => e && e.includes("@"));
+        const toEmails = readMailToList().filter((e) => e.includes("@"));
 
         if (!fromEmail || !fromEmail.includes("@")) {
           showToast("Enter a valid From Email ID (Sender) first");
@@ -5104,6 +5849,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       }
 
       function showToast(msg) {
+        try { hsrLogToast(msg); } catch (e) {}
         const el = document.getElementById("toast");
         el.textContent = msg;
         el.classList.add("hidden");
@@ -5193,6 +5939,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const panelId = panel.id || "";
         if (cloudOnly) return pKey === "cloud";
         if (panelId === "mandatory-fields-section") return isAdmin;
+        if (panelId === "part-master-section") return isAdmin;
+        if (panelId === "io-date-limit-section" || panelId === "logs-section" || panelId === "autolock-section" || panelId === "monthly-report-section" || panelId === "audit-section") return isAdmin;
         if (panelId === "theme-backup-section") return true;
         if (panelId === "user-management-section") return isAdmin;
         if (panelId === "admin-password-section") return true;
@@ -5208,9 +5956,12 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         if (cloudOnly) return ["cloud"];
         const tabs = ["general"];
         if (isAdmin) tabs.push("fields");
+        if (isAdmin) tabs.push("master");
         tabs.push("users");
         if (isAdmin) tabs.push("alerts");
         if (isAdmin || hasPerm("CLOUD_CONFIG")) tabs.push("cloud");
+        if (isAdmin) tabs.push("audit");
+        if (isAdmin) tabs.push("logs");
         tabs.push("about");
         return tabs;
       }
@@ -5230,6 +5981,11 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           const shouldShow = (pKey === chosen) && isSettingsPanelPermitted(panel);
           panel.classList.toggle("hidden", !shouldShow);
         });
+        if (chosen === "general") { renderAutoLockPanel(); renderBackupLastLine(); const mm = document.getElementById("mr-month"); if (mm && !mm.value) mm.value = formatDateInput(new Date()).slice(0, 7); }
+        if (chosen === "master") renderPartMasterPanel();
+        if (chosen === "fields") renderIoDateLimitPanel();
+        if (chosen === "logs") renderLogsPanel();
+        if (chosen === "audit") renderAuditPanel();
         if (pushHistory && chosen !== prevSettingsTab && window.history && window.history.pushState) {
           try {
             window.history.pushState({ hsrSentinel: true, hsrTab: "settings", settingsTab: chosen }, "", "#settings-" + chosen);
@@ -5455,9 +6211,68 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         syncAuthScreen();
         ensureBackSentinel();
         showToast("Welcome, " + found.username);
+        resetIdleTimer();
+        maybeRemindBackup();
+        renderViewsSelect("");
       }
 
+      /* ---------- Typed confirmation for destructive actions ---------- */
+      function typedConfirm(message, word) {
+        const r = window.prompt(message + "\n\nType " + word + " to confirm:", "");
+        if (r === null) return false;
+        if (String(r).trim().toUpperCase() === word) return true;
+        showToast("Cancelled: you did not type " + word);
+        return false;
+      }
+
+      /* ---------- Low stock ---------- */
+      function isLowStock(it) {
+        const min = Math.floor(Number(it && it.minQty)) || 0;
+        if (min <= 0) return false;
+        return ((Number(it.good) || 0) + (Number(it.repaired) || 0)) < min;
+      }
+
+      /* ---------- Backup reminder ---------- */
+      const LAST_BACKUP_KEY = "HSR_LAST_BACKUP_TS";
+      function markBackupDone() { safeSet(LAST_BACKUP_KEY, String(Date.now())); renderBackupLastLine(); }
+      function renderBackupLastLine() {
+        const el = document.getElementById("backup-last-line"); if (!el) return;
+        const ts = Number(safeGet(LAST_BACKUP_KEY)) || 0;
+        if (!ts) { el.textContent = "No backup downloaded from this device yet."; el.style.color = "#b45309"; return; }
+        const days = Math.floor((Date.now() - ts) / 86400000);
+        el.textContent = "Last backup from this device: " + new Date(ts).toLocaleString() + (days >= 1 ? " (" + days + " day" + (days === 1 ? "" : "s") + " ago)" : " (today)");
+        el.style.color = days >= 7 ? "#b45309" : "var(--muted)";
+      }
+      function maybeRemindBackup() {
+        try {
+          if (!currentUserIsAdmin()) return;
+          const ts = Number(safeGet(LAST_BACKUP_KEY)) || 0;
+          const days = ts ? Math.floor((Date.now() - ts) / 86400000) : 999;
+          const today = new Date().toDateString();
+          if (days < 7 || safeGet("HSR_BACKUP_REMIND_DAY") === today) return;
+          safeSet("HSR_BACKUP_REMIND_DAY", today);
+          setTimeout(() => showToast(ts ? "Backup reminder: last backup was " + days + " days ago. Settings → General → Backup." : "Backup reminder: no backup downloaded yet. Settings → General → Backup."), 2500);
+        } catch (e) {}
+      }
+
+      /* ---------- Auto-lock after idle ---------- */
+      let hsrIdleTimer = null;
+      function getAutoLockMinutes() { const m = Math.floor(Number(db && db.autoLockMinutes)) || 0; return m > 0 && m <= 720 ? m : 0; }
+      function resetIdleTimer() {
+        if (hsrIdleTimer) { clearTimeout(hsrIdleTimer); hsrIdleTimer = null; }
+        const m = getAutoLockMinutes();
+        if (!m || !uiState.currentUser) return;
+        hsrIdleTimer = setTimeout(() => {
+          if (!uiState.currentUser) return;
+          hsrLog("INFO", "Auto-lock", "logged out after " + m + " min idle");
+          performLogout();
+          showToast("Logged out after " + m + " minutes of inactivity");
+        }, m * 60000);
+      }
+      ["pointerdown", "keydown", "touchstart", "wheel"].forEach((ev) => window.addEventListener(ev, () => { if (hsrIdleTimer || getAutoLockMinutes()) resetIdleTimer(); }, { passive: true, capture: true }));
+
       function performLogout() {
+        if (hsrIdleTimer) { clearTimeout(hsrIdleTimer); hsrIdleTimer = null; }
         uiState.currentUser = null;
         uiState._layoutUser = null;
         uiState.activeRegColumnsOverride = null;
@@ -5491,6 +6306,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           "Enter your login password / PIN to reset stock items and ledger logs.",
           () => {
             if (!confirm("Reset stock items and ledger to default sample data?")) return;
+            if (!typedConfirm("This replaces ALL stock items and the whole ledger with sample data.", "RESET")) return;
             db.items = createDefaultItems();
             db.ledger = [];
             persistDb(true);
@@ -5917,6 +6733,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           list = list.filter((it) => ((Number(it.good) || 0) + (Number(it.defect) || 0) + (Number(it.repaired) || 0)) > 0);
         } else if (uiState.regStockFilter === "OUT_OF_STOCK") {
           list = list.filter((it) => ((Number(it.good) || 0) + (Number(it.defect) || 0) + (Number(it.repaired) || 0)) <= 0);
+        } else if (uiState.regStockFilter === "LOW") {
+          list = list.filter(isLowStock);
         }
         if (uiState.searchQuery) {
           const q = uiState.searchQuery;
@@ -5993,10 +6811,10 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         document.getElementById("kpi-defect").textContent = totalDefect;
         const totalRepaired = db.items.reduce((s, x) => s + (Number(x.repaired) || 0), 0);
         document.getElementById("kpi-repaired").textContent = totalRepaired;
-        document.getElementById("tab-ledger").textContent = "IN / OUT Ledger (" + db.ledger.length + ")";
+        document.getElementById("tab-ledger").innerHTML = 'IN / OUT Ledger <span class="tab-count">' + db.ledger.length + "</span>";
         const retCount = db.ledger.filter((r) => isTrackableLedgerEntry(r)).length;
         const tabRetBtn = document.getElementById("tab-returnable");
-        if (tabRetBtn) tabRetBtn.textContent = "Stock Tracer (" + retCount + ")";
+        if (tabRetBtn) tabRetBtn.innerHTML = 'Stock Tracer <span class="tab-count">' + retCount + "</span>";
       }
 
       function updateColumnHeaderBadges() {
@@ -6185,6 +7003,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
 
         const rows = getFilteredSortedItems();
         updateColumnHeaderBadges();
+        { const lp = document.getElementById("pill-low-stock"); if (lp) { const n = db.items.filter(isLowStock).length; lp.textContent = "Low Stock" + (n ? " (" + n + ")" : ""); lp.setAttribute("data-short", "Low" + (n ? " (" + n + ")" : "")); lp.classList.toggle("has-low", n > 0); } }
 
         if (!rows.length) {
           tbody.innerHTML = `<tr><td colspan="${visibleCols.length}" style="text-align:center;padding:24px;color:var(--muted);font-size:15px;">No matching parts found</td></tr>`;
@@ -6201,7 +7020,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           const snHtml = snList.length
             ? snList.map((sn) => '<span class="sn-chip">SN:' + escapeHtml(sn) + '</span>').join("")
             : '<span class="sn-chip">SN:AVAIL</span>';
-          const statusMetaHtml = hasDedicatedStatusCol ? "" : `<div class="code-meta-row"><span class="status-badge ${stClass}">${stText}</span></div>`;
+          const lowBadge = isLowStock(it) ? `<span class="status-badge st-low" title="Good + Repaired is below the minimum of ${Number(it.minQty)}">LOW STOCK</span>` : "";
+          const statusMetaHtml = hasDedicatedStatusCol ? (lowBadge ? `<div class="code-meta-row">${lowBadge}</div>` : "") : `<div class="code-meta-row"><span class="status-badge ${stClass}">${stText}</span>${lowBadge}</div>`;
           const snMetaHtml = hasDedicatedSerialCol ? "" : `<div class="code-meta-row">${snHtml}</div>`;
 
           const cellsHtml = visibleCols.map((colCfg) => {
@@ -6232,7 +7052,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
               case "total":
                 return `<td class="num-cell">${(Number(it.good) || 0) + (Number(it.defect) || 0) + (Number(it.repaired) || 0)}</td>`;
               case "status":
-                return `<td style="text-align:center;"><span class="status-badge ${stClass}">${stText}</span></td>`;
+                return `<td style="text-align:center;"><span class="status-badge ${stClass}">${stText}</span>${lowBadge}</td>`;
               case "location":
                 return `<td class="loc-cell">${escapeHtml(it.location || "-")}</td>`;
               case "actions":
@@ -6664,8 +7484,10 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         document.getElementById("io-part-desc-banner").textContent = item.description;
 
         const today = new Date();
-        const minD = new Date(today); minD.setDate(today.getDate() - 3);
-        const maxD = new Date(today); maxD.setDate(today.getDate() + 3);
+        const lim = getIoDateLimit();
+        const minD = new Date(today); minD.setDate(today.getDate() - lim.back);
+        const maxD = new Date(today); maxD.setDate(today.getDate() + lim.forward);
+        updateIoDateLabel();
         const dateInp = document.getElementById("io-date");
         dateInp.min = formatDateInput(minD);
         dateInp.max = formatDateInput(maxD);
@@ -7283,7 +8105,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const minD = document.getElementById("io-date").min;
         const maxD = document.getElementById("io-date").max;
         if (!chosenDate || chosenDate < minD || chosenDate > maxD) {
-          showToast("Date must be within Today +/- 3 days");
+          { const l = getIoDateLimit(); showToast("Date must be within " + l.back + " day(s) before and " + l.forward + " day(s) after today"); }
           return;
         }
 
@@ -7624,6 +8446,528 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         applyCapsToInputs();
       }
 
+
+
+      /* =================== IN / OUT DATE LIMIT =================== */
+      function getIoDateLimit() {
+        const l = (db && db.ioDateLimit) || {};
+        const f = (v) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.min(365, Math.max(0, n)) : 3; };
+        return { back: f(l.back), forward: f(l.forward) };
+      }
+      function updateIoDateLabel() {
+        const el = document.getElementById("io-date-label");
+        const l = getIoDateLimit();
+        if (el) el.innerHTML = "IN / OUT Date (-" + l.back + " / +" + l.forward + " days from today) <span class=\"req-star\">*</span>";
+      }
+      function renderAutoLockPanel() {
+        const i = document.getElementById("autolock-min"), b = document.getElementById("autolock-badge"); if (!i) return;
+        const m = getAutoLockMinutes(); i.value = m; if (b) b.textContent = m ? m + " MIN" : "OFF";
+      }
+      document.getElementById("btn-save-autolock").addEventListener("click", () => {
+        if (!currentUserIsAdmin()) return showToast("Only Admin can change auto-lock");
+        const m = parseInt(document.getElementById("autolock-min").value, 10);
+        if (!Number.isFinite(m) || m < 0 || m > 720) return showToast("Enter whole minutes between 0 and 720");
+        db.autoLockMinutes = m; persistDb(true); renderAutoLockPanel(); resetIdleTimer();
+        hsrLog("INFO", "Auto-lock changed", m ? m + " minutes" : "off");
+        showToast(m ? "Auto-lock set to " + m + " minute(s)" : "Auto-lock turned off");
+      });
+      function renderIoDateLimitPanel() {
+        const l = getIoDateLimit();
+        const b = document.getElementById("io-limit-back"), f = document.getElementById("io-limit-forward"), bd = document.getElementById("io-limit-badge");
+        if (b) b.value = l.back;
+        if (f) f.value = l.forward;
+        if (bd) bd.textContent = "-" + l.back + " / +" + l.forward + " DAYS";
+      }
+      document.getElementById("btn-save-io-limit").addEventListener("click", () => {
+        if (!currentUserIsAdmin()) return showToast("Only Admin can change the date limit");
+        const rb = document.getElementById("io-limit-back").value, rf = document.getElementById("io-limit-forward").value;
+        const b = parseInt(rb, 10), f = parseInt(rf, 10);
+        if (!Number.isFinite(b) || !Number.isFinite(f) || b < 0 || f < 0 || b > 365 || f > 365) return showToast("Enter whole days between 0 and 365");
+        const old = getIoDateLimit();
+        db.ioDateLimit = { back: b, forward: f };
+        persistDb(true);
+        hsrLog("INFO", "Date limit changed", "was -" + old.back + "/+" + old.forward + ", now -" + b + "/+" + f + " days");
+        renderIoDateLimitPanel();
+        showToast("IN / OUT date limit saved: " + b + " day(s) back, " + f + " day(s) ahead");
+      });
+      document.getElementById("btn-reset-io-limit").addEventListener("click", () => {
+        if (!currentUserIsAdmin()) return;
+        db.ioDateLimit = { back: 3, forward: 3 };
+        persistDb(true); renderIoDateLimitPanel(); showToast("Date limit reset to 3 / 3 days");
+      });
+
+      /* =================== SAVED FILTER VIEWS (per user, this device) =================== */
+      function viewsKey() { return "HSR_REG_VIEWS_V1_" + String(uiState.currentUser || "").toUpperCase(); }
+      function readViews() { try { const v = JSON.parse(safeGet(viewsKey()) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+      function writeViews(v) { safeSet(viewsKey(), JSON.stringify(v.slice(0, 30))); }
+      function renderViewsSelect(selectedName) {
+        const sel = document.getElementById("reg-views"); if (!sel) return;
+        const views = readViews();
+        sel.innerHTML = '<option value="">★ ' + (views.length ? "Choose a saved view (" + views.length + ")" : "No saved views yet") + "</option>" + views.map((v, i) => '<option value="' + i + '">' + escapeHtml(v.name) + "</option>").join("");
+        const idx = selectedName ? views.findIndex((v) => v.name === selectedName) : -1;
+        sel.value = idx >= 0 ? String(idx) : "";
+        document.getElementById("btn-del-view").classList.toggle("hidden", idx < 0);
+      }
+      document.getElementById("btn-save-view").addEventListener("click", () => {
+        const f = uiState.regColFilters || {};
+        const hasFilter = uiState.searchQuery || uiState.regStockFilter !== "ALL" || Object.keys(f).some((k) => Array.isArray(f[k])) || uiState.regSortCol;
+        if (!hasFilter) return showToast("Set a search, filter or sort first, then save it as a view");
+        const name = String(window.prompt("Name this view (for example: Defect only, Location R7):", "") || "").trim().slice(0, 40);
+        if (!name) return;
+        const views = readViews();
+        const view = { name, q: uiState.searchQuery || "", stock: uiState.regStockFilter || "ALL", cols: JSON.parse(JSON.stringify(f)), sortCol: uiState.regSortCol || null, sortDir: uiState.regSortDir || "asc" };
+        const at = views.findIndex((v) => v.name.toLowerCase() === name.toLowerCase());
+        if (at >= 0) views[at] = view; else views.push(view);
+        writeViews(views); renderViewsSelect(name); showToast("View saved: " + name);
+      });
+      document.getElementById("reg-views").addEventListener("change", (e) => {
+        const v = readViews()[Number(e.target.value)];
+        if (e.target.value === "" || !v) { document.getElementById("btn-del-view").classList.add("hidden"); return; }
+        uiState.searchQuery = v.q || ""; uiState.regStockFilter = v.stock || "ALL";
+        uiState.regColFilters = JSON.parse(JSON.stringify(v.cols || {}));
+        uiState.regSortCol = v.sortCol || null; uiState.regSortDir = v.sortDir || "asc";
+        const box = document.getElementById("reg-search"); if (box) box.value = uiState.searchQuery;
+        document.querySelectorAll("[data-reg-stock-filter]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-reg-stock-filter") === uiState.regStockFilter));
+        document.getElementById("btn-del-view").classList.remove("hidden");
+        document.getElementById("col-layout-modal").classList.add("hidden");
+        renderRegisterTable();
+        showToast("View applied: " + v.name);
+      });
+      document.getElementById("btn-del-view").addEventListener("click", () => {
+        const sel = document.getElementById("reg-views"); const views = readViews(); const v = views[Number(sel.value)];
+        if (!v || !confirm('Delete the saved view "' + v.name + '"?')) return;
+        views.splice(Number(sel.value), 1); writeViews(views); renderViewsSelect(""); showToast("View deleted");
+      });
+
+      /* =================== PRINT =================== */
+      function printCurrentView(viewId, title) {
+        const head = document.getElementById("print-head");
+        const filters = [];
+        if (viewId === "view-register") { if (uiState.searchQuery) filters.push('search "' + uiState.searchQuery + '"'); if (uiState.regStockFilter !== "ALL") filters.push(uiState.regStockFilter.replace(/_/g, " ").toLowerCase()); }
+        head.innerHTML = "<strong>HSR — " + escapeHtml(title) + "</strong><span>" + escapeHtml(new Date().toLocaleString()) + " · " + escapeHtml(uiState.currentUser || "") + (filters.length ? " · filtered: " + escapeHtml(filters.join(", ")) : "") + "</span>";
+        document.body.setAttribute("data-printing", viewId);
+        const done = () => { document.body.removeAttribute("data-printing"); window.removeEventListener("afterprint", done); };
+        window.addEventListener("afterprint", done);
+        setTimeout(() => { try { window.print(); } catch (e) { done(); } if (!("onafterprint" in window)) setTimeout(done, 1500); }, 120);
+      }
+
+      /* =================== STOCK TRACER: who is holding our parts =================== */
+      const RET_OVERDUE_DAYS = 30;
+      function renderRetHolders() {
+        const body = document.getElementById("ret-holders-body"); if (!body) return;
+        const pending = (db.ledger || []).filter((r) => isTrackableLedgerEntry(r) && r.returnStatus === "PENDING");
+        const map = new Map();
+        pending.forEach((r) => {
+          const name = String(r.partyName || r.engineer || "UNKNOWN").trim().toUpperCase() || "UNKNOWN";
+          let h = map.get(name); if (!h) { h = { name, cat: r.partyCategory || "", n: 0, qty: 0, oldest: Infinity, codes: new Map() }; map.set(name, h); }
+          const ts = ledgerTs(r) || Date.parse(String(r.date || "")) || 0;
+          h.n++; h.qty += Number(r.qty) || 0; if (ts && ts < h.oldest) h.oldest = ts;
+          const c = String(r.sent_part_code || r.code || "").toUpperCase(); if (c) h.codes.set(c, (h.codes.get(c) || 0) + (Number(r.qty) || 0));
+        });
+        const list = Array.from(map.values()).map((h) => Object.assign(h, { days: h.oldest === Infinity ? 0 : Math.max(0, Math.floor((Date.now() - h.oldest) / 86400000)) })).sort((a, b) => b.days - a.days);
+        const overdue = list.filter((h) => h.days >= RET_OVERDUE_DAYS).length;
+        const badge = document.getElementById("ret-holders-badge");
+        if (badge) { badge.textContent = list.length + (overdue ? " · " + overdue + " overdue" : ""); badge.classList.toggle("bad", overdue > 0); }
+        body.innerHTML = list.length
+          ? '<table class="holders-table"><thead><tr><th>HOLDER</th><th>PARTS</th><th>QTY</th><th>OLDEST</th><th>ITEMS</th></tr></thead><tbody>' + list.map((h) => {
+              const cls = h.days >= RET_OVERDUE_DAYS ? "over" : h.days >= 15 ? "warn" : "";
+              const codes = Array.from(h.codes.entries()).slice(0, 3).map(([c, q]) => escapeHtml(c) + " ×" + q).join(", ") + (h.codes.size > 3 ? " +" + (h.codes.size - 3) : "");
+              return '<tr class="holder-row" data-holder="' + escapeAttr(h.name) + '" title="Show this holder\'s entries below"><td><b>' + escapeHtml(h.name) + '</b>' + (h.cat ? '<div class="holder-cat">' + escapeHtml(h.cat) + "</div>" : "") + "</td><td>" + h.n + "</td><td>" + h.qty + '</td><td class="' + cls + '">' + h.days + " day" + (h.days === 1 ? "" : "s") + (cls === "over" ? " ⚠" : "") + "</td><td>" + codes + "</td></tr>";
+            }).join("") + "</tbody></table><div class=\"holders-note\">Open / pending returnable items only. Red = held " + RET_OVERDUE_DAYS + "+ days, amber = 15+ days. Tap a holder to filter the list below.</div>"
+          : '<div class="holders-note" style="padding:10px 2px;">Nothing is pending return right now.</div>';
+      }
+      document.getElementById("ret-holders-body").addEventListener("click", (e) => {
+        const row = e.target.closest("[data-holder]"); if (!row) return;
+        const name = row.getAttribute("data-holder");
+        const box = document.getElementById("ret-search"); if (box) box.value = name;
+        uiState.retQuery = name.toUpperCase();
+        renderReturnableLedgerTable();
+        const tbl = document.getElementById("ret-ledger-table"); if (tbl) tbl.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      /* =================== AUDIT TRAIL =================== */
+      function buildAuditEntries() {
+        const out = [];
+        const label = { code: "ERP Part Code", sapCode: "SAP Part Code", description: "Description" };
+        (db.items || []).forEach((it) => {
+          (Array.isArray(it.history) ? it.history : []).forEach((h) => {
+            out.push({ ts: Number(h.ts) || 0, kind: "PART", user: String(h.user || ""), code: it.code || it.sapCode || "", detail: (label[h.field] || h.field) + " changed on " + (it.code || it.sapCode || "part") + ": \u201c" + (h.old || "-") + "\u201d \u2192 \u201c" + (h.new || "-") + "\u201d" + (h.source ? " (" + h.source + ")" : "") });
+          });
+        });
+        (db.ledger || []).forEach((r) => {
+          const ts = ledgerTs(r) || 0;
+          out.push({ ts, kind: "TXN", user: String(r.user || ""), code: r.code || "", when: ts ? "" : (r.date || "") + " " + (r.time || ""),
+            detail: r.type + " " + (Number(r.qty) || 0) + " \u00d7 " + (r.bucket || "GOOD") + " \u2014 " + (r.code || "") + (r.partyName ? " \u2014 " + r.partyName : "") + (r.workflowRef ? " [" + r.workflowRef + "]" : "") + (r.date ? " (dated " + r.date + ")" : "") });
+        });
+        return out.sort((a, b) => b.ts - a.ts);
+      }
+      function filteredAudit() {
+        const kind = document.getElementById("audit-kind").value, user = document.getElementById("audit-user").value, q = String(document.getElementById("audit-search").value || "").trim().toUpperCase();
+        return buildAuditEntries().filter((e) => (kind === "ALL" || e.kind === kind) && (!user || e.user.toUpperCase() === user.toUpperCase()) && (!q || (e.detail + " " + e.user + " " + e.code).toUpperCase().includes(q)));
+      }
+      function renderAuditPanel() {
+        const all = buildAuditEntries();
+        const sel = document.getElementById("audit-user"), cur = sel.value;
+        const users = Array.from(new Set(all.map((e) => e.user).filter(Boolean))).sort();
+        sel.innerHTML = '<option value="">All users</option>' + users.map((u) => '<option value="' + escapeAttr(u) + '">' + escapeHtml(u) + "</option>").join("");
+        sel.value = users.includes(cur) ? cur : "";
+        const list = filteredAudit();
+        document.getElementById("audit-count").textContent = list.length + " ENTRIES";
+        const shown = list.slice(0, 300);
+        document.getElementById("audit-tbody").innerHTML = shown.length
+          ? shown.map((e) => '<tr><td style="font-size:12.5px;">' + escapeHtml(e.ts ? new Date(e.ts).toLocaleString() : (e.when || "-")) + '</td><td><span class="status-badge ' + (e.kind === "PART" ? "st-returnable" : "st-avail") + '">' + (e.kind === "PART" ? "PART CHANGE" : "TRANSACTION") + "</span></td><td><b>" + escapeHtml(e.user || "-") + '</b></td><td style="font-size:12.5px;">' + escapeHtml(e.detail) + "</td></tr>").join("")
+          : '<tr><td colspan="4" style="text-align:center;padding:22px;color:var(--muted);">No activity found</td></tr>';
+        document.getElementById("audit-note").textContent = list.length > 300 ? "Showing the newest 300 of " + list.length + ". Export CSV for the full list." : "";
+      }
+      ["audit-search", "audit-kind", "audit-user"].forEach((id) => document.getElementById(id).addEventListener(id === "audit-search" ? "input" : "change", renderAuditPanel));
+      document.getElementById("btn-audit-export").addEventListener("click", async () => {
+        if (!currentUserIsAdmin()) return;
+        const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+        const rows = filteredAudit();
+        const csv = "\ufeff" + ["Time,Type,User,Detail"].concat(rows.map((e) => [q(e.ts ? new Date(e.ts).toLocaleString() : e.when), q(e.kind === "PART" ? "PART CHANGE" : "TRANSACTION"), q(e.user), q(e.detail)].join(","))).join("\r\n");
+        const d = new Date();
+        await saveOrShareExportFile({ fileName: "HSR_Audit_Trail_" + formatDateInput(d) + ".csv", mimeType: "text/csv", textData: csv });
+      });
+
+      /* =================== MONTHLY REPORT =================== */
+      document.getElementById("btn-monthly-report").addEventListener("click", async () => {
+        if (!currentUserIsAdmin()) return showToast("Only Admin can create the monthly report");
+        const ym = String(document.getElementById("mr-month").value || "");
+        if (!/^\d{4}-\d{2}$/.test(ym)) return showToast("Choose a month first");
+        const itemById = new Map(db.items.map((x) => [x.id, x]));
+        const month = (db.ledger || []).filter((r) => String(r.date || "").slice(0, 7) === ym);
+        const per = new Map();
+        month.forEach((r) => {
+          const key = r.itemId && itemById.has(r.itemId) ? r.itemId : "C|" + (r.code || "");
+          let m = per.get(key); if (!m) { const it = itemById.get(r.itemId) || {}; m = { "ERP Part Code": it.code || r.code || "", "SAP Part Code": it.sapCode || "", "Description": it.description || r.description || "", "IN Qty": 0, "OUT Qty": 0, "Net": 0, "Transactions": 0, "Current Stock": it.id ? (Number(it.good) || 0) + (Number(it.defect) || 0) + (Number(it.repaired) || 0) : "" }; per.set(key, m); }
+          const q = Number(r.qty) || 0; if (r.type === "IN") m["IN Qty"] += q; else if (r.type === "OUT") m["OUT Qty"] += q; m["Transactions"]++;
+        });
+        const movement = Array.from(per.values()).map((m) => Object.assign(m, { Net: m["IN Qty"] - m["OUT Qty"] })).sort((a, b) => (b["IN Qty"] + b["OUT Qty"]) - (a["IN Qty"] + a["OUT Qty"]));
+        const totalIn = movement.reduce((t, m) => t + m["IN Qty"], 0), totalOut = movement.reduce((t, m) => t + m["OUT Qty"], 0);
+        const lastMove = new Map();
+        (db.ledger || []).forEach((r) => { const d = String(r.date || ""); if (r.itemId && d && d > (lastMove.get(r.itemId) || "")) lastMove.set(r.itemId, d); });
+        const cutoff = formatDateInput(new Date(Date.now() - 90 * 86400000));
+        const dead = db.items.filter((it) => ((Number(it.good) || 0) + (Number(it.defect) || 0) + (Number(it.repaired) || 0)) > 0 && (lastMove.get(it.id) || "") < cutoff)
+          .map((it) => ({ "ERP Part Code": it.code, "SAP Part Code": it.sapCode || "", "Description": it.description, "Stock": (Number(it.good) || 0) + (Number(it.defect) || 0) + (Number(it.repaired) || 0), "Location": it.location || "", "Last Movement": lastMove.get(it.id) || "Never recorded" }));
+        const low = db.items.filter(isLowStock).map((it) => ({ "ERP Part Code": it.code, "SAP Part Code": it.sapCode || "", "Description": it.description, "Good + Repaired": (Number(it.good) || 0) + (Number(it.repaired) || 0), "Minimum": it.minQty, "Shortfall": it.minQty - ((Number(it.good) || 0) + (Number(it.repaired) || 0)) }));
+        const summary = [
+          { Metric: "Month", Value: ym }, { Metric: "Generated", Value: new Date().toLocaleString() }, { Metric: "Generated by", Value: uiState.currentUser || "" },
+          { Metric: "Transactions in month", Value: month.length }, { Metric: "Total IN qty", Value: totalIn }, { Metric: "Total OUT qty", Value: totalOut },
+          { Metric: "Parts with movement", Value: movement.length }, { Metric: "Parts in register", Value: db.items.length },
+          { Metric: "Low-stock parts (now)", Value: low.length }, { Metric: "Dead stock parts (90 days, now)", Value: dead.length }
+        ];
+        try {
+          const book = generateExcelWorkbookBase64({ customSheets: [
+            { key: "s", name: "Summary", rows: summary }, { key: "m", name: "Movement by Part", rows: movement },
+            { key: "t", name: "Top Movers", rows: movement.slice(0, 15) }, { key: "l", name: "Low Stock", rows: low }, { key: "d", name: "Dead Stock 90d", rows: dead } ] });
+          await saveOrShareExportFile({ fileName: "HSR_Monthly_Report_" + ym + ".xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", base64Data: book.base64, rawBytes: book.bytes });
+          hsrLog("INFO", "Monthly report", ym + " | " + month.length + " txns");
+        } catch (err) { hsrLog("ERROR", "Monthly report failed", err && err.message); showToast("Could not create the report: " + (err && err.message ? err.message : "error")); }
+      });
+
+      /* =================== LOGS & BUG REPORT =================== */
+      function buildBugReport() {
+        const logs = hsrLogRead();
+        const lim = getIoDateLimit();
+        const note = String((document.getElementById("logs-note") || {}).value || "").trim();
+        let host = "";
+        try { host = db.cloud && db.cloud.url ? new URL(db.cloud.url).host : ""; } catch (e) {}
+        let dbKb = 0;
+        try { dbKb = Math.round(String(window.localStorage.getItem(STORAGE_KEY) || "").length / 1024); } catch (e) {}
+        const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ? "installed app" : "browser tab";
+        const loc = (iso) => { const d = new Date(iso); if (isNaN(d)) return iso; const z = (n) => String(n).padStart(2, "0"); return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds()); };
+        const fmt = (e) => loc(e.t) + "  " + e.lv.padEnd(5) + " " + (e.u ? "[" + e.u + "] " : "") + e.ev + (e.d ? ": " + e.d : "");
+        const problems = logs.filter((e) => e.lv !== "INFO");
+        const L = [];
+        L.push("HSR BUG REPORT");
+        L.push("Generated: " + new Date().toString());
+        L.push("");
+        if (note) { L.push("PROBLEM DESCRIPTION"); L.push(note); L.push(""); }
+        L.push("APP & DEVICE");
+        L.push("App version : " + HSR_APP_VERSION);
+        L.push("Running as  : " + standalone);
+        L.push("User        : " + (uiState.currentUser || "-") + (currentUserIsAdmin() ? " (admin)" : ""));
+        L.push("Device      : " + String(navigator.userAgent || ""));
+        L.push("Screen      : " + screen.width + "x" + screen.height + " @" + (window.devicePixelRatio || 1) + "x, window " + innerWidth + "x" + innerHeight);
+        L.push("Language/TZ : " + (navigator.language || "-") + " / " + (Intl.DateTimeFormat().resolvedOptions().timeZone || "-"));
+        L.push("Online      : " + (navigator.onLine ? "yes" : "no"));
+        L.push("Cloud sync  : " + ((db.cloud && db.cloud.mode) || "LOCAL") + (host ? " (" + host + ")" : ""));
+        L.push("Notifications: " + (("Notification" in window) ? Notification.permission : "unsupported"));
+        L.push("");
+        L.push("DATA SUMMARY");
+        L.push("Parts " + db.items.length + " | Ledger entries " + db.ledger.length + " | Users " + db.users.length + " | Part Master " + (db.partMaster || []).length + " | Saved data " + dbKb + " KB");
+        L.push("IN/OUT date limit: -" + lim.back + " / +" + lim.forward + " days");
+        L.push("");
+        L.push("ERRORS & WARNINGS (" + problems.length + ")");
+        L.push(problems.length ? problems.slice(-60).map(fmt).join("\n") : "None recorded.");
+        L.push("");
+        L.push("RECENT ACTIVITY (last " + Math.min(logs.length, 150) + " events)");
+        L.push(logs.slice(-150).map(fmt).join("\n") || "No events.");
+        L.push("");
+        L.push("(Passwords, PINs and cloud keys are never included in this report.)");
+        return L.join("\n");
+      }
+      function renderLogsPanel() {
+        const logs = hsrLogRead();
+        const f = uiState.logsFilter || "ALL";
+        const cnt = document.getElementById("logs-count");
+        const errs = logs.filter((e) => e.lv === "ERROR").length, warns = logs.filter((e) => e.lv === "WARN").length;
+        if (cnt) cnt.textContent = logs.length + " EVENTS | " + errs + " ERR | " + warns + " WARN";
+        document.querySelectorAll("#logs-filter [data-logs-filter]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-logs-filter") === f));
+        const shown = logs.filter((e) => f === "ALL" ? true : (f === "ERROR" ? e.lv === "ERROR" : e.lv !== "INFO")).slice(-200).reverse();
+        const box = document.getElementById("logs-list");
+        if (!box) return;
+        box.innerHTML = shown.length ? shown.map((e) => {
+          const d = new Date(e.t);
+          const when = isNaN(d) ? e.t : d.toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          return '<div class="log-row log-' + e.lv.toLowerCase() + '"><span class="log-lv">' + escapeHtml(e.lv) + '</span><span class="log-t">' + escapeHtml(when) + (e.u ? " &middot; " + escapeHtml(e.u) : "") + '</span><div class="log-msg"><b>' + escapeHtml(e.ev) + '</b>' + (e.d ? ": " + escapeHtml(e.d) : "") + '</div></div>';
+        }).join("") : '<div style="padding:16px;color:var(--muted);font-weight:700;">Nothing to show here.</div>';
+      }
+      function downloadTextFile(name, text) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+        a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      }
+      async function copyText(text) {
+        try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+        try {
+          const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok;
+        } catch (e) { return false; }
+      }
+      (function wireLogsPanel() {
+        const stamp = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+        document.getElementById("logs-filter").addEventListener("click", (ev) => {
+          const b = ev.target.closest("[data-logs-filter]"); if (!b) return;
+          uiState.logsFilter = b.getAttribute("data-logs-filter"); renderLogsPanel();
+        });
+        document.getElementById("logs-copy").addEventListener("click", async () => {
+          showToast((await copyText(buildBugReport())) ? "Bug report copied - paste it into WhatsApp or email" : "Could not copy - use Download instead");
+        });
+        document.getElementById("logs-download").addEventListener("click", () => {
+          downloadTextFile("HSR_Bug_Report_" + stamp() + ".txt", buildBugReport()); showToast("Bug report downloaded");
+        });
+        document.getElementById("logs-share").addEventListener("click", async () => {
+          const text = buildBugReport(), name = "HSR_Bug_Report_" + stamp() + ".txt";
+          try {
+            if (navigator.share) {
+              let file = null;
+              try { file = new File([text], name, { type: "text/plain" }); } catch (e) {}
+              if (file && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: "HSR bug report" });
+              else await navigator.share({ title: "HSR bug report", text });
+              hsrLog("INFO", "Bug report shared", "");
+              return;
+            }
+          } catch (e) { if (e && e.name === "AbortError") return; }
+          showToast((await copyText(text)) ? "Sharing is not available here - report copied instead" : "Sharing is not available - use Download");
+        });
+        document.getElementById("logs-clear").addEventListener("click", () => {
+          if (!confirm("Clear all saved logs on this device?")) return;
+          try { window.localStorage.removeItem(HSR_LOG_KEY); } catch (e) {}
+          hsrLog("INFO", "Logs cleared", "by " + (uiState.currentUser || ""));
+          renderLogsPanel();
+        });
+      })();
+
+      /* =================== PART MASTER (ERP / SAP code -> description) =================== */
+      function cleanPartMaster(list) {
+        const seen = new Set(), out = [];
+        (Array.isArray(list) ? list : []).forEach((e) => {
+          if (!e) return;
+          const erp = String(e.erp || "").trim().toUpperCase(), sap = String(e.sap || "").trim().toUpperCase(), desc = String(e.desc || "").trim().toUpperCase();
+          if (!(erp || sap) || !desc) return;
+          const k = erp + "|" + sap;
+          if (seen.has(k)) return;
+          seen.add(k); out.push({ erp, sap, desc });
+        });
+        return out;
+      }
+      // Returns "added" | "updated" | "same"
+      function upsertPartMaster(erpIn, sapIn, descIn, replace) {
+        const erp = String(erpIn || "").trim().toUpperCase(), sap = String(sapIn || "").trim().toUpperCase(), desc = String(descIn || "").trim().toUpperCase();
+        if (!(erp || sap) || !desc) return "same";
+        db.partMaster = Array.isArray(db.partMaster) ? db.partMaster : [];
+        const hit = db.partMaster.find((e) => e.erp === erp && e.sap === sap);
+        if (!hit) { db.partMaster.push({ erp, sap, desc }); return "added"; }
+        if (replace && hit.desc !== desc) { hit.desc = desc; return "updated"; }
+        return "same";
+      }
+      function addToPartMaster(erp, sap, desc) { try { return upsertPartMaster(erp, sap, desc, false); } catch (e) { return "same"; } }
+      // everything we can suggest from: the uploaded list plus parts already in the register
+      function partMasterCandidates() {
+        const map = new Map();
+        (db.partMaster || []).forEach((e) => map.set(e.erp + "|" + e.sap, e));
+        (db.items || []).forEach((it) => {
+          const erp = String(it.code || "").toUpperCase(), sap = String(it.sapCode || "").toUpperCase(), desc = String(it.description || "").toUpperCase();
+          if ((erp || sap) && desc && !map.has(erp + "|" + sap)) map.set(erp + "|" + sap, { erp, sap, desc });
+        });
+        return Array.from(map.values());
+      }
+      function pmSetHint(text, kind) {
+        const el = document.getElementById("pm-master-hint");
+        if (!el) return;
+        if (!text) { el.classList.add("hidden"); el.textContent = ""; return; }
+        el.classList.remove("hidden");
+        el.textContent = text;
+        el.style.color = kind === "new" ? "#b45309" : "#15803d";
+      }
+      function pmResetMasterUi() {
+        const d = document.getElementById("pm-desc"); if (d) d.dataset.auto = "0";
+        const sg = document.getElementById("pm-suggest"); if (sg) { sg.classList.add("hidden"); sg.innerHTML = ""; }
+        pmSetHint("");
+      }
+      function pmRenderSuggestions(q) {
+        const box = document.getElementById("pm-suggest");
+        if (!box) return;
+        q = String(q || "").trim().toUpperCase();
+        if (uiState.editingPartId || q.length < 2) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+        const hits = partMasterCandidates().filter((e) => e.erp.includes(q) || e.sap.includes(q));
+        hits.sort((a, b) => (b.erp.startsWith(q) || b.sap.startsWith(q)) - (a.erp.startsWith(q) || a.sap.startsWith(q)));
+        const top = hits.slice(0, 8);
+        if (!top.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+        box.innerHTML = top.map((e, i) =>
+          '<button type="button" class="pm-suggest-item" data-pm-pick="' + i + '"><b>' + escapeHtml(e.erp || "-") + '</b> &middot; SAP ' + escapeHtml(e.sap || "-") + '<br><span>' + escapeHtml(e.desc) + '</span></button>'
+        ).join("") + (hits.length > 8 ? '<div class="pm-suggest-more">' + (hits.length - 8) + " more - type more of the code to narrow</div>" : "");
+        box._hits = top;
+        box.classList.remove("hidden");
+      }
+      function pmApplyPick(e) {
+        document.getElementById("pm-code").value = e.erp || "";
+        document.getElementById("pm-sap").value = e.sap || "";
+        const d = document.getElementById("pm-desc"); d.value = e.desc; d.dataset.auto = "1";
+        pmResetMasterUiKeepDesc();
+        pmSetHint("Description filled from the Part Master list. You can still edit it.", "ok");
+      }
+      function pmResetMasterUiKeepDesc() {
+        const sg = document.getElementById("pm-suggest"); if (sg) { sg.classList.add("hidden"); sg.innerHTML = ""; }
+      }
+      // exact code typed -> fill the description (and the other code) when they are still empty
+      function pmAutoFill() {
+        if (uiState.editingPartId) return;
+        const codeEl = document.getElementById("pm-code"), sapEl = document.getElementById("pm-sap"), descEl = document.getElementById("pm-desc");
+        const erp = codeEl.value.trim().toUpperCase(), sap = sapEl.value.trim().toUpperCase();
+        if (!erp && !sap) { pmSetHint(""); return; }
+        const all = partMasterCandidates();
+        let m = [];
+        if (sap) m = all.filter((e) => e.sap === sap && (!erp || e.erp === erp));
+        if (!m.length && sap) m = all.filter((e) => e.sap === sap);
+        if (!m.length && erp) m = all.filter((e) => e.erp === erp);
+        if (!m.length) { pmSetHint("Not in the Part Master list - type the description; it will be added to the list when you save.", "new"); return; }
+        const first = m[0];
+        if (!sapEl.value.trim() && first.sap) sapEl.value = first.sap;
+        if (!codeEl.value.trim() && first.erp) codeEl.value = first.erp;
+        if (!descEl.value.trim() || descEl.dataset.auto === "1") { descEl.value = first.desc; descEl.dataset.auto = "1"; }
+        const distinct = new Set(m.map((e) => e.sap + "|" + e.desc));
+        pmSetHint(distinct.size > 1 ? (distinct.size + " parts share this code - check the SAP code and description.") : "Description filled from the Part Master list. You can still edit it.", distinct.size > 1 ? "new" : "ok");
+        if (distinct.size > 1) pmRenderSuggestions(erp || sap);
+      }
+      (function wirePartMasterAddPart() {
+        const codeEl = document.getElementById("pm-code"), sapEl = document.getElementById("pm-sap"), descEl = document.getElementById("pm-desc"), box = document.getElementById("pm-suggest");
+        if (!codeEl || !sapEl || !descEl || !box) return;
+        codeEl.addEventListener("input", () => { pmSetHint(""); pmRenderSuggestions(codeEl.value); });
+        sapEl.addEventListener("input", () => { pmSetHint(""); pmRenderSuggestions(sapEl.value); });
+        codeEl.addEventListener("change", pmAutoFill);
+        sapEl.addEventListener("change", pmAutoFill);
+        codeEl.addEventListener("blur", () => setTimeout(pmAutoFill, 150));
+        sapEl.addEventListener("blur", () => setTimeout(pmAutoFill, 150));
+        descEl.addEventListener("input", () => { descEl.dataset.auto = "0"; });
+        box.addEventListener("click", (ev) => {
+          const b = ev.target.closest("[data-pm-pick]");
+          if (!b || !box._hits) return;
+          pmApplyPick(box._hits[Number(b.getAttribute("data-pm-pick"))]);
+        });
+      })();
+
+      /* ---- Settings > Part Master ---- */
+      function parsePartMasterMatrix(matrix) {
+        const out = { rows: [], skipped: 0 };
+        if (!matrix || !matrix.length) return out;
+        const H = matrix[0].map((h) => String(h || "").toUpperCase());
+        const idxSap = H.findIndex((h) => h.includes("SAP"));
+        const idxDesc = H.findIndex((h) => h.includes("DESC"));
+        const idxErp = H.findIndex((h, i) => i !== idxSap && (h.includes("ERP") || h.includes("PART CODE") || h === "CODE" || h === "PART NO" || h === "ITEM CODE" || h === "MATERIAL"));
+        const hasHeader = idxDesc !== -1 && (idxErp !== -1 || idxSap !== -1);
+        const cErp = hasHeader ? idxErp : 0, cSap = hasHeader ? idxSap : 1, cDesc = hasHeader ? idxDesc : 2;
+        const clean = (v) => String(v == null ? "" : v).trim().toUpperCase();
+        matrix.slice(hasHeader ? 1 : 0).forEach((r) => {
+          const erp = cErp >= 0 ? clean(r[cErp]) : "", sap = cSap >= 0 ? clean(r[cSap]) : "", desc = clean(r[cDesc]);
+          if (!(erp || sap) || !desc) { out.skipped++; return; }
+          out.rows.push({ erp, sap, desc });
+        });
+        return out;
+      }
+      function renderPartMasterPanel() {
+        const list = db.partMaster || [];
+        const cnt = document.getElementById("pmaster-count");
+        if (cnt) cnt.textContent = list.length + " PARTS";
+        const q = String((document.getElementById("pmaster-search") || {}).value || "").trim().toUpperCase();
+        const hits = q ? list.filter((e) => e.erp.includes(q) || e.sap.includes(q) || e.desc.includes(q)) : list;
+        const box = document.getElementById("pmaster-table");
+        if (!box) return;
+        if (!list.length) { box.innerHTML = '<div style="padding:16px;color:var(--muted);font-weight:700;">The list is empty. Upload a file above, or add parts with Add Part and they will appear here.</div>'; return; }
+        const shown = hits.slice(0, 150);
+        box.innerHTML = '<table class="sheet"><thead><tr><th>ERP PART CODE</th><th>SAP PART CODE</th><th>DESCRIPTION</th><th></th></tr></thead><tbody>' +
+          shown.map((e) => '<tr><td style="font-weight:800;">' + escapeHtml(e.erp || "-") + '</td><td>' + escapeHtml(e.sap || "-") + '</td><td style="text-align:left;">' + escapeHtml(e.desc) + '</td><td><button type="button" class="btn-ghost btn-sm" data-pmaster-del="' + escapeHtml(e.erp + "|" + e.sap) + '" title="Remove from list">✕</button></td></tr>').join("") +
+          '</tbody></table>' + (hits.length > shown.length ? '<div style="padding:8px 12px;font-size:12.5px;color:var(--muted);">Showing ' + shown.length + " of " + hits.length + " - search to narrow.</div>" : "");
+      }
+      (function wirePartMasterSettings() {
+        const fileEl = document.getElementById("pmaster-file");
+        if (!fileEl) return;
+        const prev = document.getElementById("pmaster-preview"), applyBtn = document.getElementById("pmaster-apply");
+        const show = (parsed) => {
+          uiState.pendingMaster = parsed.rows;
+          if (!parsed.rows.length) { prev.textContent = "No usable rows found. The file needs ERP and/or SAP code plus a description on each row."; applyBtn.disabled = true; return; }
+          const have = new Set((db.partMaster || []).map((e) => e.erp + "|" + e.sap));
+          const fresh = parsed.rows.filter((r) => !have.has(r.erp + "|" + r.sap)).length;
+          prev.innerHTML = "<strong>" + parsed.rows.length + " rows read</strong> - " + fresh + " new, " + (parsed.rows.length - fresh) + " already in the list" + (parsed.skipped ? " - " + parsed.skipped + " skipped (no code or no description)" : "") + ".<br>" +
+            parsed.rows.slice(0, 4).map((r) => "&bull; " + escapeHtml(r.erp || "-") + " | " + escapeHtml(r.sap || "-") + " | " + escapeHtml(r.desc.slice(0, 60))).join("<br>");
+          applyBtn.disabled = false;
+        };
+        fileEl.addEventListener("change", (e) => {
+          const f = e.target.files && e.target.files[0];
+          uiState.pendingMaster = []; applyBtn.disabled = true;
+          if (!f) return;
+          prev.textContent = "Reading file...";
+          const fail = (err) => { prev.textContent = "Could not read the file: " + ((err && err.message) || "invalid file"); };
+          if (/\.xlsx$/i.test(f.name)) f.arrayBuffer().then((b) => readXlsxToMatrix(b)).then((m) => show(parsePartMasterMatrix(m))).catch(fail);
+          else { const r = new FileReader(); r.onload = () => { try { show(parsePartMasterMatrix(parseDelimitedText(String(r.result || ""), true))); } catch (err) { fail(err); } }; r.readAsText(f); }
+        });
+        applyBtn.addEventListener("click", () => {
+          const rows = uiState.pendingMaster || [];
+          if (!rows.length) return;
+          const replace = document.getElementById("pmaster-replace").checked;
+          let added = 0, updated = 0;
+          rows.forEach((r) => { const res = upsertPartMaster(r.erp, r.sap, r.desc, replace); if (res === "added") added++; else if (res === "updated") updated++; });
+          uiState.pendingMaster = []; applyBtn.disabled = true; fileEl.value = "";
+          prev.textContent = "Done: " + added + " added, " + updated + " updated.";
+          persistDb(true); renderPartMasterPanel();
+          showToast("Part Master: " + added + " added, " + updated + " updated");
+        });
+        document.getElementById("pmaster-search").addEventListener("input", renderPartMasterPanel);
+        document.getElementById("pmaster-table").addEventListener("click", (ev) => {
+          const b = ev.target.closest("[data-pmaster-del]");
+          if (!b) return;
+          const k = b.getAttribute("data-pmaster-del");
+          db.partMaster = (db.partMaster || []).filter((e) => (e.erp + "|" + e.sap) !== k);
+          persistDb(true); renderPartMasterPanel();
+        });
+        document.getElementById("pmaster-clear").addEventListener("click", () => {
+          if (!(db.partMaster || []).length) return showToast("The list is already empty");
+          if (!confirm("Remove all " + db.partMaster.length + " parts from the Part Master list? Your stock register is not affected.")) return;
+          db.partMaster = []; persistDb(true); renderPartMasterPanel(); showToast("Part Master list cleared");
+        });
+        document.getElementById("pmaster-export").addEventListener("click", () => {
+          const q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+          const csv = "ERP PART CODE,SAP PART CODE,DESCRIPTION\r\n" + (db.partMaster || []).map((e) => [q(e.erp), q(e.sap), q(e.desc)].join(",")).join("\r\n");
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv" }));
+          a.download = "HSR_Part_Master.csv";
+          document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        });
+      })();
+
       document.getElementById("btn-open-add-part").addEventListener("click", () => {
         if (!hasPerm("ADD_STOCK")) return showToast("No ADD STOCK permission");
         uiState.editingPartId = null;
@@ -7631,6 +8975,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         document.getElementById("part-modal-title").textContent = "ADD PART";
         document.getElementById("pm-code").value = "";
         document.getElementById("pm-desc").value = "";
+        pmResetMasterUi();
         document.getElementById("pm-good").value = "0";
         document.getElementById("pm-defect").value = "0";
         document.getElementById("pm-repaired").value = "0";
@@ -7643,6 +8988,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         renderPartHistory(null);
         document.getElementById("pm-docket").value = "";
         document.getElementById("pm-remarks").value = "";
+        document.getElementById("pm-minqty").value = "";
         document.getElementById("pm-loc").value = "";
         document.getElementById("pm-loc").readOnly = !(hasPerm("STOCK_LOCATION") || hasPerm("ADD_STOCK"));
         document.getElementById("pm-serials").value = "";
@@ -7671,6 +9017,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         updateReceivedAgainstLabel();
         document.getElementById("pm-docket").value = it.docketDetails || it.docket || "";
         document.getElementById("pm-remarks").value = it.remarks || "";
+        document.getElementById("pm-minqty").value = it.minQty ? it.minQty : "";
         document.getElementById("pm-loc").value = it.location || "";
         document.getElementById("pm-loc").readOnly = !(hasPerm("STOCK_LOCATION") || hasPerm("MODIFY_STOCK"));
         document.getElementById("pm-serials").value = (it.serials || []).join(", ");
@@ -7707,6 +9054,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const receivedAgainstText = [receivedType, receivedRef].filter(Boolean).join(" ");
         const docketDetails = document.getElementById("pm-docket").value.trim().toUpperCase();
         const remarks = document.getElementById("pm-remarks").value.trim();
+        const minQty = Math.max(0, Math.floor(Number(document.getElementById("pm-minqty").value)) || 0);
         const locationInput = document.getElementById("pm-loc").value.trim().toUpperCase();
         const serials = document.getElementById("pm-serials").value.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
         const customValues = {};
@@ -7756,7 +9104,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             const finalLoc = (hasPerm("STOCK_LOCATION") || hasPerm("MODIFY_STOCK")) ? locationInput : (it.location || locationInput);
             it.code = code; it.sapCode = sapCode; it.description = description; it.good = good; it.defect = defect; it.repaired = repaired;
             it.receivedFrom = receivedFrom; it.receivedType = receivedType; it.receivedRef = receivedRef; it.receivedAgainst = receivedAgainstText; it.docketDetails = docketDetails;
-            it.remarks = remarks; it.location = finalLoc; it.serials = activeSerials;
+            it.remarks = remarks; it.location = finalLoc; it.serials = activeSerials; it.minQty = minQty;
             it.customValues = Object.assign({}, it.customValues || {}, customValues);
           }
         } else {
@@ -7764,7 +9112,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           const newPartId = "P" + Date.now();
           db.items.unshift({ id: newPartId, code, sapCode, description, good, defect, repaired,
             receivedFrom, receivedType, receivedRef, receivedAgainst: receivedAgainstText, docketDetails, remarks, location: locationInput,
-            serials: activeSerials, customValues });
+            serials: activeSerials, customValues, minQty });
           // A new part is a stock receipt: record it in the IN / OUT Ledger like a normal IN transaction
           const nowD = new Date();
           const addDate = formatDateInput(nowD);
@@ -7804,6 +9152,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             });
           });
         }
+        if (!isEditing) addToPartMaster(document.getElementById("pm-code").value, sapCode, description);
         persistDb(true);
         document.getElementById("part-modal").classList.add("hidden");
         renderAll();
@@ -7819,6 +9168,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           "Delete Part Confirmation",
           `Enter your login password / PIN to permanently delete part ${targetPart ? targetPart.code : ""}.`,
           () => {
+            if (!typedConfirm("Permanently delete part " + (targetPart ? targetPart.code : "") + "?", "DELETE")) return;
             db.items = db.items.filter((x) => x.id !== uiState.editingPartId);
             persistDb(true);
             document.getElementById("part-modal").classList.add("hidden");
@@ -8287,6 +9637,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       function renderReturnableLedgerTable() {
         const tbody = document.getElementById("ret-ledger-tbody");
         if (!tbody) return;
+        renderRetHolders();
         let list = (db.ledger || []).filter((r) => isTrackableLedgerEntry(r));
 
         if (uiState.retFilter === "PENDING_ONLY") {
@@ -8531,7 +9882,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         return res;
       }
 
-      function parseDelimitedText(text) {
+      function parseDelimitedText(text, rawMatrix) {
         // Proper CSV reader: quoted cells may contain commas AND line breaks (Excel "Alt+Enter" cells)
         const t = text.replace(/^\uFEFF/, "");
         const firstLine = t.split(/\r?\n/)[0] || "";
@@ -8552,6 +9903,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           else cur += ch;
         }
         if (cur !== "" || row.length) endRow();
+        if (rawMatrix) return matrix;
         if (!matrix.length) return { rows: [], extraHeaders: [], skipped: [] };
         return parseRowsMatrix(matrix);
       }
@@ -8782,28 +10134,92 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           <button type="button" class="btn-ghost btn-sm" data-restore-field="${escapeAttr(h.field)}" data-restore-val="${escapeAttr(h.old || "")}" style="margin-left:6px;">Restore old</button></div>`).join("");
       }
 
-      function showDataCheck() {
+      function getVerifyWhitelist() { return Array.isArray(db.dataVerifyWhitelist) ? db.dataVerifyWhitelist : []; }
+      function showDataCheck(tab) {
+        tab = tab === "wl" ? "wl" : "review";
         const old = document.getElementById("data-check-overlay");
         if (old) old.remove();
-        const norm = (v) => String(v || "").trim().toUpperCase();
+        const norm = (v) => String(v || "").replace(/\s+/g, " ").trim().toUpperCase();
         const groupBy = (keyFn) => { const m = new Map(); db.items.forEach((it) => { const k = keyFn(it); if (!k) return; if (!m.has(k)) m.set(k, []); m.get(k).push(it); }); return m; };
-        const issues = [];
-        groupBy((it) => norm(it.sapCode)).forEach((arr, k) => { if (new Set(arr.map((x) => norm(x.description))).size > 1) issues.push({ title: "SAP Part Code " + k + " has different descriptions", arr }); });
-        groupBy((it) => norm(it.code)).forEach((arr, k) => { if (arr.length > 1 && new Set(arr.map((x) => norm(x.description))).size > 1) issues.push({ title: "ERP Part Code " + k + " has different descriptions", arr }); });
-        groupBy((it) => norm(it.description)).forEach((arr, k) => { if (new Set(arr.map((x) => norm(x.code))).size > 1 && new Set(arr.map((x) => norm(x.sapCode))).size > 1) { /* same text under different codes is normal */ } });
+        const all = [];
+        groupBy((it) => norm(it.sapCode)).forEach((arr, k) => { if (new Set(arr.map((x) => norm(x.description))).size > 1) all.push({ key: "SAP|" + k, kind: "SAP", value: k, title: "SAP Part Code " + k + " has different descriptions", arr }); });
+        groupBy((it) => norm(it.code)).forEach((arr, k) => { if (arr.length > 1 && new Set(arr.map((x) => norm(x.description))).size > 1) all.push({ key: "ERP|" + k, kind: "ERP", value: k, title: "ERP Part Code " + k + " has different descriptions", arr }); });
+        const wl = new Set(getVerifyWhitelist().map((k) => String(k).toUpperCase()));
+        const issues = all.filter((i) => !wl.has(i.key));
+        const listed = all.filter((i) => wl.has(i.key));
+        // whitelisted entries that no longer have a conflict are still shown so they can be removed
+        const stale = Array.from(wl).filter((k) => !all.some((i) => i.key === k));
+
+        const rowHtml = (x) => `<div class="dv-row"><span class="dv-code" data-dv-search="${escapeAttr(x.code || "")}" title="Show this part in Stock Register">${escapeHtml(x.code || "-")}</span> · SAP <span class="dv-code" data-dv-search="${escapeAttr(x.sapCode || "")}" title="Show in Stock Register">${escapeHtml(x.sapCode || "-")}</span> · G${Number(x.good) || 0}/R${Number(x.repaired) || 0}/D${Number(x.defect) || 0}<br><span class="dv-desc">${escapeHtml(x.description)}</span></div>`;
+        const groupHtml = (i, isListed) => `<div class="dv-group${isListed ? " dv-listed" : ""}">
+          <div class="dv-head"><span class="dv-title ${isListed ? "ok" : ""}" data-dv-search="${escapeAttr(i.value)}" title="Show these parts in Stock Register">${isListed ? "✔" : "⚠"} ${escapeHtml(i.title)}</span>
+          <button type="button" class="dv-btn ${isListed ? "dv-btn-remove" : "dv-btn-add"}" data-dv-${isListed ? "unlist" : "list"}="${escapeAttr(i.key)}">${isListed ? "Remove from whitelist" : "Whitelist"}</button></div>
+          ${i.arr.map(rowHtml).join("")}</div>`;
+        const staleHtml = stale.map((k) => `<div class="dv-group dv-listed"><div class="dv-head"><span class="dv-title ok">✔ ${escapeHtml(k.replace("|", " Part Code "))} <span style="font-weight:600;color:var(--muted);">(no conflict now)</span></span><button type="button" class="dv-btn dv-btn-remove" data-dv-unlist="${escapeAttr(k)}">Remove from whitelist</button></div></div>`).join("");
+
         const ov = document.createElement("div");
         ov.id = "data-check-overlay";
-        ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;padding:14px;";
-        const body = issues.length
-          ? issues.map((i) => `<div style="margin:0 0 12px;"><div style="font-weight:800;color:#b45309;">⚠ ${escapeHtml(i.title)}</div>${i.arr.map((x) => `<div style="font-size:12.5px;padding:3px 0;border-bottom:1px solid var(--line);"><b>${escapeHtml(x.code)}</b> · SAP ${escapeHtml(x.sapCode || "-")} · G${Number(x.good) || 0}/R${Number(x.repaired) || 0}/D${Number(x.defect) || 0}<br>${escapeHtml(x.description)}</div>`).join("")}</div>`).join("")
-          : `<div style="font-weight:800;color:#15803d;">✔ No conflicts found: every SAP Part Code and ERP Part Code has one consistent description.</div>`;
-        ov.innerHTML = `<div style="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;max-width:520px;width:100%;max-height:80vh;display:flex;flex-direction:column;">
-          <h3 style="margin:0 0 8px;font-size:17px;">Data Verify</h3>
-          <div style="overflow:auto;flex:1;">${body}</div>
+        ov.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.6);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;";
+        const wlCount = listed.length + stale.length;
+        const bodyIssues = issues.length
+          ? issues.map((i) => groupHtml(i, false)).join("")
+          : `<div style="font-weight:800;color:#15803d;padding:10px 2px;">✔ No conflicts to review: every SAP Part Code and ERP Part Code has one consistent description.</div>`;
+        const bodyListed = wlCount
+          ? listed.map((i) => groupHtml(i, true)).join("") + staleHtml
+          : `<div style="color:var(--muted);padding:10px 2px;font-weight:600;">No whitelisted items. Use the <b>Whitelist</b> button on a conflict in the Review tab to move it here.</div>`;
+        ov.innerHTML = `<div class="dv-card">
+          <div class="dv-top"><h3>Data Verify</h3><button type="button" class="dv-x" id="data-check-x" title="Close">✕</button></div>
+          <div class="dv-tabs" role="tablist">
+            <button type="button" class="dv-tab${tab === "review" ? " active" : ""}" data-dv-tab="review">Review <span class="dv-badge ${issues.length ? "bad" : "good"}">${issues.length}</span></button>
+            <button type="button" class="dv-tab${tab === "wl" ? " active" : ""}" data-dv-tab="wl">Whitelist <span class="dv-badge neutral">${wlCount}</span></button>
+          </div>
+          <div class="dv-hint">${tab === "review"
+            ? "Tap a part code or heading to open it in Stock Register. <b>Whitelist</b> moves a conflict you accept as correct to the Whitelist tab."
+            : "These conflicts are ignored and do not appear in Review. <b>Remove from whitelist</b> brings one back into Review."}</div>
+          <div class="dv-body">${tab === "review" ? bodyIssues : bodyListed}</div>
           <div style="font-size:12px;color:var(--muted);margin:8px 0;">Fix a record with Modify Part (tap its row). Its change history lets you restore an earlier value.</div>
           <button type="button" class="btn-primary" id="data-check-close">Close</button></div>`;
         document.body.appendChild(ov);
         document.getElementById("data-check-close").addEventListener("click", () => ov.remove());
+        document.getElementById("data-check-x").addEventListener("click", () => ov.remove());
+        ov.addEventListener("click", (e) => {
+          if (e.target === ov) return ov.remove();
+          const tb = e.target.closest("[data-dv-tab]");
+          if (tb) return showDataCheck(tb.getAttribute("data-dv-tab"));
+          const go = e.target.closest("[data-dv-search]");
+          if (go) {
+            const q = String(go.getAttribute("data-dv-search") || "").trim();
+            if (!q) return showToast("No code to search");
+            ov.remove();
+            jumpToRegisterSearch(q);
+            return;
+          }
+          const addB = e.target.closest("[data-dv-list]"), rmB = e.target.closest("[data-dv-unlist]");
+          if (addB || rmB) {
+            const key = String((addB || rmB).getAttribute(addB ? "data-dv-list" : "data-dv-unlist")).toUpperCase();
+            const cur = getVerifyWhitelist().map((k) => String(k).toUpperCase());
+            db.dataVerifyWhitelist = addB ? Array.from(new Set(cur.concat(key))) : cur.filter((k) => k !== key);
+            persistDb();
+            showToast(addB ? "Whitelisted: " + key.replace("|", " ") : "Removed from whitelist: " + key.replace("|", " "));
+            const keepScroll = ov.querySelector(".dv-body").scrollTop;
+            showDataCheck(tab);
+            const nb = document.querySelector("#data-check-overlay .dv-body"); if (nb) nb.scrollTop = keepScroll;
+          }
+        });
+      }
+
+      // Open the Stock Register filtered to one code (clears other filters so every matching row is visible)
+      function jumpToRegisterSearch(q) {
+        uiState.regColFilters = {};
+        uiState.regSortCol = null;
+        uiState.regStockFilter = "ALL";
+        uiState.searchQuery = String(q).trim().toUpperCase();
+        const box = document.getElementById("reg-search"); if (box) box.value = uiState.searchQuery;
+        document.querySelectorAll("[data-reg-stock-filter]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-reg-stock-filter") === "ALL"));
+        navigateToTab("register");
+        renderRegisterTable();
+        showToast("Showing parts for “" + uiState.searchQuery + "” — press Clear filters to see all");
+        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) {}
       }
 
       function showDuplicateChoice(dupCodes, done) {
@@ -8929,9 +10345,11 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const mode = document.getElementById("upload-mode").value;
         if (mode === "REPLACE") {
           if (!confirm("REPLACE will overwrite ALL " + db.items.length + " current stock items with " + rows.length + " rows from the file. Continue?")) return;
+          if (!typedConfirm("REPLACE overwrites all " + db.items.length + " stock items. Take a backup first if unsure.", "REPLACE")) return;
           const prevIdsByCode = new Map();
           db.items.forEach((x) => { const k = String(x.code || "").trim().toUpperCase(); if (!prevIdsByCode.has(k)) prevIdsByCode.set(k, []); prevIdsByCode.get(k).push(x.id); });
           const replaceSeen = new Map();
+          const oldItemsById = new Map(db.items.map((x) => [x.id, x]));
           db.items = rows.map((r, idx) => ({
             id: (() => { const k = String(r.code).trim().toUpperCase(); const n = replaceSeen.get(k) || 0; replaceSeen.set(k, n + 1); return (prevIdsByCode.get(k) || [])[n] || ("P" + Date.now() + "_" + idx); })(),
             code: r.code,
@@ -8948,6 +10366,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             serials: r.serials,
             customValues: buildCustomValuesMap(r.extraValues)
           }));
+          db.items.forEach((it) => { const o = oldItemsById.get(it.id); if (o) { it.minQty = o.minQty || 0; it.history = Array.isArray(o.history) ? o.history : []; } });
         } else {
           {
             // Dry run: which existing parts would get a different description / SAP code from this file?
@@ -9018,6 +10437,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             }
           });
         }
+        try { db.items.forEach((it) => addToPartMaster(it.code, it.sapCode, it.description)); } catch (e) {}
         persistDb(true);
         document.getElementById("upload-modal").classList.add("hidden");
         renderAll();
@@ -9080,21 +10500,48 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       });
 
       document.getElementById("btn-backup-all").addEventListener("click", async () => {
+        // Complete configuration: all data + every setting + each user's own column layout on this device
+        const userLayouts = {};
+        try {
+          for (let i = 0; i < window.localStorage.length; i++) {
+            const k = window.localStorage.key(i);
+            if (k && k.indexOf(REG_LAYOUT_STORAGE_KEY) === 0) userLayouts[k] = JSON.parse(window.localStorage.getItem(k));
+          }
+        } catch (e) {}
+        const snapshot = JSON.parse(JSON.stringify(db));
+        const checksum = await hsrSha256Hex(JSON.stringify(snapshot));
         const backupPayload = {
           app: APP_META.name,
+          format: 2,
           version: APP_META.version,
           exportedAt: new Date().toISOString(),
+          exportedBy: uiState.currentUser || "",
           themeMode: safeGet(THEME_STORAGE_KEY) || "system",
           registerColumns: db.registerColumns,
-          db: db
+          userLayouts,
+          contents: {
+            parts: db.items.length,
+            ledgerEntries: db.ledger.length,
+            users: db.users.length,
+            partMaster: (db.partMaster || []).length,
+            customColumns: (db.customColumns || []).length,
+            columnLayouts: Object.keys(userLayouts).length + Object.keys(db.tableColumnLayouts || {}).length,
+            ioDateLimit: getIoDateLimit(),
+            mandatoryFields: Object.keys(db.mandatoryFields || {}).length
+          },
+          checksum,
+          db: snapshot
         };
         const jsonString = JSON.stringify(backupPayload, null, 2);
-        const fileName = "HSR_Full_Backup_" + formatDateInput(new Date()) + ".json";
+        const nowB = new Date();
+        const fileName = "HSR_Full_Backup_" + formatDateInput(nowB) + "_" + String(nowB.getHours()).padStart(2, "0") + String(nowB.getMinutes()).padStart(2, "0") + ".json";
+        hsrLog("INFO", "Full backup created", fileName + " | parts " + db.items.length + ", ledger " + db.ledger.length + ", users " + db.users.length);
         await saveOrShareExportFile({
           fileName,
           mimeType: "application/json",
           textData: jsonString
         });
+        markBackupDone();
       });
 
       document.getElementById("btn-restore-trigger").addEventListener("click", () => {
@@ -9106,21 +10553,38 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = () => {
+        reader.onload = async () => {
           try {
             const parsed = JSON.parse(String(reader.result || ""));
             const candidateDb = parsed && parsed.db ? parsed.db : parsed;
             if (!candidateDb || typeof candidateDb !== "object" || !Array.isArray(candidateDb.items)) {
               throw new Error("Invalid HSR backup file");
             }
-            if (!confirm("Restore all settings, user accounts, stock items, and history logs from this backup? Current data will be replaced.")) {
+            let integrityNote = "";
+            if (parsed.checksum) {
+              try { if ((await hsrSha256Hex(JSON.stringify(candidateDb))) !== parsed.checksum) integrityNote = "\n\nWARNING: this file's checksum does not match - it may be damaged or edited."; } catch (e2) {}
+            }
+            const c = parsed.contents || {};
+            const summary = parsed.contents
+              ? "\n\nBackup of " + String(parsed.exportedAt || "").slice(0, 16).replace("T", " ") + " (v" + (parsed.version || "?") + "):\n" +
+                (c.parts || 0) + " parts, " + (c.ledgerEntries || 0) + " ledger entries, " + (c.users || 0) + " users, " + (c.partMaster || 0) + " Part Master rows, " + (c.customColumns || 0) + " custom columns."
+              : "\n\n(Older backup format - data and main settings only.)";
+            if (!confirm("Restore the complete app configuration and data from this backup? Current data on this device will be replaced." + summary + integrityNote)) {
               return;
             }
+            if (!typedConfirm("Restoring replaces ALL current data on this device with the backup file.", "RESTORE")) return;
+            try { window.localStorage.setItem("HSR_PRE_RESTORE_SNAPSHOT", JSON.stringify(db)); } catch (e3) {}
             db = normalizeDb(candidateDb);
+            if (parsed.userLayouts && typeof parsed.userLayouts === "object") {
+              Object.keys(parsed.userLayouts).forEach((k) => { if (k.indexOf(REG_LAYOUT_STORAGE_KEY) === 0) safeSet(k, JSON.stringify(parsed.userLayouts[k])); });
+            }
             if (parsed.registerColumns) {
               db.registerColumns = normalizeRegisterColumns(parsed.registerColumns);
               safeSet(regLayoutKey(), JSON.stringify(db.registerColumns));
             }
+            try { db.registerColumns = normalizeRegisterColumns(loadRegisterColumns(), db.customColumns || []); } catch (e4) {}
+            uiState.activeRegColumnsOverride = null;
+            hsrLog("INFO", "Backup restored", file.name + " | parts " + db.items.length + ", ledger " + db.ledger.length + ", users " + db.users.length);
             if (parsed.themeMode) {
               safeSet(THEME_STORAGE_KEY, parsed.themeMode);
               themeSel.value = parsed.themeMode;
