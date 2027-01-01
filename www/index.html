@@ -6,6 +6,10 @@
   <meta name="color-scheme" content="light dark" />
   <title>HSR — Stock Register</title>
   <link rel="icon" type="image/png" href="assets/hsr-icon.png" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #eef2f6;
@@ -398,7 +402,7 @@
       color: #e2e8f0;
     }
     .sync-pill.online { background: #14532d; color: #bbf7d0; border: 1px solid #22c55e; }
-    .sync-pill.local { background: #78350f; color: #fde68a; border: 1px solid #f59e0b; }
+    .sync-pill.local { background: rgba(245, 158, 11, 0.16); color: #ecd59a; border: 1px solid rgba(245, 158, 11, 0.5); }
     .actions-bar {
       display: flex;
       flex-wrap: wrap;
@@ -1435,6 +1439,227 @@
     }
       .ledger-flash td { background: #fde68a !important; box-shadow: inset 0 0 0 2px #f59e0b; transition: background 1s; }
     #part-history-tbody tr:hover td { background: var(--accent-soft); }
+
+
+    /* =====================================================================
+       STYLE REFINEMENT - keeps the familiar navy + sky-blue identity and
+       adds depth, crisper typography and finer detailing everywhere.
+       ===================================================================== */
+    :root {
+      --line: #d7dfeb;
+      --hdr-top: #0b8ed6;
+      --hdr-bot: #0369a1;
+      --shadow-sm: 0 1px 2px rgba(15,23,42,0.06), 0 1px 3px rgba(15,23,42,0.05);
+      --shadow-md: 0 1px 2px rgba(15,23,42,0.05), 0 14px 30px -14px rgba(15,23,42,0.22);
+      --shadow-lg: 0 32px 72px -24px rgba(2,6,23,0.5);
+    }
+    html[data-theme="dark"] {
+      --line: #263449;
+      --hdr-top: #0a6fae;
+      --hdr-bot: #075985;
+      --shadow-md: 0 1px 2px rgba(0,0,0,0.4), 0 14px 30px -14px rgba(0,0,0,0.6);
+    }
+
+    /* Typography */
+    html, body {
+      font-family: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-feature-settings: "cv11", "ss01";
+      letter-spacing: -0.006em;
+    }
+    body { background: radial-gradient(900px 360px at 100% -60px, rgba(2,132,199,0.10) 0%, rgba(2,132,199,0) 70%), var(--bg); background-attachment: fixed; }
+    html[data-theme="dark"] body { background: radial-gradient(900px 400px at 100% -60px, rgba(2,132,199,0.18) 0%, rgba(2,132,199,0) 70%), var(--bg); background-attachment: fixed; }
+    h1, h2, h3 { letter-spacing: -0.015em; }
+    .field-label { font-size: 11px; font-weight: 800; letter-spacing: 0.07em; }
+    td, .num-cell, .kpi-val, input[type="number"] { font-variant-numeric: tabular-nums; }
+
+    /* Title bar */
+    .topbar {
+      background: linear-gradient(135deg, #0b1220 0%, #16233f 100%);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      box-shadow: 0 1px 0 rgba(56,189,248,0.38), 0 12px 32px -14px rgba(2,6,23,0.75);
+    }
+    .topbar .user-line > strong:first-child { font-size: 18px !important; font-weight: 900; letter-spacing: 0.14em !important; background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .topbar .user-line strong#active-user-label { letter-spacing: 0.06em; }
+    .sync-pill { border-radius: 999px; letter-spacing: 0.06em; font-size: 10.5px; }
+    .sync-pill.online { box-shadow: 0 0 0 3px rgba(34,197,94,0.15); }
+
+    /* Buttons */
+    button { border-radius: 10px; letter-spacing: -0.004em; }
+    button:hover:not(:disabled) { filter: none; transform: translateY(-1px); }
+    button:active:not(:disabled) { transform: translateY(0) scale(0.985); }
+    .btn-accent { box-shadow: 0 6px 16px -8px rgba(2,132,199,0.85), inset 0 1px 0 rgba(255,255,255,0.22); border: 1px solid rgba(3,105,161,0.9); }
+    .btn-green { box-shadow: 0 6px 16px -8px rgba(22,163,74,0.85), inset 0 1px 0 rgba(255,255,255,0.22); border: 1px solid rgba(21,128,61,0.9); }
+    .btn-red { box-shadow: 0 6px 16px -8px rgba(220,38,38,0.8), inset 0 1px 0 rgba(255,255,255,0.2); border: 1px solid rgba(185,28,28,0.9); }
+    .btn-purple { box-shadow: 0 6px 16px -8px rgba(109,40,217,0.85), inset 0 1px 0 rgba(255,255,255,0.22); border: 1px solid rgba(91,33,182,0.9); }
+    .btn-primary { box-shadow: 0 6px 16px -8px rgba(15,23,42,0.8), inset 0 1px 0 rgba(255,255,255,0.10); border: 1px solid rgba(2,6,23,0.9); }
+    .btn-ghost { box-shadow: var(--shadow-sm); }
+    .btn-ghost:hover:not(:disabled) { border-color: #38bdf8; background: var(--accent-soft); }
+    .topbar .btn-ghost { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); color: #f1f5f9; box-shadow: none; }
+    .topbar .btn-ghost:hover:not(:disabled) { background: rgba(56,189,248,0.2); border-color: rgba(125,211,252,0.7); }
+    .btn-in { background: linear-gradient(180deg, #34c65a 0%, #16a34a 100%); border: 1px solid #15803d; font-weight: 800; border-radius: 9px; }
+    .btn-out { background: linear-gradient(180deg, #f87171 0%, #dc2626 100%); border: 1px solid #b91c1c; font-weight: 800; border-radius: 9px; }
+
+    /* Inputs & search */
+    input, select, textarea { border-radius: 12px; border: 1.5px solid #cdd6e3; }
+    html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { border-color: #2f3e57; }
+    input:hover, select:hover, textarea:hover { border-color: #94a3b8; }
+    input:focus, select:focus, textarea:focus { border-color: #0ea5e9; box-shadow: 0 0 0 4px rgba(14,165,233,0.2); }
+    #reg-search, #ledger-search, #ret-search {
+      padding-left: 42px;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg>");
+      background-repeat: no-repeat; background-position: 14px 50%; background-size: 18px 18px;
+    }
+
+    /* Summary cards */
+    .kpi-card { border-radius: 14px; background: linear-gradient(180deg, var(--card) 0%, var(--card-alt) 100%); box-shadow: inset 0 3px 0 #0284c7, var(--shadow-sm); border-color: var(--line); }
+    #kpi-good-card { box-shadow: inset 0 3px 0 #16a34a, var(--shadow-sm); }
+    #kpi-defect-card { box-shadow: inset 0 3px 0 #ef4444, var(--shadow-sm); }
+    #kpi-repaired-card { box-shadow: inset 0 3px 0 #f59e0b, var(--shadow-sm); }
+    .kpi-card:hover { box-shadow: inset 0 3px 0 #0284c7, var(--shadow-md); }
+    #kpi-good-card:hover { box-shadow: inset 0 3px 0 #16a34a, var(--shadow-md); }
+    #kpi-defect-card:hover { box-shadow: inset 0 3px 0 #ef4444, var(--shadow-md); }
+    #kpi-repaired-card:hover { box-shadow: inset 0 3px 0 #f59e0b, var(--shadow-md); }
+    .kpi-title { font-size: 10.5px; font-weight: 800; letter-spacing: 0.09em; }
+    .kpi-val { font-weight: 800; letter-spacing: -0.02em; }
+
+    /* Tabs & pills */
+    .nav-tabs .pill { border-radius: 13px; border: 1px solid var(--line); font-weight: 700; letter-spacing: -0.005em; }
+    .nav-tabs .pill:hover:not(.active) { border-color: #7dd3fc; background: var(--accent-soft); }
+    .nav-tabs .pill.active { background: linear-gradient(135deg, #0ea5e9 0%, #1d4ed8 100%); border: 1px solid rgba(29,78,216,0.6); box-shadow: 0 10px 22px -10px rgba(29,78,216,0.75), inset 0 1px 0 rgba(255,255,255,0.28); }
+    .pill { font-weight: 700; }
+    .pill:hover:not(.active) { border-color: #7dd3fc; }
+    .pill.active { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 6px 14px -8px rgba(15,23,42,0.8); }
+    html[data-theme="dark"] .pill.active { background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%); }
+
+    /* Panels */
+    .panel { border-radius: 18px; border: 1px solid rgba(148,163,184,0.32); box-shadow: var(--shadow-md); }
+    .settings-card { border-radius: 16px; box-shadow: var(--shadow-md); }
+    .settings-page-header { border-radius: 16px; background: linear-gradient(135deg, #0b1220 0%, #16233f 100%); box-shadow: 0 1px 0 rgba(56,189,248,0.3), var(--shadow-md); }
+    .settings-card-head { letter-spacing: -0.01em; }
+
+    /* Tables */
+    .table-wrap { border-radius: 14px; border: 1px solid rgba(148,163,184,0.4); box-shadow: var(--shadow-sm); }
+    table.sheet th {
+      background: linear-gradient(180deg, var(--hdr-top) 0%, var(--hdr-bot) 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.24);
+      font-size: 11px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase;
+      border-right: 1px solid rgba(255,255,255,0.16); border-bottom: 2px solid #075985;
+      padding: 10px 6px;
+    }
+    table.sheet td { padding: 8px 8px; border-right: 1px solid rgba(148,163,184,0.18); border-bottom: 1px solid rgba(148,163,184,0.3); }
+    table.sheet tbody tr:nth-child(even) { background: color-mix(in srgb, var(--card-alt) 65%, var(--card)); }
+    table.sheet tbody tr:hover { background: var(--row-hover); }
+    table.sheet tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 #0284c7; }
+    .col-dd-btn { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.38); border-radius: 7px; }
+    .col-dd-btn.active { background: #0f172a; color: #38bdf8; border-color: #38bdf8; }
+    .code-cell { font-weight: 800; letter-spacing: 0.005em; }
+    .sn-chip { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; border-radius: 7px; font-weight: 700; }
+    html[data-theme="dark"] .sn-chip { background: rgba(2,132,199,0.18); color: #bae6fd; border-color: rgba(56,189,248,0.35); }
+    .status-badge { border-radius: 999px; font-weight: 800; letter-spacing: 0.05em; font-size: 10px; padding: 2px 9px 2px 8px; display: inline-flex; align-items: center; gap: 5px; }
+    .st-avail::before, .st-empty::before, .st-received::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.85; display: inline-block; }
+
+    /* Dialogs & menus */
+    .modal-backdrop { background: rgba(2,6,23,0.62); }
+    .modal-box { border-radius: 22px; border: 1px solid rgba(148,163,184,0.32); border-top: 3px solid #0ea5e9; box-shadow: var(--shadow-lg); animation: popScale 0.22s var(--ease-decel) both; }
+    .modal-box h3 { font-weight: 800; letter-spacing: -0.015em; }
+    .desc-banner { border-radius: 12px; border-left: 4px solid #0284c7; }
+    .popover { border-radius: 14px; box-shadow: var(--shadow-lg); border: 1px solid rgba(148,163,184,0.4); }
+    .notif-drawer-panel { box-shadow: var(--shadow-lg); }
+    .notif-item-card { border-radius: 13px; }
+    .toast { background: rgba(15,23,42,0.96); border: 1px solid rgba(56,189,248,0.4); border-radius: 14px; box-shadow: 0 18px 40px -12px rgba(2,6,23,0.7); letter-spacing: -0.005em; }
+
+    /* Login */
+    .login-card { border-radius: 26px; border: 1px solid rgba(148,163,184,0.25); border-top: 3px solid #0ea5e9; box-shadow: 0 40px 90px -28px rgba(2,6,23,0.75); }
+    .login-wrap { background: radial-gradient(900px 520px at 85% -10%, rgba(14,165,233,0.55) 0%, rgba(14,165,233,0) 60%), linear-gradient(160deg, #111d36 0%, #0b1220 55%, #050912 100%); }
+    .hsr-brand-badge { letter-spacing: 0.14em; }
+
+    /* Scrollbars */
+    * { scrollbar-width: thin; scrollbar-color: #9fb0c8 transparent; }
+    html[data-theme="dark"] * { scrollbar-color: #3a4c6b transparent; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: #9fb0c8; border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+    html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #3a4c6b; background-clip: content-box; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::selection { background: rgba(14,165,233,0.3); }
+
+    /* ===== Phone layout safety: nothing is clipped, merged or overlapping ===== */
+    @media (max-width: 640px) {
+      .nav-tabs { gap: 6px; }
+      .nav-tabs .pill {
+        white-space: normal; overflow: visible; text-overflow: clip;
+        font-size: clamp(11.5px, 3.3vw, 14px); line-height: 1.2; padding: 9px 5px;
+        display: flex; align-items: center; justify-content: center; min-height: 46px; overflow-wrap: anywhere;
+      }
+      /* let every button row wrap onto a new line instead of squeezing into one line */
+      .filter-pills, .filter-pills.one-line { flex-wrap: wrap !important; width: 100%; gap: 7px; }
+      .filter-pills.one-line > * { flex: 0 0 auto !important; min-width: 0; width: auto; white-space: nowrap; overflow: visible; text-overflow: clip; }
+      .filter-pills .pill { padding: 8px 14px; font-size: 13px; }
+      .filter-pills .btn-sm { padding: 8px 12px; font-size: 12.5px; }
+      .toolbar { gap: 8px; }
+      .search-box { flex: 1 1 100%; min-width: 0; }
+      .actions-bar .btn-sm { white-space: nowrap; }
+      .kpi-title { font-size: 10px; letter-spacing: 0.06em; }
+      .ledger-date-filter-bar { flex-wrap: wrap; overflow: visible; row-gap: 8px; }
+      .ledger-date-group { flex-wrap: wrap; row-gap: 6px; }
+    }
+    @media (max-width: 360px) {
+      .nav-tabs .pill { font-size: 11px; padding: 8px 3px; }
+      .filter-pills .pill { padding: 7px 11px; font-size: 12px; }
+    }
+
+
+    /* ===== Title banner: brand + user on the left, actions centred, account tools on the right ===== */
+    .topbar-inner {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "user actions utils"; align-items: center; column-gap: 20px; row-gap: 12px;
+    }
+    .user-line { grid-area: user; gap: 10px; flex-wrap: nowrap; }
+    .actions-bar { grid-area: actions; justify-content: center; gap: 8px; }
+    .topbar-utils { grid-area: utils; display: flex; align-items: center; gap: 8px; padding-left: 16px; border-left: 1px solid rgba(148,163,184,0.28); }
+    .brand-mark { font-size: 19px; font-weight: 900; letter-spacing: 0.16em; margin-right: 2px; background: linear-gradient(90deg,#fff 0%,#7dd3fc 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .user-chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 13px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); font-size: 13px; }
+    .user-chip .user-word { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #94a3b8; }
+    .user-chip strong { letter-spacing: 0.06em; font-weight: 800; }
+    .topbar .actions-bar .btn-sm { min-height: 38px; padding: 8px 14px; border-radius: 11px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .topbar-utils .notif-bell-btn, .topbar-utils .btn-settings-icon {
+      min-height: 0; width: 40px; height: 40px; min-width: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 12px; font-size: 17px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+    .topbar-utils .notif-bell-btn:hover, .topbar-utils .btn-settings-icon:hover { background: rgba(56,189,248,0.2); border-color: rgba(125,211,252,0.7); }
+    .topbar-utils .btn-logout {
+      min-height: 40px; padding: 0 16px; border-radius: 12px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em;
+      background: linear-gradient(180deg, rgba(239,68,68,0.28) 0%, rgba(185,28,28,0.38) 100%); color: #fecaca;
+      border: 1px solid rgba(248,113,113,0.6); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .topbar-utils .btn-logout:hover:not(:disabled) { background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%); color: #fff; border-color: #fca5a5; }
+
+    @media (max-width: 1100px) {
+      .topbar-inner { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "user utils" "actions actions"; }
+      .actions-bar { justify-content: flex-start; }
+    }
+    @media (max-width: 640px) {
+      .topbar-inner { column-gap: 10px; row-gap: 10px; }
+      .user-line { gap: 8px; }
+      .brand-mark { font-size: 18px; }
+      .user-chip { padding: 4px 11px; }
+      .user-chip .user-word { display: none; }
+      .topbar-utils { padding-left: 0; border-left: 0; gap: 6px; }
+      .topbar-utils .notif-bell-btn, .topbar-utils .btn-settings-icon { width: 38px; height: 38px; min-width: 38px; min-height: 0; }
+      .topbar-utils .btn-logout { min-height: 38px; padding: 0 12px; }
+      .actions-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+      .topbar .actions-bar .btn-sm { width: 100%; padding: 8px 4px; font-size: 12.5px; min-height: 40px; }
+    }
+    @media (max-width: 400px) {
+      .topbar-inner { column-gap: 6px; }
+      .brand-mark { font-size: 16px; letter-spacing: 0.1em; }
+      .topbar-utils { gap: 4px; }
+      .sync-pill { font-size: 9px; padding: 3px 6px; letter-spacing: 0.02em; }
+      .user-chip { padding: 3px 8px; font-size: 11.5px; }
+      .user-line { gap: 5px; }
+      .topbar .actions-bar .btn-sm { font-size: 11.5px; letter-spacing: -0.02em; }
+      .topbar-utils .btn-logout { padding: 0 8px; font-size: 11px; letter-spacing: 0.02em; }
+      .topbar-utils .notif-bell-btn, .topbar-utils .btn-settings-icon { width: 34px; height: 34px; min-width: 34px; min-height: 0; }
+    }
   </style>
 </head>
 <body>
@@ -1484,20 +1709,24 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="user-line">
-          <strong style="font-size:17px;letter-spacing:0.02em;">HSR</strong>
-          <span>• User: <strong id="active-user-label">ADMIN</strong></span>
+          <strong class="brand-mark">HSR</strong>
+          <span class="user-chip"><span class="user-word">User</span><strong id="active-user-label">ADMIN</strong></span>
           <span id="sync-status-pill" class="sync-pill local">LOCAL</span>
         </div>
         <div class="actions-bar">
           <button type="button" class="btn-purple btn-sm" id="btn-open-upload" data-perm="UPLOAD_EXCEL">↑ Upload Excel</button>
           <button type="button" class="btn-green btn-sm" id="btn-export-excel" data-perm="DOWNLOAD_EXPORT">↓ Export Excel</button>
           <button type="button" class="btn-accent btn-sm" id="btn-open-add-part" data-perm="ADD_STOCK">+ Add Part</button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-data-check" title="Find parts whose ERP code, SAP code and description do not match">✔ Data Verify</button>
           <button type="button" class="btn-ghost btn-sm" id="btn-sync-now">↻ Sync</button>
           <button type="button" class="btn-ghost btn-sm" id="btn-reset-demo" data-perm="DELETE_RECORDS">Reset</button>
-          <button type="button" class="notif-bell-btn" id="btn-open-notifications" title="Notifications" aria-label="Notifications">🔔<span id="notif-unread-badge" class="notif-badge-count hidden">0</span></button>
-          <button type="button" class="btn-red btn-sm" id="btn-logout">LOGOUT</button>
-          <button type="button" class="btn-settings-icon" id="tab-settings" title="Settings" aria-label="Settings">⚙</button>
         </div>
+        <div class="topbar-utils">
+          <button type="button" class="notif-bell-btn" id="btn-open-notifications" title="Notifications" aria-label="Notifications">🔔<span id="notif-unread-badge" class="notif-badge-count hidden">0</span></button>
+          <button type="button" class="btn-settings-icon" id="tab-settings" title="Settings" aria-label="Settings">⚙</button>
+          <button type="button" class="btn-red btn-sm btn-logout" id="btn-logout">LOGOUT</button>
+        </div>
+      </div>
       </div>
     </header>
 
@@ -1546,7 +1775,6 @@
               <button type="button" class="pill" data-reg-stock-filter="AVAILABLE">Available</button>
               <button type="button" class="pill" data-reg-stock-filter="OUT_OF_STOCK">Out of Stock</button>
               <button type="button" class="btn-ghost btn-sm" id="btn-open-col-layout" title="Add, remove, reorder, or resize Stock Register columns">⊞ Columns</button>
-              <button type="button" class="btn-ghost btn-sm" id="btn-data-check" title="Find parts whose code / SAP / description do not agree">✔ Data Check</button>
               <button type="button" class="btn-ghost btn-sm hidden" id="btn-clear-reg-filters">✕ Clear Filters (<span id="reg-filter-count">0</span>)</button>
             </div>
           </div>
@@ -2165,7 +2393,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
 
       <form id="io-form" novalidate>
         <!-- RGP / Returnable Ticket ID & Part Equivalence Info -->
-        <div id="io-rgp-banner" class="clock-bar hidden" style="margin-top:0;margin-bottom:12px;border-color:#0284c7;background:var(--accent-soft);">
+        <div id="io-rgp-banner" class="clock-bar hidden" style="margin-top:0;margin-bottom:12px;border-color:var(--accent);background:var(--accent-soft);">
           <span style="font-weight:800;color:var(--accent-ink);">Returnable Gate Pass (RGP) / Ticket ID:</span>
           <strong id="io-rgp-id-display" style="font-family:monospace;font-size:14.5px;color:var(--ink);">RGP-000</strong>
         </div>
@@ -2509,8 +2737,36 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       }
       function safeSet(key, val) {
         memStore.set(key, val);
-        try { if (window.localStorage) window.localStorage.setItem(key, val); } catch (e) {}
+        try { if (window.localStorage) window.localStorage.setItem(key, val); }
+        catch (e) {
+          // Storage full / blocked: the value only lives in memory until the app is closed. Warn (at most once a minute).
+          const now = Date.now();
+          if (!safeSet._warnAt || now - safeSet._warnAt > 60000) {
+            safeSet._warnAt = now;
+            try { showToast("Device storage is full or blocked - recent changes may not be saved. Export a backup now."); } catch (e2) {}
+          }
+        }
       }
+
+      // Global safety net: a single unexpected error must never leave the app half-broken without telling the user.
+      (function installErrorGuards() {
+        const logErr = (kind, err) => {
+          try {
+            const msg = String((err && (err.stack || err.message)) || err || "").slice(0, 400);
+            const raw = window.localStorage ? window.localStorage.getItem("HSR_ERROR_LOG") : null;
+            const list = raw ? JSON.parse(raw) : [];
+            list.push({ t: new Date().toISOString(), kind, msg });
+            if (window.localStorage) window.localStorage.setItem("HSR_ERROR_LOG", JSON.stringify(list.slice(-20)));
+          } catch (e) {}
+          const now = Date.now();
+          if (!installErrorGuards._at || now - installErrorGuards._at > 8000) {
+            installErrorGuards._at = now;
+            try { showToast("Something went wrong on this screen. Your saved data is safe - please retry."); } catch (e) {}
+          }
+        };
+        window.addEventListener("error", (ev) => { if (ev && ev.message && !/ResizeObserver|Script error/i.test(ev.message)) logErr("error", ev.error || ev.message); });
+        window.addEventListener("unhandledrejection", (ev) => logErr("promise", ev && ev.reason));
+      })();
       function safeRemove(key) {
         memStore.delete(key);
         try { if (window.localStorage) window.localStorage.removeItem(key); } catch (e) {}
@@ -2619,10 +2875,20 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         { id: "actions", label: "IN / OUT", defaultVisible: true, defaultWidth: 155, sortable: true, filterable: true, filterCol: "status" }
       ];
 
+      // Column layout belongs to the logged-in user: their own added columns, widths and order
+      // never change what other users see.
+      function currentLayoutUser() {
+        try { return (typeof uiState !== "undefined" && uiState.currentUser) ? String(uiState.currentUser).toUpperCase() : ""; } catch (e) { return ""; }
+      }
+      function customVisibleToMe(cc) { return !cc || !cc.owner || String(cc.owner).toUpperCase() === currentLayoutUser(); }
+      function myCustomColumns(list) { return (Array.isArray(list) ? list : []).filter(customVisibleToMe); }
+      function regLayoutKey() { return REG_LAYOUT_STORAGE_KEY + "_" + currentLayoutUser(); }
+      function sessionRegKey() { return SESSION_REG_LAYOUT_KEY + "_" + currentLayoutUser(); }
+
       function getAllColumnCatalog(customColsOverride) {
-        const customs = Array.isArray(customColsOverride)
+        const customs = myCustomColumns(Array.isArray(customColsOverride)
           ? customColsOverride
-          : (typeof db !== "undefined" && db && Array.isArray(db.customColumns) ? db.customColumns : []);
+          : (typeof db !== "undefined" && db && Array.isArray(db.customColumns) ? db.customColumns : []));
         const mappedCustoms = customs.map((cc) => ({
           id: cc.id,
           label: String(cc.label || cc.id).toUpperCase(),
@@ -2686,7 +2952,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
 
       function loadRegisterColumns() {
         try {
-          const raw = safeGet(REG_LAYOUT_STORAGE_KEY);
+          const raw = safeGet(regLayoutKey()) || safeGet(REG_LAYOUT_STORAGE_KEY);
           if (raw) return normalizeRegisterColumns(JSON.parse(raw));
         } catch (e) {}
         return getDefaultRegisterColumns();
@@ -2779,7 +3045,8 @@ Find the updated chennai stock report of {{DATE}}</textarea>
               .map((c) => ({
                 id: String(c.id),
                 label: String(c.label).toUpperCase(),
-                defaultWidth: Math.max(60, Math.min(600, parseInt(c.defaultWidth, 10) || 120))
+                defaultWidth: Math.max(60, Math.min(600, parseInt(c.defaultWidth, 10) || 120)),
+                ...(c.owner ? { owner: String(c.owner).toUpperCase() } : {})
               }))
           : [];
 
@@ -3278,7 +3545,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
             }
             if (!needPush) saveSyncBase(db);
             if (db.registerColumns) {
-              safeSet(REG_LAYOUT_STORAGE_KEY, JSON.stringify(db.registerColumns));
+              safeSet(regLayoutKey(), JSON.stringify(db.registerColumns));
             }
             safeSet(STORAGE_KEY, JSON.stringify(db));
 
@@ -4023,7 +4290,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
             "Total Stock": totalQty,
             "Status": totalQty > 0 ? "AVAILABLE" : "OUT OF STOCK"
           };
-          (db.customColumns || []).forEach((cc) => {
+          myCustomColumns(db.customColumns).forEach((cc) => {
             const k = String(cc.label || "").trim();
             if (k && !(k in row)) row[k] = (it.customValues && it.customValues[cc.id]) || "";
           });
@@ -4987,6 +5254,11 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         loginScreen.classList.add("hidden");
         appScreen.classList.remove("hidden");
         document.getElementById("active-user-label").textContent = uiState.currentUser;
+        if (uiState._layoutUser !== uiState.currentUser) {
+          uiState._layoutUser = uiState.currentUser;
+          uiState.activeRegColumnsOverride = null;
+          try { db.registerColumns = normalizeRegisterColumns(loadRegisterColumns(), db.customColumns || []); } catch (e) {}
+        }
 
         const cloudOnly = isCloudOnlyUser();
         const isAdmin = currentUserIsAdmin();
@@ -5080,9 +5352,9 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const btnRestore = document.getElementById("btn-restore-trigger");
         if (btnRestore) btnRestore.classList.toggle("hidden", !(isAdmin || hasPerm("UPLOAD_EXCEL")));
 
-        // Hide Column Configurator button if user lacks MODIFY_STOCK and ADMIN_SETTINGS
+        // Column add / reorder / resize is open to every logged-in user
         const btnColLayout = document.getElementById("btn-open-col-layout");
-        if (btnColLayout) btnColLayout.classList.toggle("hidden", !(isAdmin || hasPerm("MODIFY_STOCK")));
+        if (btnColLayout) btnColLayout.classList.remove("hidden");
 
         setSyncStatus(
           db.cloud && db.cloud.mode === "REST" && db.cloud.url ? "CLOUD LIVE" : "LOCAL",
@@ -5187,6 +5459,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
 
       function performLogout() {
         uiState.currentUser = null;
+        uiState._layoutUser = null;
+        uiState.activeRegColumnsOverride = null;
         uiState.activeMenuTarget = null;
         document.getElementById("col-popover").classList.add("hidden");
         document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.add("hidden"));
@@ -5763,7 +6037,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
 
       function getSessionRegisterColumns() {
         try {
-          const raw = sessionGet(SESSION_REG_LAYOUT_KEY);
+          const raw = sessionGet(sessionRegKey());
           if (raw) return JSON.parse(raw);
         } catch (e) {}
         return null;
@@ -5774,7 +6048,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       function keepLocalLayout(nextDb) {
         try {
           let local = (db && Array.isArray(db.registerColumns)) ? db.registerColumns : null;
-          if (!local) { const raw = safeGet(REG_LAYOUT_STORAGE_KEY); if (raw) local = JSON.parse(raw); }
+          if (!local) { const raw = safeGet(regLayoutKey()) || safeGet(REG_LAYOUT_STORAGE_KEY); if (raw) local = JSON.parse(raw); }
           if (local && nextDb) nextDb.registerColumns = normalizeRegisterColumns(local, nextDb.customColumns || []);
           if (nextDb && db && db.tableColumnLayouts && Object.keys(db.tableColumnLayouts).length) nextDb.tableColumnLayouts = db.tableColumnLayouts;
         } catch (e) {}
@@ -5812,7 +6086,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
               const sess = getSessionRegisterColumns();
               if (sess) {
                 const sc = sess.find((c) => c.id === colId);
-                if (sc) { sc.width = nextW; sessionSet(SESSION_REG_LAYOUT_KEY, JSON.stringify(sess)); }
+                if (sc) { sc.width = nextW; sessionSet(sessionRegKey(), JSON.stringify(sess)); }
               }
             } catch (e) {}
             const th = handle.closest("th");
@@ -5830,7 +6104,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             document.removeEventListener("mouseup", mouseUp);
             document.removeEventListener("touchmove", touchMove);
             document.removeEventListener("touchend", touchEnd);
-            safeSet(REG_LAYOUT_STORAGE_KEY, JSON.stringify(db.registerColumns));
+            safeSet(regLayoutKey(), JSON.stringify(db.registerColumns));
             persistDb(true);
             showToast("Column width saved as default layout");
           };
@@ -6040,7 +6314,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           const meta = catalogMap.get(c.id);
           if (!meta) return "";
           const delColBtn = meta.isCustom
-            ? `<button type="button" class="btn-red" data-col-del="${escapeAttr(c.id)}" title="Remove custom column">✕</button>`
+            ? `<button type="button" class="btn-red" data-col-del="${escapeAttr(c.id)}" title="Remove / hide this column (your login only)">✕</button>`
             : "";
           return `
             <div class="col-cfg-row" data-col-cfg-idx="${idx}">
@@ -6090,6 +6364,15 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         listEl.querySelectorAll("[data-col-del]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const colId = btn.getAttribute("data-col-del");
+            const defn = (uiState.draftCustomColumns || []).find((c) => c.id === colId);
+            if (defn && !defn.owner) {
+              // shared column (created by upload / admin): hide it for this login only, never delete it for others
+              const rc = (uiState.draftRegColumns || []).find((c) => c.id === colId);
+              if (rc) rc.visible = false;
+              showToast("Hidden on your screen only - other users still see it");
+              renderColumnLayoutModalList();
+              return;
+            }
             uiState.draftCustomColumns = (uiState.draftCustomColumns || []).filter((c) => c.id !== colId);
             uiState.draftRegColumns = (uiState.draftRegColumns || []).filter((c) => c.id !== colId);
             renderColumnLayoutModalList();
@@ -6109,7 +6392,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           return showToast("Column name already exists");
         }
         const newId = "CUSTOM_" + Date.now();
-        uiState.draftCustomColumns = [...(uiState.draftCustomColumns || []), { id: newId, label, defaultWidth: 130 }];
+        uiState.draftCustomColumns = [...(uiState.draftCustomColumns || []), { id: newId, label, defaultWidth: 130, owner: currentLayoutUser() }];
         uiState.draftRegColumns = [...(uiState.draftRegColumns || [])];
         const actionsAt = uiState.draftRegColumns.findIndex((c) => c.id === "actions");
         const insertAt = actionsAt >= 0 ? actionsAt : uiState.draftRegColumns.length;
@@ -6128,7 +6411,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         if (target) { target.value = b.getAttribute("data-restore-val") || ""; showToast("Old value placed in the form - press Save to apply"); }
       });
       document.getElementById("btn-open-col-layout").addEventListener("click", () => {
-        uiState.draftCustomColumns = (db.customColumns || []).map((c) => Object.assign({}, c));
+        uiState.draftCustomColumns = myCustomColumns(db.customColumns).map((c) => Object.assign({}, c));
         const activeSource = getSessionRegisterColumns() || uiState.activeRegColumnsOverride || db.registerColumns;
         uiState.draftRegColumns = normalizeRegisterColumns(activeSource, uiState.draftCustomColumns).map((c) => Object.assign({}, c));
         document.getElementById("new-col-name-input").value = "";
@@ -6147,11 +6430,13 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         }
         const prevCustomJson = JSON.stringify(db.customColumns || []);
         const nextCustoms = (uiState.draftCustomColumns || []).map((c) => Object.assign({}, c));
-        const customsChanged = prevCustomJson !== JSON.stringify(nextCustoms);
-        db.customColumns = nextCustoms;
+        const othersPrivate = (db.customColumns || []).filter((c) => !customVisibleToMe(c));
+        const mergedCustoms = othersPrivate.concat(nextCustoms);
+        const customsChanged = prevCustomJson !== JSON.stringify(mergedCustoms);
+        db.customColumns = mergedCustoms;
         const normalized = normalizeRegisterColumns(uiState.draftRegColumns, db.customColumns);
         uiState.activeRegColumnsOverride = normalized;
-        sessionSet(SESSION_REG_LAYOUT_KEY, JSON.stringify(normalized));
+        sessionSet(sessionRegKey(), JSON.stringify(normalized));
         if (customsChanged) {
           persistDb(true);
         }
@@ -6163,15 +6448,15 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         if (!uiState.draftRegColumns || !uiState.draftRegColumns.some((c) => c.visible)) {
           return showToast("Select at least one column");
         }
-        db.customColumns = (uiState.draftCustomColumns || []).map((c) => Object.assign({}, c));
+        db.customColumns = (db.customColumns || []).filter((c) => !customVisibleToMe(c)).concat((uiState.draftCustomColumns || []).map((c) => Object.assign({}, c)));
         db.registerColumns = normalizeRegisterColumns(uiState.draftRegColumns, db.customColumns);
         uiState.activeRegColumnsOverride = null;
-        sessionRemove(SESSION_REG_LAYOUT_KEY);
-        safeSet(REG_LAYOUT_STORAGE_KEY, JSON.stringify(db.registerColumns));
+        sessionRemove(sessionRegKey());
+        safeSet(regLayoutKey(), JSON.stringify(db.registerColumns));
         persistDb(true);
         document.getElementById("col-layout-modal").classList.add("hidden");
         renderRegisterTable();
-        showToast("Saved as default layout");
+        showToast("Saved as your default layout");
       });
 
       /* Column Filter & Sort Popover */
@@ -7324,7 +7609,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       function renderPartModalCustomFields(customValues) {
         const wrap = document.getElementById("pm-custom-fields-wrap");
         if (!wrap) return;
-        const customs = Array.isArray(db.customColumns) ? db.customColumns : [];
+        const customs = myCustomColumns(db.customColumns);
         if (!customs.length) {
           wrap.innerHTML = "";
           return;
@@ -7671,7 +7956,17 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         return out;
       }
 
-      function tableConfigKey(tableId) { return tableId === "ledger-table" ? "ledger" : "tracker"; }
+      function tableConfigKey(tableId) { const u = currentLayoutUser(); return (tableId === "ledger-table" ? "ledger" : "tracker") + (u ? ":" + u : ""); }
+      function legacyTableKey(tableId) { return tableId === "ledger-table" ? "ledger" : "tracker"; }
+      // first time a user opens a table: start from the older shared layout, then it is theirs alone
+      function seedTableLayout(tableId) {
+        db.tableColumnLayouts = db.tableColumnLayouts || {};
+        const key = tableConfigKey(tableId);
+        if (!Array.isArray(db.tableColumnLayouts[key]) || !db.tableColumnLayouts[key].length) {
+          const old = db.tableColumnLayouts[legacyTableKey(tableId)];
+          if (Array.isArray(old) && old.length) db.tableColumnLayouts[key] = old.map((c) => ({ ...c }));
+        }
+      }
 
       // Keep each column's original identity even after the user reorders it.
       // This makes Ledger and Stock Tracker use the same reliable configurator.
@@ -7688,7 +7983,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         if (!table) return;
         ensureBaseColumnIndexes(table);
         const key = tableConfigKey(tableId);
-        db.tableColumnLayouts = db.tableColumnLayouts || {};
+        seedTableLayout(tableId);
         let cfg = db.tableColumnLayouts[key];
         if (!Array.isArray(cfg) || !cfg.length) {
           cfg = Array.from(table.querySelectorAll("thead th")).map((th, i) => ({
@@ -7810,6 +8105,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         activeConfigTable = tableId;
         const headers = Array.from(table.querySelectorAll("thead th"));
         const headerByIndex = new Map(headers.map(th => [Number(th.dataset.baseColIndex), th]));
+        seedTableLayout(tableId);
         const saved = db.tableColumnLayouts && db.tableColumnLayouts[tableConfigKey(tableId)];
         const savedOrder = Array.isArray(saved) && saved.length ? saved : headers.map((th,i) => ({index:Number(th.dataset.baseColIndex ?? i),visible:true,width:Math.round(th.getBoundingClientRect().width)||120}));
         draftTableColumnConfig = savedOrder.map(c => {
@@ -7879,7 +8175,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
               <td>${escapeHtml(r.description || "")}</td>
               <td class="num-cell">${escapeHtml(r.bucket || "GOOD")}: ${Number(r.qty) || 0}</td>
               <td>${escapeHtml(snText)}</td>
-              <td><div style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(r.partyCategory || "")}</div><div>${escapeHtml(r.partyName || "")}</div></td>
+              <td><div style="font-size:10.5px;font-weight:700;letter-spacing:0.07em;color:var(--accent-ink);">${escapeHtml(r.partyCategory || "")}</div><div>${escapeHtml(r.partyName || "")}</div></td>
               <td>${escapeHtml(r.machineSl || "-")}</td>
               <td>${escapeHtml(r.engineer || "")}</td>
               <td>${escapeHtml(r.docket || "")}</td>
@@ -8087,7 +8383,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
               <td>${escapeHtml(r.description || "")}</td>
               <td class="num-cell">${escapeHtml(r.bucket || "GOOD")}: ${Number(r.qty) || 0}</td>
               <td>${escapeHtml(snText)}</td>
-              <td><div style="font-size:11px;font-weight:800;color:#0284c7;">${escapeHtml(r.partyCategory || "")}</div><div>${escapeHtml(r.partyName || "")}</div></td>
+              <td><div style="font-size:10.5px;font-weight:700;letter-spacing:0.07em;color:var(--accent-ink);">${escapeHtml(r.partyCategory || "")}</div><div>${escapeHtml(r.partyName || "")}</div></td>
               <td>${escapeHtml(r.engineer || "-")}</td>
               <td>${escapeHtml(r.docket || "-")}</td>
               <td>${escapeHtml(r.workflowRef || "-")}</td>
@@ -8502,7 +8798,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           ? issues.map((i) => `<div style="margin:0 0 12px;"><div style="font-weight:800;color:#b45309;">⚠ ${escapeHtml(i.title)}</div>${i.arr.map((x) => `<div style="font-size:12.5px;padding:3px 0;border-bottom:1px solid var(--line);"><b>${escapeHtml(x.code)}</b> · SAP ${escapeHtml(x.sapCode || "-")} · G${Number(x.good) || 0}/R${Number(x.repaired) || 0}/D${Number(x.defect) || 0}<br>${escapeHtml(x.description)}</div>`).join("")}</div>`).join("")
           : `<div style="font-weight:800;color:#15803d;">✔ No conflicts found: every SAP Part Code and ERP Part Code has one consistent description.</div>`;
         ov.innerHTML = `<div style="background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;max-width:520px;width:100%;max-height:80vh;display:flex;flex-direction:column;">
-          <h3 style="margin:0 0 8px;font-size:17px;">Data Check</h3>
+          <h3 style="margin:0 0 8px;font-size:17px;">Data Verify</h3>
           <div style="overflow:auto;flex:1;">${body}</div>
           <div style="font-size:12px;color:var(--muted);margin:8px 0;">Fix a record with Modify Part (tap its row). Its change history lets you restore an earlier value.</div>
           <button type="button" class="btn-primary" id="data-check-close">Close</button></div>`;
@@ -8566,18 +8862,33 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           rows = Array.from(byCode.values());
         }
         const seenImportCodes = new Set();
+        // Serial numbers must belong to one part only. Instead of cancelling the whole import because of one
+        // bad serial (e.g. a bin location typed in the serial column), collect them, ask once, and skip only those serials.
+        const serialSkips = [];
+        const claimedSerials = new Map();
         for (const r of rows) {
           const key = String(r.code || "").trim().toUpperCase();
           if (!key) continue;
           seenImportCodes.add(key);
-          const serialSet = new Set();
-          for (const sn of (r.serials || [])) {
-            if (serialSet.has(sn)) return showToast("CSV contains duplicate serial " + sn + " for " + key);
-            serialSet.add(sn);
+          r._dropSerials = new Set();
+          r.serials = Array.from(new Set(r.serials || []));
+          for (const sn of r.serials) {
+            const prev = claimedSerials.get(sn);
+            if (prev && prev !== r) { r._dropSerials.add(sn); serialSkips.push({ sn, code: key, owner: String(prev.code || "").toUpperCase() }); continue; }
             const conflict = db.items.find((it) => String(it.code || "").toUpperCase() !== key && (it.serials || []).includes(sn));
-            if (conflict) return showToast("Serial " + sn + " already belongs to part " + conflict.code + ". Import cancelled.");
+            if (conflict) { r._dropSerials.add(sn); serialSkips.push({ sn, code: key, owner: conflict.code }); continue; }
+            claimedSerials.set(sn, r);
           }
         }
+        if (serialSkips.length) {
+          const sample = serialSkips.slice(0, 5).map((x) => x.sn + "   (" + x.code + " - already on " + x.owner + ")").join("\n");
+          if (!confirm(serialSkips.length + " serial number(s) in this file already belong to another part:\n\n" + sample + (serialSkips.length > 5 ? "\n..." : "") +
+            "\n\nOK = import everything and leave these serials out.\nCancel = stop the import so you can correct the file.")) return;
+        }
+        rows.forEach((r) => {
+          if (r._dropSerials && r._dropSerials.size) r.serials = (r.serials || []).filter((sn) => !r._dropSerials.has(sn));
+          delete r._dropSerials;
+        });
 
         // Auto-create any extra columns from the uploaded CSV in db.customColumns & db.registerColumns
         const extraHeaders = Array.isArray(uiState.pendingImportExtraHeaders) ? uiState.pendingImportExtraHeaders : [];
@@ -8602,7 +8913,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           }
         });
         if (extraHeaders.length) {
-          safeSet(REG_LAYOUT_STORAGE_KEY, JSON.stringify(db.registerColumns));
+          safeSet(regLayoutKey(), JSON.stringify(db.registerColumns));
         }
 
         const buildCustomValuesMap = (extraVals) => {
@@ -8808,7 +9119,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
             db = normalizeDb(candidateDb);
             if (parsed.registerColumns) {
               db.registerColumns = normalizeRegisterColumns(parsed.registerColumns);
-              safeSet(REG_LAYOUT_STORAGE_KEY, JSON.stringify(db.registerColumns));
+              safeSet(regLayoutKey(), JSON.stringify(db.registerColumns));
             }
             if (parsed.themeMode) {
               safeSet(THEME_STORAGE_KEY, parsed.themeMode);
