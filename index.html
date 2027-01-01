@@ -2042,6 +2042,21 @@
       .ledger-date-select { padding-right: 22px !important; }
     }
     @media (max-width: 350px) { .ledger-date-select, .ledger-date-input { font-size: 11.5px !important; padding: 0 5px !important; } }
+
+    /* Pop-ups: identical in Chrome / Edge / Firefox - no top bar, scrollbar and background clipped to the rounded shape */
+    .modal-box {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--card) 92%, #e0f2fe) 0%, var(--card) 140px) !important;
+      border: 1.5px solid rgba(100,116,139,0.35) !important;
+      border-radius: 24px !important;
+      overflow-x: hidden !important; overflow-y: auto !important;
+      clip-path: inset(0 round 24px);
+      scrollbar-width: none !important;
+      box-shadow: none !important;
+    }
+    .modal-box::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none; }
+    html[data-theme="dark"] .modal-box { background: linear-gradient(180deg, color-mix(in srgb, var(--card) 90%, #0ea5e9) 0%, var(--card) 140px) !important; border-color: rgba(148,163,184,0.30) !important; box-shadow: none !important; }
+    /* soft shadow comes from the backdrop instead (shadow on the box would be cut by the clip) */
+    .modal-backdrop { background: radial-gradient(1000px 520px at 50% 40%, rgba(14,116,182,0.22), rgba(2,6,23,0.78)) !important; }
   </style>
 </head>
 <body>
