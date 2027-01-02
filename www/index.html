@@ -2148,6 +2148,75 @@
     .logs-keep-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; padding: 10px 12px; background: var(--card-alt); border: 1.5px solid var(--line); border-radius: 14px; font-size: 13.5px; font-weight: 700; }
     .logs-keep-row select { width: auto; min-width: 120px; min-height: 38px; padding: 4px 30px 4px 12px; border-radius: 999px; }
     .logs-keep-row #logs-keep-note { font-weight: 600; color: var(--muted); font-size: 12.5px; }
+
+    #pmaster-table table.sheet th, #pmaster-table table.sheet td { text-align: left !important; }
+    #pmaster-table table.sheet th { vertical-align: top; position: sticky; top: 0; z-index: 2; }
+    #pmaster-table .pm-th-name { display: block; margin-bottom: 6px; }
+    #pmaster-table .pm-col-filter { width: 100%; min-width: 90px; min-height: 32px; padding: 4px 10px; font-size: 12px; font-weight: 600; border-radius: 10px; text-transform: uppercase; }
+    #pmaster-table .pm-more { padding: 8px 12px; font-size: 12.5px; color: var(--muted); }
+    #part-master-section.pm-simple .settings-card-head > div > div,
+    #part-master-section.pm-simple .pm-edit,
+    #part-master-section.pm-simple #pmaster-preview,
+    #part-master-section.pm-simple #pmaster-apply,
+    #part-master-section.pm-simple #pmaster-clear,
+    #part-master-section.pm-simple #pmaster-export { display: none !important; }
+    #part-master-section.pm-simple #pmaster-table { max-height: calc(100vh - 360px) !important; min-height: 260px; }
+
+    /* Part Master list fits the screen: fixed column shares, wide description, narrow tax rate */
+    #pmaster-table { overflow-x: hidden !important; }
+    #pmaster-table table.sheet { width: 100% !important; min-width: 0 !important; table-layout: fixed; }
+    #pmaster-table table.sheet th, #pmaster-table table.sheet td { white-space: normal !important; overflow-wrap: anywhere; min-width: 0 !important; padding: 8px 10px; }
+    #pmaster-table table.sheet th:nth-child(1) { width: 15%; } #pmaster-table table.sheet th:nth-child(2) { width: 14%; }
+    #pmaster-table table.sheet th:nth-child(3) { width: 35%; } #pmaster-table table.sheet th:nth-child(4) { width: 14%; }
+    #pmaster-table table.sheet th:nth-child(5) { width: 12%; } #pmaster-table table.sheet th:nth-child(6) { width: 10%; }
+    #pmaster-table table.sheet th:nth-child(7) { width: 56px; }
+    #pmaster-table .pm-col-filter { min-width: 0; width: 100%; }
+    @media (max-width: 720px) {
+      #pmaster-table table.sheet th, #pmaster-table table.sheet td { padding: 6px 4px; font-size: 10.5px; line-height: 1.25; }
+      #pmaster-table .pm-th-name { font-size: 8.5px; letter-spacing: 0; }
+      #pmaster-table .pm-col-filter { font-size: 10px; min-height: 28px; padding: 2px 4px; border-radius: 8px; }
+      #pmaster-table table.sheet th:nth-child(1) { width: 17%; } #pmaster-table table.sheet th:nth-child(2) { width: 15%; }
+      #pmaster-table table.sheet th:nth-child(3) { width: 31%; } #pmaster-table table.sheet th:nth-child(4) { width: 14%; }
+      #pmaster-table table.sheet th:nth-child(5) { width: 12%; } #pmaster-table table.sheet th:nth-child(6) { width: 11%; }
+      #pmaster-table table.sheet th:nth-child(7) { width: 34px; }
+    }
+    #pmaster-table td .btn-sm { padding: 4px 8px; min-height: 30px; min-width: 0; }
+    @media (max-width: 720px) { #pmaster-table td .btn-sm { padding: 2px 0; min-height: 26px; width: 100%; font-size: 11px; } }
+
+    #pm-view-box { width: min(1100px, 96vw); max-width: 96vw !important; max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; }
+    #pm-view-box #pmv-slot { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+    #pm-view-box #pmaster-table { max-height: none !important; flex: 1; overflow-y: auto !important; min-height: 200px; }
+    @media (max-width: 720px) { #pm-view-box { width: 100vw; max-width: 100vw !important; max-height: 94vh; padding: 14px 10px !important; } }
+
+    #pmaster-table .th-inner { display: flex; align-items: center; justify-content: flex-start; gap: 6px; }
+    #pmaster-table .col-dd-btn.pm-on { background: #f59e0b !important; color: #111 !important; }
+    #col-popover { z-index: 100000 !important; }
+    #pmaster-table .th-inner > span { min-width: 0; overflow-wrap: anywhere; flex: 1 1 auto; }
+    #pmaster-table .col-dd-btn { flex: 0 0 auto; }
+    @media (max-width: 720px) {
+      #pmaster-table .th-inner { flex-direction: column; align-items: flex-start; gap: 3px; }
+      #pmaster-table .th-inner > span { font-size: 8.5px; letter-spacing: 0; line-height: 1.15; }
+      #pmaster-table .col-dd-btn { width: 20px; min-width: 20px; height: 20px; min-height: 20px; padding: 0; font-size: 11px; line-height: 1; }
+    }
+    #pmaster-table .th-inner, #pmaster-table .th-inner > span { white-space: normal !important; text-overflow: clip !important; overflow: visible !important; }
+
+
+    #pm-view-modal { align-items: flex-start !important; justify-content: flex-start !important; padding: 0 !important; }
+    #pm-view-box { position: absolute; top: var(--pmv-top, 80px); left: var(--pmv-left, 12px); width: var(--pmv-w, 96vw) !important; max-width: none !important; height: var(--pmv-h, 80vh); max-height: none !important; margin: 0 !important; padding: 18px 18px 14px !important; border-radius: 24px !important; box-shadow: 0 24px 60px rgba(8,20,45,.45), 0 0 0 1px rgba(56,189,248,.25) !important; }
+    #pm-view-box #pmaster-table { max-height: none !important; }
+    @media (max-width: 720px) { #pm-view-box { padding: 14px 10px 10px !important; border-radius: 20px !important; } }
+
+    /* Table scrollbars start BELOW the blue heading row; heading corners curve on both sides */
+    .table-wrap { scrollbar-width: thin; }
+    .table-wrap::-webkit-scrollbar { width: 6px; height: 6px; }
+    .table-wrap::-webkit-scrollbar-track { background: transparent; margin-top: var(--thh, 52px); margin-bottom: 8px; }
+    .table-wrap::-webkit-scrollbar-track:horizontal { margin: 0 14px; }
+    .table-wrap::-webkit-scrollbar-corner { background: transparent; }
+    .table-wrap::-webkit-scrollbar-thumb { background: rgba(100,116,139,.5); border-radius: 999px; border: 0; background-clip: border-box; }
+    .table-wrap table.sheet thead th:first-child { border-top-left-radius: 16px; }
+    /* fill the scrollbar strip beside the heading row with the same blue, so the heading looks complete and both top corners are curved */
+    .table-wrap { background-image: linear-gradient(180deg, #0a7cc0 0, #075f96 var(--thh, 40px), transparent var(--thh, 40px)) !important; background-repeat: no-repeat !important; background-attachment: scroll !important; }
+    @supports (-moz-appearance: none) { .table-wrap { scrollbar-width: none; } }
   </style>
 </head>
 <body>
@@ -3012,6 +3081,16 @@ Find the updated chennai stock report of {{DATE}}</textarea>
   </div>
 
   <!-- SECURITY PASSWORD VERIFICATION MODAL (FOR DELETE PART / CLEAR LEDGER / RESET) -->
+  <div id="pm-view-modal" class="modal-backdrop hidden">
+    <div class="modal-box" id="pm-view-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:18px;">Part Master List</h3>
+        <span class="status-badge" style="background:var(--accent-soft);color:var(--accent-ink);" id="pmv-count"></span>
+        <button type="button" class="btn-ghost btn-sm" id="pmv-close" style="margin-left:auto;">✕</button>
+      </div>
+      <div id="pmv-slot"></div>
+    </div>
+  </div>
   <div id="pm-add-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:560px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -6587,13 +6666,54 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         );
       });
 
+      // Home-screen Part Master button: a separate window with only the search bar and the list
+      // (the search box and table are moved into the window and put back on close, so the same handlers keep working)
+      function openPartMasterWindow() {
+        const m = document.getElementById("pm-view-modal"), slot = document.getElementById("pmv-slot");
+        slot.appendChild(document.getElementById("pmaster-search"));
+        slot.appendChild(document.getElementById("pmaster-table"));
+        m.classList.remove("hidden");
+        fitPartMasterWindow();
+        renderPartMasterPanel();
+        const c = document.getElementById("pmv-count"); if (c) c.textContent = (db.partMaster || []).length + " PARTS";
+        setTimeout(() => { try { document.getElementById("pmaster-search").focus(); } catch (e) {} }, 80);
+      }
+      // The window sits just under the top banner, as wide as the banner, and fills the rest of the screen height
+      function fitPartMasterWindow() {
+        const box = document.getElementById("pm-view-box"), tb = document.querySelector(".topbar");
+        if (!box || !tb) return;
+        const r = tb.getBoundingClientRect(), gap = window.innerWidth <= 720 ? 10 : 14;
+        const top = Math.max(0, Math.round(r.bottom)) + gap;
+        box.style.setProperty("--pmv-top", top + "px");
+        box.style.setProperty("--pmv-left", Math.round(r.left + gap) + "px");
+        box.style.setProperty("--pmv-w", Math.round(r.width - gap * 2) + "px");
+        box.style.setProperty("--pmv-h", Math.max(320, Math.round(window.innerHeight - top - gap)) + "px");
+      }
+      window.addEventListener("resize", () => { const m = document.getElementById("pm-view-modal"); if (m && !m.classList.contains("hidden")) fitPartMasterWindow(); });
+      function closePartMasterWindow() {
+        const m = document.getElementById("pm-view-modal"); if (!m || m.classList.contains("hidden")) return;
+        const sec = document.getElementById("part-master-section");
+        sec.appendChild(document.getElementById("pmaster-search"));
+        sec.appendChild(document.getElementById("pmaster-table"));
+        m.classList.add("hidden");
+      }
+      document.getElementById("pmv-close").addEventListener("click", closePartMasterWindow);
+      document.getElementById("pm-view-modal").addEventListener("click", (ev) => { if (ev.target.id === "pm-view-modal") closePartMasterWindow(); });
+      document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closePartMasterWindow(); });
+      // Keep each table's scrollbar starting under its heading row (CSS var --thh = heading height)
+      (function syncTableHeadHeights() {
+        let t = null;
+        const run = () => { t = null; document.querySelectorAll(".table-wrap").forEach((w) => { const th = w.querySelector("thead"); if (th) { const h = Math.round(th.getBoundingClientRect().height); if (h > 20) w.style.setProperty("--thh", h + "px"); } }); };
+        const sched = () => { if (!t) t = setTimeout(run, 60); };
+        try { new MutationObserver(sched).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+        window.addEventListener("resize", sched); sched();
+      })();
       document.getElementById("tab-register").addEventListener("click", () => navigateToTab("register"));
       document.getElementById("tab-ledger").addEventListener("click", () => navigateToTab("ledger"));
       document.getElementById("tab-returnable").addEventListener("click", () => navigateToTab("returnable"));
       document.getElementById("btn-part-master").addEventListener("click", () => {
         if (!canPartMaster()) return showToast("You do not have the PART MASTER right");
-        if (uiState.activeTab !== "settings") { uiState.settingsTab = "master"; navigateToTab("settings"); }
-        applySettingsTab("master", true);
+        openPartMasterWindow();
       });
 
       document.getElementById("tab-settings").addEventListener("click", () => {
@@ -7582,7 +7702,9 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const [scope, col] = target.split(":");
         document.getElementById("pop-title").textContent = "FILTER & SORT: " + col.toUpperCase();
 
-        let rawVals = scope === "register"
+        let rawVals = scope === "pm"
+          ? (db.partMaster || []).map((e) => String(e[col] || "")).filter(Boolean)
+          : scope === "register"
           ? db.items.map((it) => String(getRegColumnValue(it, col)))
           : db.ledger.map((r) => String(getLedgerColumnValue(r, col)));
 
@@ -7592,7 +7714,8 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         }
 
         const uniqueVals = Array.from(new Set(rawVals));
-        const filterMap = scope === "register" ? uiState.regColFilters : uiState.ledgerColFilters;
+        const filterMap = scope === "pm" ? (uiState.pmColFilters = uiState.pmColFilters || {}) : scope === "register" ? uiState.regColFilters : uiState.ledgerColFilters;
+        const rerender = () => { if (scope === "pm") renderPartMasterPanel(); else if (scope === "register") renderRegisterTable(); else renderLedgerTable(); };
         const currentSel = Array.isArray(filterMap[col]) ? new Set(filterMap[col]) : new Set(uniqueVals);
 
         const searchInp = document.getElementById("pop-search");
@@ -7630,13 +7753,15 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
 
         function drawList() {
           const q = searchInp.value.trim().toUpperCase();
-          const filtered = uniqueVals.filter((v) => v.toUpperCase().includes(q));
+          const filteredAll = uniqueVals.filter((v) => v.toUpperCase().includes(q));
+          const filtered = scope === "pm" ? filteredAll.slice(0, 300) : filteredAll;
           listEl.innerHTML = filtered.length
             ? filtered.map((v) => {
                 const checked = currentSel.has(v) ? "checked" : "";
                 return `<label class="pop-val-item"><input type="checkbox" value="${escapeAttr(v)}" ${checked} /><span>${escapeHtml(v)}</span></label>`;
               }).join("")
             : '<div style="padding:8px;color:var(--muted);">No values</div>';
+          if (scope === "pm" && filteredAll.length > filtered.length) listEl.insertAdjacentHTML("beforeend", '<div style="padding:8px;color:var(--muted);font-size:12px;">Showing first 300 of ' + filteredAll.length + " - type above to narrow.</div>");
           listEl.querySelectorAll("input[type=checkbox]").forEach((cb) => {
             cb.addEventListener("change", () => {
               if (cb.checked) currentSel.add(cb.value);
@@ -7664,13 +7789,15 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         document.getElementById("pop-clr-all").onclick = () => { currentSel.clear(); drawList(); };
 
         document.getElementById("pop-sort-asc").onclick = () => {
-          if (scope === "register") { uiState.regSortCol = col; uiState.regSortDir = "asc"; renderRegisterTable(); }
+          if (scope === "pm") { uiState.pmSortCol = col; uiState.pmSortDir = "asc"; renderPartMasterPanel(); }
+          else if (scope === "register") { uiState.regSortCol = col; uiState.regSortDir = "asc"; renderRegisterTable(); }
           else { uiState.ledgerSortCol = col; uiState.ledgerSortDir = "asc"; renderLedgerTable(); }
           popover.classList.add("hidden");
         };
 
         document.getElementById("pop-sort-desc").onclick = () => {
-          if (scope === "register") { uiState.regSortCol = col; uiState.regSortDir = "desc"; renderRegisterTable(); }
+          if (scope === "pm") { uiState.pmSortCol = col; uiState.pmSortDir = "desc"; renderPartMasterPanel(); }
+          else if (scope === "register") { uiState.regSortCol = col; uiState.regSortDir = "desc"; renderRegisterTable(); }
           else { uiState.ledgerSortCol = col; uiState.ledgerSortDir = "desc"; renderLedgerTable(); }
           popover.classList.add("hidden");
         };
@@ -7683,17 +7810,16 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           }
           if (scope === "register" && uiState.regSortCol === col) uiState.regSortCol = null;
           if (scope === "ledger" && uiState.ledgerSortCol === col) uiState.ledgerSortCol = null;
+          if (scope === "pm" && uiState.pmSortCol === col) uiState.pmSortCol = null;
           popover.classList.add("hidden");
-          if (scope === "register") renderRegisterTable();
-          else renderLedgerTable();
+          rerender();
         };
 
         document.getElementById("pop-apply").onclick = () => {
           if (currentSel.size === uniqueVals.length) delete filterMap[col];
           else filterMap[col] = Array.from(currentSel);
           popover.classList.add("hidden");
-          if (scope === "register") renderRegisterTable();
-          else renderLedgerTable();
+          rerender();
         };
 
         popover.classList.remove("hidden");
@@ -9297,15 +9423,40 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const list = db.partMaster || [];
         const cnt = document.getElementById("pmaster-count");
         if (cnt) cnt.textContent = list.length + " PARTS";
-        const q = String((document.getElementById("pmaster-search") || {}).value || "").trim().toUpperCase();
-        const hits = q ? list.filter((e) => e.erp.includes(q) || e.sap.includes(q) || e.desc.includes(q) || (e.make || "").includes(q) || (e.hsn || "").includes(q)) : list;
+        const sec = document.getElementById("part-master-section");
+        if (sec) sec.classList.toggle("pm-simple", Boolean(uiState.pmSimple));
         const box = document.getElementById("pmaster-table");
         if (!box) return;
-        if (!list.length) { box.innerHTML = '<div style="padding:16px;color:var(--muted);font-weight:700;">The list is empty. Upload a file above, or add parts with Add Part and they will appear here.</div>'; return; }
-        const shown = hits.slice(0, 150);
-        box.innerHTML = '<table class="sheet"><thead><tr><th>ERP PART CODE</th><th>SAP PART CODE</th><th>DESCRIPTION</th><th>MAKE</th><th>HSN</th><th>TAX RATE</th>' + (pmCanEdit ? '<th></th>' : '') + '</tr></thead><tbody>' +
-          shown.map((e) => '<tr><td style="font-weight:800;">' + escapeHtml(e.erp || "-") + '</td><td>' + escapeHtml(e.sap || "-") + '</td><td style="text-align:left;">' + escapeHtml(e.desc) + '</td><td>' + escapeHtml(e.make || "-") + '</td><td>' + escapeHtml(e.hsn || "-") + '</td><td>' + (e.tax ? escapeHtml(e.tax) + "%" : "-") + '</td>' + (pmCanEdit ? '<td><button type="button" class="btn-ghost btn-sm" data-pmaster-del="' + escapeHtml(e.erp + "|" + e.sap) + '" title="Remove from list">✕</button></td>' : '') + '</tr>').join("") +
-          '</tbody></table>' + (hits.length > shown.length ? '<div style="padding:8px 12px;font-size:12.5px;color:var(--muted);">Showing ' + shown.length + " of " + hits.length + " - search to narrow.</div>" : "");
+        if (!list.length) { box.innerHTML = '<div style="padding:16px;color:var(--muted);font-weight:700;">The list is empty.' + (pmCanEdit ? ' Upload a file, or add parts with Add Part.' : '') + '</div>'; return; }
+        const cols = [["erp", "ERP PART CODE"], ["sap", "SAP PART CODE"], ["desc", "DESCRIPTION"], ["make", "MAKE"], ["hsn", "HSN"], ["tax", "TAX RATE"]];
+        const cf = uiState.pmColFilters = uiState.pmColFilters || {};
+        box.innerHTML = '<table class="sheet"><thead><tr>' + cols.map((c) => '<th><span class="th-inner"><span>' + c[1] + (uiState.pmSortCol === c[0] ? (uiState.pmSortDir === "desc" ? " \u25BC" : " \u25B2") : "") + '</span><button type="button" class="col-dd-btn' + (Array.isArray(cf[c[0]]) ? " pm-on" : "") + '" data-col-menu="pm:' + c[0] + '" title="Filter or Sort ' + c[1] + '">\u25BE</button></span></th>').join("") + (pmCanEdit ? '<th></th>' : '') + '</tr></thead><tbody></tbody></table><div class="pm-more"></div>';
+        pmRenderBody();
+      }
+      // Rebuilds only the rows (so typing in a column filter never loses focus)
+      function pmRenderBody() {
+        const box = document.getElementById("pmaster-table");
+        const tb = box && box.querySelector("tbody");
+        if (!tb) return;
+        const pmCanEdit = currentUserIsAdmin();
+        const list = db.partMaster || [];
+        const q = String((document.getElementById("pmaster-search") || {}).value || "").trim().toUpperCase();
+        const cf = uiState.pmColFilters || {};
+        const fk = Object.keys(cf).filter((k) => Array.isArray(cf[k]));
+        const fs = {}; fk.forEach((k) => { fs[k] = new Set(cf[k]); });
+        let hits = (q || fk.length) ? list.filter((e) => {
+          if (q && !(e.erp.includes(q) || e.sap.includes(q) || e.desc.includes(q) || (e.make || "").includes(q) || (e.hsn || "").includes(q))) return false;
+          for (let n = 0; n < fk.length; n++) { if (!fs[fk[n]].has(String(e[fk[n]] || ""))) return false; }
+          return true;
+        }) : list;
+        if (uiState.pmSortCol) {
+          const sc = uiState.pmSortCol, dir = uiState.pmSortDir === "desc" ? -1 : 1;
+          hits = hits.slice().sort((a, b) => dir * String(a[sc] || "").localeCompare(String(b[sc] || ""), undefined, { numeric: true }));
+        }
+        const shown = hits.slice(0, 200);
+        tb.innerHTML = shown.length ? shown.map((e) => '<tr><td style="font-weight:800;">' + escapeHtml(e.erp || "-") + '</td><td>' + escapeHtml(e.sap || "-") + '</td><td>' + escapeHtml(e.desc) + '</td><td>' + escapeHtml(e.make || "-") + '</td><td>' + escapeHtml(e.hsn || "-") + '</td><td>' + (e.tax ? escapeHtml(e.tax) + "%" : "-") + '</td>' + (pmCanEdit ? '<td><button type="button" class="btn-ghost btn-sm" data-pmaster-del="' + escapeHtml(e.erp + "|" + e.sap) + '" title="Remove from list">✕</button></td>' : '') + '</tr>').join("") : '<tr><td colspan="7" style="padding:16px;color:var(--muted);font-weight:700;">No part matches your search / filters.</td></tr>';
+        const more = box.querySelector(".pm-more");
+        if (more) more.textContent = hits.length > shown.length ? "Showing " + shown.length + " of " + hits.length + " - search or filter to narrow." : (hits.length + " of " + list.length + " parts");
       }
       (function wirePartMasterSettings() {
         const fileEl = document.getElementById("pmaster-file");
@@ -9374,7 +9525,15 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           if (ev.key === "Enter" && ev.target && ev.target.tagName === "INPUT") { ev.preventDefault(); document.getElementById("pmf-add").click(); }
           if (ev.key === "Escape") pmAddModal.classList.add("hidden");
         });
-        document.getElementById("pmaster-search").addEventListener("input", renderPartMasterPanel);
+        document.getElementById("pmaster-search").addEventListener("input", pmRenderBody);
+        document.getElementById("pmaster-table").addEventListener("click", (ev) => {
+          const btn = ev.target.closest("[data-col-menu^='pm:']");
+          if (!btn) return;
+          ev.stopPropagation();
+          const target = btn.getAttribute("data-col-menu"), pop = document.getElementById("col-popover");
+          if (!pop.classList.contains("hidden") && uiState.activeMenuTarget === target) { pop.classList.add("hidden"); uiState.activeMenuTarget = null; return; }
+          openColumnMenu(target, btn.getBoundingClientRect());
+        });
         document.getElementById("pmaster-table").addEventListener("click", (ev) => {
           const b = ev.target.closest("[data-pmaster-del]");
           if (!b) return;
