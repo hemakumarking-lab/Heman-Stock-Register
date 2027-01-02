@@ -2057,6 +2057,97 @@
     html[data-theme="dark"] .modal-box { background: linear-gradient(180deg, color-mix(in srgb, var(--card) 90%, #0ea5e9) 0%, var(--card) 140px) !important; border-color: rgba(148,163,184,0.30) !important; box-shadow: none !important; }
     /* soft shadow comes from the backdrop instead (shadow on the box would be cut by the clip) */
     .modal-backdrop { background: radial-gradient(1000px 520px at 50% 40%, rgba(14,116,182,0.22), rgba(2,6,23,0.78)) !important; }
+
+    /* ===== Smoother motion (no heavy blur, GPU-only animations) ===== */
+    .modal-backdrop { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(2,14,36,0.62) !important; animation: hsrFade .22s ease-out both; }
+    .modal-box { animation: hsrModalIn .30s cubic-bezier(.2,.85,.25,1) both !important; will-change: transform, opacity; overscroll-behavior: contain; scroll-behavior: smooth; backface-visibility: hidden; transform: translateZ(0); }
+    @keyframes hsrFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes hsrModalIn { from { opacity: 0; transform: translate3d(0,16px,0) scale(.975); } to { opacity: 1; transform: translate3d(0,0,0) scale(1); } }
+    .pill, .btn, .btn-sm, .btn-ghost, .btn-primary, .tab-count, .kpi-card, .nav-tabs .pill, .col-dd-btn, .modal-box input, .modal-box select, .modal-box textarea {
+      transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .2s ease, transform .18s cubic-bezier(.2,.8,.2,1), opacity .18s ease; }
+    .pill:active, .btn:active, .btn-sm:active, .btn-primary:active { transform: scale(.97); }
+    table.sheet tbody tr { transition: background-color .15s ease; }
+    .view, .page-view, [id^="view-"] { backface-visibility: hidden; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+
+    /* ===== Premium page transition: only the page content fades and rises a little (no whole-screen slide) ===== */
+    .animate-view { will-change: opacity, transform; animation: hsrViewIn .24s cubic-bezier(.22,.8,.25,1) both !important; }
+    .animate-view.nav-back { animation: hsrViewInBack .24s cubic-bezier(.22,.8,.25,1) both !important; }
+    @keyframes hsrViewIn { from { opacity: 0; transform: translate3d(0,10px,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
+    @keyframes hsrViewInBack { from { opacity: 0; transform: translate3d(0,-8px,0); } to { opacity: 1; transform: translate3d(0,0,0); } }
+    #view-register, #view-ledger, #view-returnable { contain: layout style; }
+    .table-wrap { contain: layout paint; overscroll-behavior: contain; }
+    #main-workspace-page.animate-view { animation: none !important; }
+
+    /* Keep already-built pages "parked" instead of destroying their layout: re-opening a big page is then instant */
+    @supports (content-visibility: hidden) {
+      #view-register.hidden, #view-ledger.hidden, #view-returnable.hidden {
+        display: block !important; content-visibility: hidden; contain-intrinsic-size: 0 0; height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; border: 0 !important; pointer-events: none; visibility: hidden;
+      }
+    }
+
+    /* Header buttons: row 1 = Upload / Export / Add Part (3), row 2 = the four round tabs Data Verify / Part Master / Sync / Reset in ONE line */
+    @media (max-width: 720px) {
+      .topbar .actions-bar.has-pm { display: grid !important; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
+      .topbar .actions-bar.has-pm > .btn-sm { grid-column: span 4; }
+      .topbar .actions-bar.has-pm > #btn-data-check, .topbar .actions-bar.has-pm > #btn-part-master,
+      .topbar .actions-bar.has-pm > #btn-sync-now, .topbar .actions-bar.has-pm > #btn-reset-demo {
+        grid-column: span 3; padding: 8px 2px !important; font-size: 11.5px !important; letter-spacing: -0.03em !important; border-radius: 999px !important; white-space: nowrap; }
+      .topbar .actions-bar.has-pm:has(> #btn-reset-demo.hidden) > #btn-data-check,
+      .topbar .actions-bar.has-pm:has(> #btn-reset-demo.hidden) > #btn-part-master,
+      .topbar .actions-bar.has-pm:has(> #btn-reset-demo.hidden) > #btn-sync-now { grid-column: span 4; }
+    }
+    @media (max-width: 370px) {
+      .topbar .actions-bar.has-pm > #btn-data-check, .topbar .actions-bar.has-pm > #btn-part-master { font-size: 10.5px !important; }
+      .topbar .actions-bar.has-pm > #btn-sync-now, .topbar .actions-bar.has-pm > #btn-reset-demo { font-size: 10.5px !important; }
+    }
+    @media (min-width: 721px) {
+      .topbar .actions-bar.has-pm { gap: 6px; flex-wrap: wrap; justify-content: center; }
+      .topbar .actions-bar.has-pm > .btn-sm { padding: 8px 10px; font-size: 12.5px; }
+    }
+    @media (min-width: 1200px) { .topbar .actions-bar.has-pm { flex-wrap: nowrap; } }
+
+    @media (max-width: 340px) {
+      .topbar .brand-mark { font-size: 14px; letter-spacing: 0.06em; }
+      .topbar .user-chip { padding: 3px 7px; font-size: 10.5px; }
+      .topbar .sync-pill { font-size: 8px; padding: 2px 5px; }
+      .topbar .user-line { gap: 4px; }
+      .topbar-utils .notif-bell-btn, .topbar-utils .btn-settings-icon { width: 30px; height: 30px; min-width: 30px; }
+      .topbar-utils .btn-logout { padding: 0 7px; font-size: 10px; min-height: 30px; }
+      .topbar-utils { gap: 3px; }
+    }
+
+    /* Part Master: add-single-part form */
+    .pm-add-box { background: var(--card-alt); border: 1.5px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+    .pm-add-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .pm-add-grid .pm-span2 { grid-column: span 2; }
+    #pm-add-modal .pm-add-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; }
+    #pm-add-modal .pm-add-grid .pm-span2 { grid-column: span 2; }
+    #pm-add-modal .field-group { margin: 0 0 6px; }
+
+    #pmaster-table table.sheet { min-width: 760px; }
+    #pmaster-table table.sheet th, #pmaster-table table.sheet td { white-space: nowrap; }
+    #pmaster-table table.sheet td:nth-child(3) { white-space: normal; min-width: 240px; }
+
+    /* Logs: tappable rows + details window */
+    .log-row[data-log-t] { cursor: pointer; transition: background-color .15s ease; }
+    .log-row[data-log-t]:hover, .log-row[data-log-t]:focus-visible { background: var(--accent-soft); outline: none; }
+    .log-more { margin-left: 8px; font-size: 11.5px; font-weight: 800; color: var(--accent-ink); white-space: nowrap; opacity: .75; }
+    .ld-box { background: var(--card-alt); border: 1.5px solid var(--line); border-radius: 14px; padding: 11px 13px; margin-bottom: 10px; font-size: 13.5px; }
+    .ld-means { background: var(--accent-soft); }
+    .ld-label { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .ld-pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; max-height: 220px; overflow: auto; }
+    .ld-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 13px; }
+    .ld-table th { text-align: left; width: 38%; padding: 6px 8px; color: var(--muted); font-weight: 700; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .ld-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); word-break: break-word; }
+    #log-detail-title .log-lv { font-size: 11px; padding: 3px 8px; border-radius: 999px; }
+
+    .logs-keep-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; padding: 10px 12px; background: var(--card-alt); border: 1.5px solid var(--line); border-radius: 14px; font-size: 13.5px; font-weight: 700; }
+    .logs-keep-row select { width: auto; min-width: 120px; min-height: 38px; padding: 4px 30px 4px 12px; border-radius: 999px; }
+    .logs-keep-row #logs-keep-note { font-weight: 600; color: var(--muted); font-size: 12.5px; }
   </style>
 </head>
 <body>
@@ -2066,7 +2157,7 @@
       <div class="brand-row">
         <span class="hsr-brand-badge">INVENTORY &amp; SERVICE PORTAL</span>
         <h1 style="margin:0;font-size:24px;font-weight:900;letter-spacing:-0.01em;">HSR — Stock Register</h1>
-        <div style="font-size:13px;color:var(--muted);margin-top:3px;">Stock IN / OUT Register • v1.0.2027.01.01.2300.r90</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:3px;">Stock IN / OUT Register • v1.0.2027.01.02.0120.r91</div>
       </div>
 
       <form id="login-form">
@@ -2111,12 +2202,13 @@
           <span id="sync-status-pill" class="sync-pill local">LOCAL</span>
         </div>
         <div class="actions-bar">
-          <button type="button" class="btn-purple btn-sm" id="btn-open-upload" data-perm="UPLOAD_EXCEL">↑ Upload Excel</button>
-          <button type="button" class="btn-green btn-sm" id="btn-export-excel" data-perm="DOWNLOAD_EXPORT">↓ Export Excel</button>
-          <button type="button" class="btn-accent btn-sm" id="btn-open-add-part" data-perm="ADD_STOCK">+ Add Part</button>
-          <button type="button" class="btn-ghost btn-sm" id="btn-data-check" title="Find parts whose ERP code, SAP code and description do not match">✔ Data Verify</button>
-          <button type="button" class="btn-ghost btn-sm" id="btn-sync-now">↻ Sync</button>
-          <button type="button" class="btn-ghost btn-sm" id="btn-reset-demo" data-perm="DELETE_RECORDS">Reset</button>
+          <button type="button" class="btn-purple btn-sm" id="btn-open-upload" data-ico="↑" data-short="Upload" data-perm="UPLOAD_EXCEL">↑ Upload Excel</button>
+          <button type="button" class="btn-green btn-sm" id="btn-export-excel" data-ico="↓" data-short="Export" data-perm="DOWNLOAD_EXPORT">↓ Export Excel</button>
+          <button type="button" class="btn-accent btn-sm" id="btn-open-add-part" data-ico="+" data-short="Add" data-perm="ADD_STOCK">+ Add Part</button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-data-check" data-ico="✔" data-short="Verify" title="Find parts whose ERP code, SAP code and description do not match">✔ Data Verify</button>
+          <button type="button" class="btn-ghost btn-sm hidden" id="btn-part-master" data-ico="▤" data-short="Master" title="Part Master list (ERP + SAP + description)">▤ Part Master</button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-sync-now" data-ico="↻" data-short="Sync">↻ Sync</button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-reset-demo" data-ico="↺" data-short="Reset" data-perm="DELETE_RECORDS">Reset</button>
         </div>
         <div class="topbar-utils">
           <button type="button" class="notif-bell-btn" id="btn-open-notifications" title="Notifications" aria-label="Notifications">🔔<span id="notif-unread-badge" class="notif-badge-count hidden">0</span></button>
@@ -2400,6 +2492,14 @@
               <button type="button" class="btn-ghost" id="logs-download">Download .txt</button>
               <button type="button" class="btn-red btn-sm" id="logs-clear">Clear logs</button>
             </div>
+            <div class="logs-keep-row">
+              <label for="logs-keep">Auto-clear logs older than</label>
+              <select id="logs-keep">
+                <option value="1">1 day</option><option value="3">3 days</option><option value="7">7 days</option>
+                <option value="15">15 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="0">Never</option>
+              </select>
+              <span id="logs-keep-note"></span>
+            </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;" id="logs-filter">
               <button type="button" class="pill active" data-logs-filter="ALL">All</button>
               <button type="button" class="pill" data-logs-filter="PROBLEMS">Errors &amp; Warnings</button>
@@ -2417,18 +2517,21 @@
               </div>
               <span class="status-badge" style="background:var(--accent-soft);color:var(--accent-ink);" id="pmaster-count">0 PARTS</span>
             </div>
-            <div class="field-group">
-              <label class="field-label" for="pmaster-file">Upload list (.xlsx or .csv - columns: ERP Part Code, SAP Part Code, Description)</label>
+            <div class="pm-edit" style="margin-bottom:14px;">
+              <button type="button" class="btn-primary" id="pmf-open">+ Add Part</button>
+            </div>
+            <div class="field-group pm-edit">
+              <label class="field-label" for="pmaster-file">Or upload a list (.xlsx or .csv - columns: ERP Part Code, SAP Part Code, Description, Make, HSN, Tax Rate)</label>
               <input id="pmaster-file" type="file" accept=".csv,.tsv,.txt,.xlsx" />
             </div>
-            <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;font-weight:700;margin:4px 0 8px;">
+            <label class="pm-edit" style="display:flex;gap:8px;align-items:center;font-size:13.5px;font-weight:700;margin:4px 0 8px;">
               <input type="checkbox" id="pmaster-replace" style="width:auto;" /> Replace the description of codes that are already in the list
             </label>
-            <div id="pmaster-preview" style="font-size:13.5px;margin-bottom:8px;color:var(--muted);">No file selected yet.</div>
+            <div id="pmaster-preview" class="pm-edit" style="font-size:13.5px;margin-bottom:8px;color:var(--muted);">No file selected yet.</div>
             <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-              <button type="button" class="btn-primary" id="pmaster-apply" disabled>Add to Part Master</button>
-              <button type="button" class="btn-ghost" id="pmaster-export">Download list (CSV)</button>
-              <button type="button" class="btn-red btn-sm" id="pmaster-clear">Clear list</button>
+              <button type="button" class="btn-primary pm-edit" id="pmaster-apply" disabled>Add to Part Master</button>
+              <button type="button" class="btn-ghost" id="pmaster-export">Download list (Excel)</button>
+              <button type="button" class="btn-red btn-sm pm-edit" id="pmaster-clear">Clear list</button>
             </div>
             <input id="pmaster-search" type="text" class="caps-input" placeholder="SEARCH THE LIST BY ERP / SAP CODE OR DESCRIPTION" />
             <div id="pmaster-table" class="table-wrap" style="margin-top:10px;max-height:340px;overflow:auto;"></div>
@@ -2765,7 +2868,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">App Version</div>
-                <div class="about-kv-val" id="about-app-version">1.0.2027.01.01.2300.r90</div>
+                <div class="about-kv-val" id="about-app-version">1.0.2027.01.02.0120.r91</div>
               </div>
               <div class="about-kv">
                 <div class="about-kv-label">Build Number</div>
@@ -2909,6 +3012,41 @@ Find the updated chennai stock report of {{DATE}}</textarea>
   </div>
 
   <!-- SECURITY PASSWORD VERIFICATION MODAL (FOR DELETE PART / CLEAR LEDGER / RESET) -->
+  <div id="pm-add-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:560px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:18px;">Add Part to Part Master</h3>
+        <button type="button" class="btn-ghost btn-sm" id="pmf-close">✕</button>
+      </div>
+      <div class="pm-add-grid">
+        <div class="field-group"><label class="field-label" for="pmf-erp">ERP Part Code</label><input id="pmf-erp" class="caps-input" type="text" placeholder="ERP PART CODE" autocomplete="off" /></div>
+        <div class="field-group"><label class="field-label" for="pmf-sap">SAP Part Code</label><input id="pmf-sap" class="caps-input" type="text" placeholder="SAP PART CODE" autocomplete="off" /></div>
+        <div class="field-group pm-span2"><label class="field-label" for="pmf-desc">Part Description <span class="req-star">*</span></label><input id="pmf-desc" class="caps-input" type="text" placeholder="PART DESCRIPTION" autocomplete="off" /></div>
+        <div class="field-group"><label class="field-label" for="pmf-make">Make</label><input id="pmf-make" class="caps-input" type="text" placeholder="MAKE" autocomplete="off" /></div>
+        <div class="field-group"><label class="field-label" for="pmf-hsn">HSN Code</label><input id="pmf-hsn" class="caps-input" type="text" inputmode="numeric" placeholder="HSN CODE" autocomplete="off" /></div>
+        <div class="field-group"><label class="field-label" for="pmf-tax">Tax Rate %</label><input id="pmf-tax" type="text" inputmode="decimal" placeholder="TAX RATE %" autocomplete="off" /></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+        <button type="button" class="btn-ghost" id="pmf-cancel">Cancel</button>
+        <button type="button" class="btn-primary" id="pmf-add">+ Add Part</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="log-detail-modal" class="modal-backdrop hidden" tabindex="-1">
+    <div class="modal-box" style="max-width:640px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:18px;" id="log-detail-title">Log details</h3>
+        <button type="button" class="btn-ghost btn-sm" id="log-detail-close">✕</button>
+      </div>
+      <div id="log-detail-body"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;flex-wrap:wrap;">
+        <button type="button" class="btn-accent" id="log-detail-copy">Copy details</button>
+        <button type="button" class="btn-ghost" id="log-detail-ok">Close</button>
+      </div>
+    </div>
+  </div>
+
   <div id="security-pw-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width:420px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -3277,7 +3415,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
     (function () {
       const APP_META = {
         name: "HSR",
-        version: "1.0.2027.01.01.2300.r90",
+        version: "1.0.2027.01.02.0120.r91",
         buildNumber: "90",
         packageId: "com.hsr.stockregister"
       };
@@ -3313,9 +3451,24 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       }
 
       /* ---------- App log: errors, warnings and key events (viewable / shareable in Settings > Logs & Bug Report) ---------- */
-      const HSR_APP_VERSION = "1.0.2027.01.01.2300.r90";
+      const HSR_APP_VERSION = "1.0.2027.01.02.0120.r91";
       const HSR_LOG_KEY = "HSR_APP_LOG_V1";
       const HSR_LOG_MAX = 400;
+      const HSR_LOG_KEEP_KEY = "HSR_LOG_KEEP_DAYS";
+      function hsrLogKeepDays() {
+        try { const v = window.localStorage.getItem(HSR_LOG_KEEP_KEY); if (v === null) return 30; const n = parseInt(v, 10); return isFinite(n) && n >= 0 ? n : 30; } catch (e) { return 30; }
+      }
+      // Remove log entries older than the chosen number of days (0 = keep everything). Returns how many were removed.
+      function hsrLogPrune() {
+        try {
+          const days = hsrLogKeepDays();
+          if (!days) return 0;
+          const list = hsrLogRead(), cutoff = Date.now() - days * 86400000;
+          const keep = list.filter((e) => { const t = Date.parse(e && e.t); return isNaN(t) || t >= cutoff; });
+          if (keep.length !== list.length) window.localStorage.setItem(HSR_LOG_KEY, JSON.stringify(keep));
+          return list.length - keep.length;
+        } catch (e) { return 0; }
+      }
       function hsrLogRead() {
         try { const r = window.localStorage.getItem(HSR_LOG_KEY); const a = r ? JSON.parse(r) : []; return Array.isArray(a) ? a : []; } catch (e) { return []; }
       }
@@ -3324,7 +3477,14 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         try { u = (uiState && uiState.currentUser) || ""; } catch (e) { u = ""; }
         try {
           const list = hsrLogRead();
-          list.push({ t: new Date().toISOString(), lv: level, ev: String(ev || "").slice(0, 80), d: String(detail == null ? "" : detail).slice(0, 500), u });
+          let c = null;
+          try {
+            c = { tab: uiState.activeTab + (uiState.activeTab === "settings" ? "/" + uiState.settingsTab : ""), vw: window.innerWidth + "x" + window.innerHeight, net: navigator.onLine ? "online" : "offline",
+              cloud: (db && db.cloud && db.cloud.mode === "REST" && db.cloud.url) ? "cloud sync on" : "local only", parts: db && db.items ? db.items.length : 0, ledger: db && db.ledger ? db.ledger.length : 0 };
+          } catch (e2) { c = null; }
+          const keepDays = hsrLogKeepDays();
+          if (keepDays) { const cutoff = Date.now() - keepDays * 86400000; for (let k = list.length - 1; k >= 0; k--) { const tt = Date.parse(list[k] && list[k].t); if (!isNaN(tt) && tt < cutoff) list.splice(k, 1); } }
+          list.push({ t: new Date().toISOString(), lv: level, ev: String(ev || "").slice(0, 80), d: String(detail == null ? "" : detail).slice(0, 900), u, v: HSR_APP_VERSION, c });
           window.localStorage.setItem(HSR_LOG_KEY, JSON.stringify(list.slice(-HSR_LOG_MAX)));
         } catch (e) {}
       }
@@ -3332,6 +3492,8 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         const bad = /fail|error|could not|cannot|can't|denied|blocked|invalid|wrong|refused|mandatory|already|must be|not allowed|no .*permission|unable/i.test(String(msg));
         hsrLog(bad ? "WARN" : "INFO", "Message", msg);
       }
+      hsrLogPrune();
+      setInterval(() => { try { const n = hsrLogPrune(); if (n && typeof renderLogsPanel === "function" && uiState.activeTab === "settings" && uiState.settingsTab === "logs") renderLogsPanel(); } catch (e) {} }, 3600000);
       hsrLog("INFO", "App started", "v" + HSR_APP_VERSION + " | " + String(navigator.userAgent || "").slice(0, 160));
 
       // Global safety net: a single unexpected error must never leave the app half-broken without telling the user.
@@ -3435,6 +3597,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         { key: "DELETE_RECORDS", label: "DELETE STOCK / LOGS" },
         { key: "UPLOAD_EXCEL", label: "UPLOAD FILE" },
         { key: "DOWNLOAD_EXPORT", label: "DOWNLOAD / EXPORT" },
+        { key: "PART_MASTER", label: "PART MASTER" },
         { key: "RECEIVE_NOTIFICATIONS", label: "RECEIVE NOTIFICATIONS" },
         { key: "ADMIN_SETTINGS", label: "ADMIN SETTINGS" },
         { key: "CLOUD_CONFIG", label: "CLOUD CONFIGURATION ONLY" }
@@ -3756,6 +3919,78 @@ Find the updated chennai stock report of {{DATE}}</textarea>
         };
       }
 
+      /* ===== Part Master storage =====
+         A big Part Master list (tens of thousands of rows) does not fit in localStorage (about 5 MB, and the app keeps 3 copies
+         of the data there). Lists above PM_BIG rows are kept in IndexedDB instead; localStorage holds everything else. ===== */
+      const PM_BIG = 1500;
+      const pmIdb = { db: null, ready: null, failed: false };
+      function pmOpen() {
+        if (pmIdb.ready) return pmIdb.ready;
+        pmIdb.ready = new Promise((res) => {
+          try {
+            const rq = window.indexedDB.open("HSR_PM_DB", 1);
+            rq.onupgradeneeded = () => { try { rq.result.createObjectStore("kv"); } catch (e) {} };
+            rq.onsuccess = () => { pmIdb.db = rq.result; res(true); };
+            rq.onerror = () => { pmIdb.failed = true; res(false); };
+            rq.onblocked = () => { pmIdb.failed = true; res(false); };
+          } catch (e) { pmIdb.failed = true; res(false); }
+        });
+        return pmIdb.ready;
+      }
+      function pmGet(k) {
+        return pmOpen().then((ok) => !ok ? null : new Promise((res) => {
+          try { const r = pmIdb.db.transaction("kv").objectStore("kv").get(k); r.onsuccess = () => res(r.result === undefined ? null : r.result); r.onerror = () => res(null); } catch (e) { res(null); }
+        }));
+      }
+      function pmPut(k, v) {
+        return pmOpen().then((ok) => !ok ? false : new Promise((res) => {
+          try { const tx = pmIdb.db.transaction("kv", "readwrite"); tx.objectStore("kv").put(v, k); tx.oncomplete = () => res(true); tx.onerror = () => res(false); tx.onabort = () => res(false); } catch (e) { res(false); }
+        }));
+      }
+      // cheap fingerprint of a list (one pass) - used to save only when something really changed
+      function pmSig(list) {
+        const a = Array.isArray(list) ? list : [];
+        let h = a.length | 0;
+        for (let i = 0; i < a.length; i++) {
+          const e = a[i] || {};
+          h = (Math.imul(h, 31) + (e.erp || "").length * 7 + (e.sap || "").length * 3 + (e.desc || "").length + (e.make || "").length * 13 + (e.hsn || "").length * 17 + (e.tax || "").length * 19
+            + (e.desc || "").charCodeAt(0) + (e.desc || "").charCodeAt(Math.max(0, (e.desc || "").length - 1)) + (e.tax || "").charCodeAt(0) + (e.make || "").charCodeAt(0) + (e.hsn || "").charCodeAt(0)) | 0;
+        }
+        return a.length + ":" + h;
+      }
+      // JSON for localStorage: big Part Master lists are left out (they live in IndexedDB)
+      function lsJson(d) {
+        try {
+          if (d && Array.isArray(d.partMaster) && d.partMaster.length > PM_BIG && !pmIdb.failed) {
+            const c = Object.assign({}, d); delete c.partMaster; return JSON.stringify(c);
+          }
+        } catch (e) {}
+        return JSON.stringify(d);
+      }
+      let pmLoaded = false, pmSavedSig = "", pmBaseSavedSig = "", pmSaveTimer = null, pmBaseTimer = null;
+      function pmForce() { pmSavedSig = ""; }
+      function pmSaveSoon() {
+        if (!pmLoaded) return;
+        clearTimeout(pmSaveTimer);
+        pmSaveTimer = setTimeout(() => {
+          const list = db.partMaster || [], sg = pmSig(list);
+          if (sg === pmSavedSig) return;
+          pmSavedSig = sg;
+          pmPut("partMaster", list).then((ok) => { if (!ok) pmSavedSig = ""; });
+        }, 400);
+      }
+      function pmSaveBaseSoon() {
+        if (!pmLoaded || !syncBase) return;
+        clearTimeout(pmBaseTimer);
+        pmBaseTimer = setTimeout(() => {
+          const list = (syncBase && syncBase.partMaster) || [], sg = pmSig(list);
+          if (sg === pmBaseSavedSig) return;
+          pmBaseSavedSig = sg;
+          pmPut("partMasterBase", list).then((ok) => { if (!ok) pmBaseSavedSig = ""; });
+        }, 800);
+      }
+      function saveDbLocal() { safeSet(STORAGE_KEY, lsJson(db)); pmSaveSoon(); }
+
       function loadInitialDb() {
         try {
           const raw = safeGet(STORAGE_KEY);
@@ -3770,7 +4005,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
 
       function persistDb(pushCloud = true) {
         db.updatedAt = Date.now();
-        safeSet(STORAGE_KEY, JSON.stringify(db));
+        saveDbLocal();
         if (typeof syncBackgroundConfigToCache === "function") {
           syncBackgroundConfigToCache();
         }
@@ -3802,7 +4037,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
       let etagBlocked = false;
       const J = (v) => JSON.stringify(v === undefined ? null : v);
       const clone = (v) => JSON.parse(JSON.stringify(v));
-      function saveSyncBase(d) { syncBase = clone(d); safeSet(SYNC_BASE_KEY, JSON.stringify(syncBase)); }
+      function saveSyncBase(d) { syncBase = clone(d); safeSet(SYNC_BASE_KEY, lsJson(syncBase)); pmSaveBaseSoon(); }
       function stripVol(d) { const c = clone(d); delete c.updatedAt; delete c.registerColumns; delete c.tableColumnLayouts; return J(c); } // layouts are per-device: they must not look like unsynced changes
       function hasLocalChanges() { return !syncBase || stripVol(syncBase) !== stripVol(db); }
       function ledgerTs(e) { const m = /^L(\d+)/.exec(String((e && e.id) || "")); return m ? Number(m[1]) : 0; }
@@ -4086,7 +4321,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           const res = await cloudFetch("PUT", JSON.stringify(merged), etag);
           if (res.status === 412) continue; // someone saved in between -> re-merge and retry
           if (!res.ok) throw new Error("Cloud push failed");
-          safeSet(DB_BACKUP_KEY, JSON.stringify(snap));
+          safeSet(DB_BACKUP_KEY, lsJson(snap));
           if (db.updatedAt !== snapStamp) {
             // The user edited while we were syncing: keep their live data, remember what was merged so the
             // queued push only sends the NEW edits.
@@ -4096,7 +4331,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
             return;
           }
           const changed = stripVol(db) !== stripVol(merged);
-          db = keepLocalLayout(merged); saveSyncBase(merged); safeSet(STORAGE_KEY, JSON.stringify(db));
+          db = keepLocalLayout(merged); saveSyncBase(merged); saveDbLocal();
           setSyncStatus("CLOUD LIVE", "online");
           if (changed) {
             renderAll();
@@ -4140,7 +4375,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
 
           let needPush = false;
           {
-            safeSet(DB_BACKUP_KEY, JSON.stringify(db));
+            safeSet(DB_BACKUP_KEY, lsJson(db));
             if (isFirstRemoteSync || forceApply || !syncBase) {
               const keepLocal = (!syncBase && !isFirstRemoteSync && !forceApply && db.updatedAt > remote.updatedAt) || db.updatedAt !== pullStamp;
               if (!keepLocal) db = keepLocalLayout(remote);
@@ -4161,7 +4396,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
             if (db.registerColumns) {
               safeSet(regLayoutKey(), JSON.stringify(db.registerColumns));
             }
-            safeSet(STORAGE_KEY, JSON.stringify(db));
+            saveDbLocal();
 
             // Re-validate active user against newly pulled cloud credentials
             if (uiState.currentUser) {
@@ -4317,7 +4552,7 @@ Find the updated chennai stock report of {{DATE}}</textarea>
           b.classList.toggle("active", b.getAttribute("data-ledger-type") === "ALL");
         });
 
-        const searchTerm = (notifItem && (notifItem.code || "")).trim().toUpperCase();
+        const searchTerm = String((notifItem && notifItem.code) || "").trim().toUpperCase();
         uiState.ledgerQuery = searchTerm;
         const ledgerSearchInp = document.getElementById("ledger-search");
         if (ledgerSearchInp) ledgerSearchInp.value = searchTerm;
@@ -5885,6 +6120,11 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         return Boolean(u.perms && u.perms[permKey]);
       }
 
+      /* Part Master: Admin always; everyone else only when the PART MASTER right is ticked for them */
+      function canPartMaster() {
+        try { return currentUserIsAdmin() || hasPerm("PART_MASTER"); } catch (e) { return false; }
+      }
+
       function isCloudOnlyUser() {
         const u = getCurrentUserObj();
         if (!u || !u.perms) return false;
@@ -5954,7 +6194,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         const panelId = panel.id || "";
         if (cloudOnly) return pKey === "cloud";
         if (panelId === "mandatory-fields-section") return isAdmin;
-        if (panelId === "part-master-section") return isAdmin;
+        if (panelId === "part-master-section") return isAdmin || hasPerm("PART_MASTER");
         if (panelId === "io-date-limit-section" || panelId === "logs-section" || panelId === "autolock-section" || panelId === "monthly-report-section" || panelId === "audit-section") return isAdmin;
         if (panelId === "theme-backup-section") return true;
         if (panelId === "user-management-section") return isAdmin;
@@ -5971,7 +6211,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         if (cloudOnly) return ["cloud"];
         const tabs = ["general"];
         if (isAdmin) tabs.push("fields");
-        if (isAdmin) tabs.push("master");
+        if (isAdmin || hasPerm("PART_MASTER")) tabs.push("master");
         tabs.push("users");
         if (isAdmin) tabs.push("alerts");
         if (isAdmin || hasPerm("CLOUD_CONFIG")) tabs.push("cloud");
@@ -6014,7 +6254,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         });
       });
 
-      function syncAuthScreen() {
+      function syncAuthScreen(fast) {
         const loginScreen = document.getElementById("login-screen");
         const appScreen = document.getElementById("app-screen");
         if (!uiState.currentUser) {
@@ -6044,6 +6284,10 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           if (hasPerm(p)) el.classList.remove("hidden");
           else el.classList.add("hidden");
         });
+        const pmBtn = document.getElementById("btn-part-master");
+        if (pmBtn) pmBtn.classList.toggle("hidden", cloudOnly || !canPartMaster());
+        const actBar = document.querySelector(".topbar .actions-bar");
+        if (actBar) actBar.classList.toggle("has-pm", !cloudOnly && canPartMaster());
         const notifBellEl = document.getElementById("btn-open-notifications");
         if (notifBellEl) notifBellEl.classList.toggle("hidden", cloudOnly || !canReceiveNotifications());
 
@@ -6131,22 +6375,34 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           db.cloud && db.cloud.mode === "REST" && db.cloud.url ? "CLOUD LIVE" : "LOCAL",
           db.cloud && db.cloud.mode === "REST" && db.cloud.url ? "online" : "local"
         );
+        // Plain page/tab switch with nothing changed since the last full draw: skip the heavy table rebuild (keeps switching instant)
+        if (fast === true && window.__hsrLastRenderSig && hsrRenderSig() === window.__hsrLastRenderSig) return;
         renderAll();
       }
 
+      /* Cheap fingerprint of everything that changes what the tables show */
+      function hsrRenderSig() {
+        try {
+          return JSON.stringify([
+            db.updatedAt, (db.items || []).length, (db.ledger || []).length, (db.users || []).length,
+            uiState.currentUser, uiState.ledgerType, uiState.ledgerDatePreset, uiState.retFilter, uiState.retQuery,
+            uiState.ledgerDateFrom, uiState.ledgerDateTo, uiState.regStockFilter, uiState.searchQuery, uiState.ledgerQuery,
+            uiState.regSortCol, uiState.regSortDir, uiState.regColFilters, uiState.ledgerSortCol, uiState.ledgerSortDir, uiState.ledgerColFilters,
+            db.registerColumns, uiState.activeRegColumnsOverride, (db.customColumns || []).length
+          ]);
+        } catch (e) { return ""; }
+      }
+
       function replayViewAnimation(direction = "forward") {
-        const targets = [
-          document.getElementById("main-workspace-page"),
-          document.getElementById("view-settings")
-        ].filter((el) => el && !el.classList.contains("hidden"));
+        const ids = ["view-register", "view-ledger", "view-returnable", "view-settings"];
+        const targets = ids.map((id) => document.getElementById(id)).filter((el) => el && !el.classList.contains("hidden"));
         targets.forEach((el) => {
           el.classList.remove("animate-view", "nav-back");
           void el.offsetWidth;
-          if (direction === "back") {
-            el.classList.add("animate-view", "nav-back");
-          } else {
-            el.classList.add("animate-view");
-          }
+          el.classList.add("animate-view");
+          if (direction === "back") el.classList.add("nav-back");
+          const done = () => { el.classList.remove("animate-view", "nav-back"); el.removeEventListener("animationend", done); };
+          el.addEventListener("animationend", done);
         });
       }
 
@@ -6165,7 +6421,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         if (pushHistory && window.history && window.history.pushState) {
           try { window.history.pushState({ hsrSentinel: true, hsrTab: targetTab }, "", "#view-" + targetTab); } catch (e) {}
         }
-        syncAuthScreen();
+        syncAuthScreen(true);
         replayViewAnimation(direction);
       }
 
@@ -6334,6 +6590,12 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       document.getElementById("tab-register").addEventListener("click", () => navigateToTab("register"));
       document.getElementById("tab-ledger").addEventListener("click", () => navigateToTab("ledger"));
       document.getElementById("tab-returnable").addEventListener("click", () => navigateToTab("returnable"));
+      document.getElementById("btn-part-master").addEventListener("click", () => {
+        if (!canPartMaster()) return showToast("You do not have the PART MASTER right");
+        if (uiState.activeTab !== "settings") { uiState.settingsTab = "master"; navigateToTab("settings"); }
+        applySettingsTab("master", true);
+      });
+
       document.getElementById("tab-settings").addEventListener("click", () => {
         if (isCloudOnlyUser()) return navigateToTab("settings");
         if (uiState.activeTab === "settings") navigateToTab(uiState.prevTab || "register");
@@ -8723,6 +8985,11 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         return L.join("\n");
       }
       function renderLogsPanel() {
+        hsrLogPrune();
+        const keepSel = document.getElementById("logs-keep");
+        if (keepSel) { keepSel.value = String(hsrLogKeepDays()); if (keepSel.value !== String(hsrLogKeepDays())) keepSel.value = "30"; }
+        const keepNote = document.getElementById("logs-keep-note");
+        if (keepNote) keepNote.textContent = hsrLogKeepDays() ? "Older entries are removed automatically." : "Logs are kept until you clear them (the newest " + HSR_LOG_MAX + " are stored).";
         const logs = hsrLogRead();
         const f = uiState.logsFilter || "ALL";
         const cnt = document.getElementById("logs-count");
@@ -8735,9 +9002,70 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         box.innerHTML = shown.length ? shown.map((e) => {
           const d = new Date(e.t);
           const when = isNaN(d) ? e.t : d.toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
-          return '<div class="log-row log-' + e.lv.toLowerCase() + '"><span class="log-lv">' + escapeHtml(e.lv) + '</span><span class="log-t">' + escapeHtml(when) + (e.u ? " &middot; " + escapeHtml(e.u) : "") + '</span><div class="log-msg"><b>' + escapeHtml(e.ev) + '</b>' + (e.d ? ": " + escapeHtml(e.d) : "") + '</div></div>';
+          return '<div class="log-row log-' + e.lv.toLowerCase() + '" data-log-t="' + escapeHtml(e.t) + '" data-log-ev="' + escapeHtml(e.ev) + '" tabindex="0" role="button" title="Tap for details"><span class="log-lv">' + escapeHtml(e.lv) + '</span><span class="log-t">' + escapeHtml(when) + (e.u ? " &middot; " + escapeHtml(e.u) : "") + '</span><div class="log-msg"><b>' + escapeHtml(e.ev) + '</b>' + (e.d ? ": " + escapeHtml(e.d) : "") + '<span class="log-more">Details &rsaquo;</span></div></div>';
         }).join("") : '<div style="padding:16px;color:var(--muted);font-weight:700;">Nothing to show here.</div>';
       }
+      /* Plain-language meaning + what to do, for the log details window */
+      function explainLog(e) {
+        const txt = (String(e.ev || "") + " " + String(e.d || "")).toLowerCase();
+        const R = (means, todo) => ({ means, todo });
+        if (/storage is full|full or blocked/.test(txt)) return R("The browser's storage for this app (about 5 MB) is full, or the browser blocked saving. Your latest changes may be kept only in memory until the app is closed.", "Update to the latest app version (big Part Master lists now use a larger store), then Settings > General > Backup > download a backup. If it still appears: Clear logs, and in the browser clear this site's data after taking the backup.");
+        if (/cloud push failed|failed to fetch|networkerror|load failed|cloud.*(error|fail)|pull.*fail/.test(txt)) return R("The app could not reach the cloud database (no internet, a blocked connection, or the cloud rejected the request).", "Check the internet connection and press Sync. Your data is safe on this device and will upload when the connection is back.");
+        if (/permission|not allowed|only admin|view only/.test(txt)) return R("The action was blocked because this login does not have the required right.", "Ask the Admin to tick the needed right for this user in Settings > Users & Passwords.");
+        if (/cannot read properties|is not a function|is not defined|typeerror|referenceerror|unhandled|syntaxerror|script error/.test(txt)) return R("An unexpected program error happened. The app keeps running, but that one action may not have completed.", "Press Share report (or Copy report) on this page and send it to the developer, with a line on what you were doing.");
+        if (/password|pin/.test(txt) && /incorrect|wrong|invalid/.test(txt)) return R("A wrong password / PIN was entered.", "Enter the correct login password and try again.");
+        if (/mandatory|required|enter |select |must be|invalid|already|duplicate/.test(txt)) return R("The app stopped an entry that was incomplete, invalid or a duplicate. Nothing was changed.", "Correct the entry and save again.");
+        if (e.lv === "ERROR") return R("Something failed while the app was working.", "Note what you were doing, then use Share report so the developer can check it.");
+        if (e.lv === "WARN") return R("A warning or a message that stopped an action. No data was lost by this message.", "Read the message above and repeat the action after correcting what it says.");
+        return R("Normal activity recorded by the app. Nothing is wrong.", "No action needed.");
+      }
+      function openLogDetail(t, ev) {
+        const logs = hsrLogRead();
+        const i = logs.findIndex((x) => x.t === t && x.ev === ev);
+        if (i < 0) return;
+        const e = logs[i], d = new Date(e.t), ex = explainLog(e), c = e.c || {};
+        const when = isNaN(d) ? e.t : d.toLocaleString([], { weekday: "short", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        const lvCls = e.lv === "ERROR" ? "log-error" : (e.lv === "WARN" ? "log-warn" : "log-info");
+        const fmt = (x) => { const dt = new Date(x.t); return (isNaN(dt) ? x.t : dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })) + "  [" + x.lv + "] " + x.ev + (x.d ? ": " + String(x.d).slice(0, 110) : ""); };
+        const around = logs.slice(Math.max(0, i - 3), Math.min(logs.length, i + 4)).map((x, k) => (x === e ? "> " : "  ") + fmt(x)).join("\n");
+        const rows = [["Time", when], ["Type", e.lv], ["Event", e.ev], ["User", e.u || "-"], ["App version", e.v || "(older entry)"],
+          ["Screen / page", c.tab ? c.tab + "  (" + (c.vw || "") + ")" : "(not recorded for older entries)"], ["Connection", c.net ? c.net + ", " + (c.cloud || "") : "-"], ["Data at that time", c.parts !== undefined ? c.parts + " parts, " + c.ledger + " ledger entries" : "-"]];
+        const plain = ["[" + e.lv + "] " + e.ev, rows.map((r) => r[0] + ": " + r[1]).join("\n"), "", "DETAILS:", e.d || "(none)", "", "WHAT IT MEANS: " + ex.means, "WHAT TO DO: " + ex.todo, "", "EVENTS AROUND IT:", around].join("\n");
+        uiState.logDetailText = plain;
+        document.getElementById("log-detail-title").innerHTML = '<span class="' + lvCls + '"><span class="log-lv" style="display:inline-block;margin-right:8px;">' + escapeHtml(e.lv) + '</span></span>' + escapeHtml(e.ev);
+        document.getElementById("log-detail-body").innerHTML =
+          '<div class="ld-box"><div class="ld-label">Message / details</div><pre class="ld-pre">' + escapeHtml(e.d || "(no extra details recorded)") + '</pre></div>' +
+          '<div class="ld-box ld-means"><div class="ld-label">What it means</div>' + escapeHtml(ex.means) + '<div class="ld-label" style="margin-top:8px;">What to do</div>' + escapeHtml(ex.todo) + '</div>' +
+          '<table class="ld-table">' + rows.map((r) => "<tr><th>" + escapeHtml(r[0]) + "</th><td>" + escapeHtml(r[1]) + "</td></tr>").join("") + "</table>" +
+          '<div class="ld-box"><div class="ld-label">Events around it</div><pre class="ld-pre" style="max-height:170px;">' + escapeHtml(around) + '</pre></div>';
+        document.getElementById("log-detail-modal").classList.remove("hidden");
+        const mb = document.querySelector("#log-detail-modal .modal-box"); if (mb) mb.scrollTop = 0;
+      }
+      (function wireLogKeep() {
+        const sel = document.getElementById("logs-keep");
+        if (!sel) return;
+        sel.addEventListener("change", () => {
+          try { window.localStorage.setItem(HSR_LOG_KEEP_KEY, sel.value); } catch (e) {}
+          const removed = hsrLogPrune();
+          hsrLog("INFO", "Log auto-clear", (sel.value === "0" ? "set to never" : "set to " + sel.value + " day(s)") + (removed ? ", " + removed + " old entries removed" : ""));
+          renderLogsPanel();
+          showToast(sel.value === "0" ? "Logs will be kept until you clear them" : "Logs older than " + sel.value + " day(s) are cleared automatically" + (removed ? " (" + removed + " removed now)" : ""));
+        });
+      })();
+      (function wireLogDetail() {
+        const list = document.getElementById("logs-list"), modal = document.getElementById("log-detail-modal");
+        if (!list || !modal) return;
+        const open = (ev) => { const row = ev.target.closest(".log-row"); if (row) openLogDetail(row.getAttribute("data-log-t"), row.getAttribute("data-log-ev")); };
+        list.addEventListener("click", open);
+        list.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(ev); } });
+        const close = () => modal.classList.add("hidden");
+        document.getElementById("log-detail-close").addEventListener("click", close);
+        document.getElementById("log-detail-ok").addEventListener("click", close);
+        modal.addEventListener("keydown", (ev) => { if (ev.key === "Escape") close(); });
+        document.getElementById("log-detail-copy").addEventListener("click", async () => {
+          showToast((await copyText(uiState.logDetailText || "")) ? "Details copied" : "Could not copy - select the text and copy it");
+        });
+      })();
       function downloadTextFile(name, text) {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
@@ -8787,6 +9115,24 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       })();
 
       /* =================== PART MASTER (ERP / SAP code -> description) =================== */
+      // Tax rate is kept as a plain number text ("18"); 18%, "18 %" and 0.18 (Excel percent cells) are all read as 18
+      function normTaxRate(v) {
+        let t = String(v == null ? "" : v).trim();
+        if (!t) return "";
+        const hadPct = /%/.test(t);
+        const n = parseFloat(t.replace(/[^0-9.\-]/g, ""));
+        if (!isFinite(n)) return "";
+        const val = (!hadPct && n > 0 && n < 1) ? n * 100 : n;
+        return String(Math.round(val * 100) / 100);
+      }
+      function pmCompact(base, ex) { ["make", "hsn", "tax"].forEach((f) => { if (ex && ex[f]) base[f] = ex[f]; }); return base; }
+      function pmExtras(e) {
+        return {
+          make: String((e && e.make) || "").trim().toUpperCase(),
+          hsn: String((e && e.hsn) || "").replace(/\s+/g, "").toUpperCase(),
+          tax: normTaxRate(e && e.tax)
+        };
+      }
       function cleanPartMaster(list) {
         const seen = new Set(), out = [];
         (Array.isArray(list) ? list : []).forEach((e) => {
@@ -8795,19 +9141,27 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           if (!(erp || sap) || !desc) return;
           const k = erp + "|" + sap;
           if (seen.has(k)) return;
-          seen.add(k); out.push({ erp, sap, desc });
+          seen.add(k); out.push(pmCompact({ erp, sap, desc }, pmExtras(e)));
         });
         return out;
       }
       // Returns "added" | "updated" | "same"
-      function upsertPartMaster(erpIn, sapIn, descIn, replace) {
+      function upsertPartMaster(erpIn, sapIn, descIn, replace, extraIn, idx) {
         const erp = String(erpIn || "").trim().toUpperCase(), sap = String(sapIn || "").trim().toUpperCase(), desc = String(descIn || "").trim().toUpperCase();
         if (!(erp || sap) || !desc) return "same";
+        const ex = pmExtras(extraIn || {});
         db.partMaster = Array.isArray(db.partMaster) ? db.partMaster : [];
-        const hit = db.partMaster.find((e) => e.erp === erp && e.sap === sap);
-        if (!hit) { db.partMaster.push({ erp, sap, desc }); return "added"; }
-        if (replace && hit.desc !== desc) { hit.desc = desc; return "updated"; }
-        return "same";
+        const key = erp + "|" + sap;
+        const hit = idx ? idx.get(key) : db.partMaster.find((e) => e.erp === erp && e.sap === sap);
+        if (!hit) { const ne = pmCompact({ erp, sap, desc }, ex); db.partMaster.push(ne); pmForce(); if (idx) idx.set(key, ne); return "added"; }
+        let changed = false;
+        if (replace && hit.desc !== desc) { hit.desc = desc; changed = true; }
+        ["make", "hsn", "tax"].forEach((f) => {
+          if (!ex[f]) return;
+          if (!hit[f] || (replace && hit[f] !== ex[f])) { hit[f] = ex[f]; changed = true; }   // blanks are filled in; "replace" also overwrites
+        });
+        if (changed) pmForce();
+        return changed ? "updated" : "same";
       }
       function addToPartMaster(erp, sap, desc) { try { return upsertPartMaster(erp, sap, desc, false); } catch (e) { return "same"; } }
       // everything we can suggest from: the uploaded list plus parts already in the register
@@ -8896,12 +9250,33 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       })();
 
       /* ---- Settings > Part Master ---- */
+      // Load the big Part Master list (and the copy used for cloud merging) from IndexedDB once at start-up
+      (function pmStartupLoad() {
+        Promise.all([pmGet("partMaster"), pmGet("partMasterBase")]).then(([stored, storedBase]) => {
+          try {
+            const cur = Array.isArray(db.partMaster) ? db.partMaster : [];
+            if (Array.isArray(stored) && stored.length) {
+              if (!cur.length) db.partMaster = cleanPartMaster(stored);
+              else { const m = new Map(stored.map((e) => [e.erp + "|" + e.sap, e])); cur.forEach((e) => { const k = e.erp + "|" + e.sap; if (!m.has(k)) m.set(k, e); }); db.partMaster = cleanPartMaster(Array.from(m.values())); }
+              pmSavedSig = pmSig(db.partMaster);
+            } else { pmSavedSig = ""; }   // nothing stored yet (first run after an update): save what we have
+            if (syncBase && Array.isArray(storedBase) && storedBase.length && !(syncBase.partMaster || []).length) syncBase.partMaster = cleanPartMaster(storedBase);
+            if (syncBase) pmBaseSavedSig = pmSig(syncBase.partMaster || []);
+          } catch (e) {}
+          pmLoaded = true;
+          pmSaveSoon();
+          try { renderPartMasterPanel(); } catch (e) {}
+        });
+      })();
       function parsePartMasterMatrix(matrix) {
         const out = { rows: [], skipped: 0 };
         if (!matrix || !matrix.length) return out;
         const H = matrix[0].map((h) => String(h || "").toUpperCase());
         const idxSap = H.findIndex((h) => h.includes("SAP"));
         const idxDesc = H.findIndex((h) => h.includes("DESC"));
+        const idxMake = H.findIndex((h) => h.includes("MAKE") || h.includes("BRAND") || h.includes("MANUFACTURER"));
+        const idxHsn = H.findIndex((h) => h.includes("HSN") || h.includes("SAC"));
+        const idxTax = H.findIndex((h) => h.includes("TAX") || h.includes("GST"));
         const idxErp = H.findIndex((h, i) => i !== idxSap && (h.includes("ERP") || h.includes("PART CODE") || h === "CODE" || h === "PART NO" || h === "ITEM CODE" || h === "MATERIAL"));
         const hasHeader = idxDesc !== -1 && (idxErp !== -1 || idxSap !== -1);
         const cErp = hasHeader ? idxErp : 0, cSap = hasHeader ? idxSap : 1, cDesc = hasHeader ? idxDesc : 2;
@@ -8909,22 +9284,27 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
         matrix.slice(hasHeader ? 1 : 0).forEach((r) => {
           const erp = cErp >= 0 ? clean(r[cErp]) : "", sap = cSap >= 0 ? clean(r[cSap]) : "", desc = clean(r[cDesc]);
           if (!(erp || sap) || !desc) { out.skipped++; return; }
-          out.rows.push({ erp, sap, desc });
+          const ex = hasHeader ? pmExtras({ make: idxMake >= 0 ? r[idxMake] : "", hsn: idxHsn >= 0 ? r[idxHsn] : "", tax: idxTax >= 0 ? r[idxTax] : "" }) : { make: "", hsn: "", tax: "" };
+          out.rows.push(Object.assign({ erp, sap, desc }, ex));
         });
         return out;
       }
       function renderPartMasterPanel() {
+        const pmCanEdit = currentUserIsAdmin();      // other users with the PART MASTER right can only view / search / download
+        document.querySelectorAll("#part-master-section .pm-edit").forEach((el) => el.classList.toggle("hidden", !pmCanEdit));
+        const pmTitle = document.querySelector("#part-master-section h3");
+        if (pmTitle) pmTitle.textContent = pmCanEdit ? "Part Master List" : "Part Master List (view only)";
         const list = db.partMaster || [];
         const cnt = document.getElementById("pmaster-count");
         if (cnt) cnt.textContent = list.length + " PARTS";
         const q = String((document.getElementById("pmaster-search") || {}).value || "").trim().toUpperCase();
-        const hits = q ? list.filter((e) => e.erp.includes(q) || e.sap.includes(q) || e.desc.includes(q)) : list;
+        const hits = q ? list.filter((e) => e.erp.includes(q) || e.sap.includes(q) || e.desc.includes(q) || (e.make || "").includes(q) || (e.hsn || "").includes(q)) : list;
         const box = document.getElementById("pmaster-table");
         if (!box) return;
         if (!list.length) { box.innerHTML = '<div style="padding:16px;color:var(--muted);font-weight:700;">The list is empty. Upload a file above, or add parts with Add Part and they will appear here.</div>'; return; }
         const shown = hits.slice(0, 150);
-        box.innerHTML = '<table class="sheet"><thead><tr><th>ERP PART CODE</th><th>SAP PART CODE</th><th>DESCRIPTION</th><th></th></tr></thead><tbody>' +
-          shown.map((e) => '<tr><td style="font-weight:800;">' + escapeHtml(e.erp || "-") + '</td><td>' + escapeHtml(e.sap || "-") + '</td><td style="text-align:left;">' + escapeHtml(e.desc) + '</td><td><button type="button" class="btn-ghost btn-sm" data-pmaster-del="' + escapeHtml(e.erp + "|" + e.sap) + '" title="Remove from list">✕</button></td></tr>').join("") +
+        box.innerHTML = '<table class="sheet"><thead><tr><th>ERP PART CODE</th><th>SAP PART CODE</th><th>DESCRIPTION</th><th>MAKE</th><th>HSN</th><th>TAX RATE</th>' + (pmCanEdit ? '<th></th>' : '') + '</tr></thead><tbody>' +
+          shown.map((e) => '<tr><td style="font-weight:800;">' + escapeHtml(e.erp || "-") + '</td><td>' + escapeHtml(e.sap || "-") + '</td><td style="text-align:left;">' + escapeHtml(e.desc) + '</td><td>' + escapeHtml(e.make || "-") + '</td><td>' + escapeHtml(e.hsn || "-") + '</td><td>' + (e.tax ? escapeHtml(e.tax) + "%" : "-") + '</td>' + (pmCanEdit ? '<td><button type="button" class="btn-ghost btn-sm" data-pmaster-del="' + escapeHtml(e.erp + "|" + e.sap) + '" title="Remove from list">✕</button></td>' : '') + '</tr>').join("") +
           '</tbody></table>' + (hits.length > shown.length ? '<div style="padding:8px 12px;font-size:12.5px;color:var(--muted);">Showing ' + shown.length + " of " + hits.length + " - search to narrow.</div>" : "");
       }
       (function wirePartMasterSettings() {
@@ -8950,36 +9330,75 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           else { const r = new FileReader(); r.onload = () => { try { show(parsePartMasterMatrix(parseDelimitedText(String(r.result || ""), true))); } catch (err) { fail(err); } }; r.readAsText(f); }
         });
         applyBtn.addEventListener("click", () => {
+          if (!currentUserIsAdmin()) return showToast("Part Master is view only for your account");
           const rows = uiState.pendingMaster || [];
           if (!rows.length) return;
           const replace = document.getElementById("pmaster-replace").checked;
           let added = 0, updated = 0;
-          rows.forEach((r) => { const res = upsertPartMaster(r.erp, r.sap, r.desc, replace); if (res === "added") added++; else if (res === "updated") updated++; });
+          db.partMaster = Array.isArray(db.partMaster) ? db.partMaster : [];
+          const pmIdx = new Map(db.partMaster.map((e) => [e.erp + "|" + e.sap, e]));   // fast lookup for big lists
+          rows.forEach((r) => { const res = upsertPartMaster(r.erp, r.sap, r.desc, replace, r, pmIdx); if (res === "added") added++; else if (res === "updated") updated++; });
           uiState.pendingMaster = []; applyBtn.disabled = true; fileEl.value = "";
           prev.textContent = "Done: " + added + " added, " + updated + " updated.";
           persistDb(true); renderPartMasterPanel();
           showToast("Part Master: " + added + " added, " + updated + " updated");
         });
+        document.getElementById("pmf-add").addEventListener("click", () => {
+          if (!currentUserIsAdmin()) return showToast("Part Master is view only for your account");
+          const v = (id) => String(document.getElementById(id).value || "").trim();
+          const erp = v("pmf-erp").toUpperCase(), sap = v("pmf-sap").toUpperCase(), desc = v("pmf-desc").toUpperCase();
+          if (!erp && !sap) return showToast("Enter the ERP part code or the SAP part code");
+          if (!desc) return showToast("Enter the part description");
+          const taxTxt = v("pmf-tax");
+          if (taxTxt && normTaxRate(taxTxt) === "") return showToast("Tax rate must be a number, for example 18");
+          const extra = { make: v("pmf-make"), hsn: v("pmf-hsn"), tax: taxTxt };
+          const exists = (db.partMaster || []).some((e) => e.erp === erp && e.sap === sap);
+          if (exists && !confirm("This part is already in the list. Update its description, Make, HSN and Tax rate with what you typed?")) return;
+          const res = upsertPartMaster(erp, sap, desc, exists, extra);
+          persistDb(true); renderPartMasterPanel();
+          if (res !== "same") { showToast(res === "added" ? "Part added to Part Master" : "Part updated in Part Master"); }
+          else showToast("Nothing changed - part already in the list");
+          ["pmf-erp", "pmf-sap", "pmf-desc", "pmf-make", "pmf-hsn", "pmf-tax"].forEach((id) => { document.getElementById(id).value = ""; });
+          document.getElementById("pm-add-modal").classList.add("hidden");
+        });
+        const pmAddModal = document.getElementById("pm-add-modal");
+        document.getElementById("pmf-open").addEventListener("click", () => {
+          if (!currentUserIsAdmin()) return showToast("Part Master is view only for your account");
+          ["pmf-erp", "pmf-sap", "pmf-desc", "pmf-make", "pmf-hsn", "pmf-tax"].forEach((id) => { document.getElementById(id).value = ""; });
+          pmAddModal.classList.remove("hidden");
+          const box = pmAddModal.querySelector(".modal-box"); if (box) box.scrollTop = 0;
+          setTimeout(() => document.getElementById("pmf-erp").focus(), 60);
+        });
+        ["pmf-close", "pmf-cancel"].forEach((id) => document.getElementById(id).addEventListener("click", () => pmAddModal.classList.add("hidden")));
+        pmAddModal.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" && ev.target && ev.target.tagName === "INPUT") { ev.preventDefault(); document.getElementById("pmf-add").click(); }
+          if (ev.key === "Escape") pmAddModal.classList.add("hidden");
+        });
         document.getElementById("pmaster-search").addEventListener("input", renderPartMasterPanel);
         document.getElementById("pmaster-table").addEventListener("click", (ev) => {
           const b = ev.target.closest("[data-pmaster-del]");
           if (!b) return;
+          if (!currentUserIsAdmin()) return showToast("Part Master is view only for your account");
           const k = b.getAttribute("data-pmaster-del");
-          db.partMaster = (db.partMaster || []).filter((e) => (e.erp + "|" + e.sap) !== k);
-          persistDb(true); renderPartMasterPanel();
+          requestLoginPasswordVerification("Remove part from Part Master", "Enter your login password to remove " + k.replace("|", " / ") + " from the list.", () => {
+            db.partMaster = (db.partMaster || []).filter((e) => (e.erp + "|" + e.sap) !== k);
+            pmForce(); persistDb(true); renderPartMasterPanel(); showToast("Removed from Part Master");
+          });
         });
         document.getElementById("pmaster-clear").addEventListener("click", () => {
+          if (!currentUserIsAdmin()) return showToast("Part Master is view only for your account");
           if (!(db.partMaster || []).length) return showToast("The list is already empty");
-          if (!confirm("Remove all " + db.partMaster.length + " parts from the Part Master list? Your stock register is not affected.")) return;
-          db.partMaster = []; persistDb(true); renderPartMasterPanel(); showToast("Part Master list cleared");
+          requestLoginPasswordVerification("Clear the whole Part Master list", "Enter your login password to remove all " + db.partMaster.length + " parts from the list. Your stock register is not affected.", () => {
+            db.partMaster = []; pmForce(); persistDb(true); renderPartMasterPanel(); showToast("Part Master list cleared");
+          });
         });
-        document.getElementById("pmaster-export").addEventListener("click", () => {
-          const q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
-          const csv = "ERP PART CODE,SAP PART CODE,DESCRIPTION\r\n" + (db.partMaster || []).map((e) => [q(e.erp), q(e.sap), q(e.desc)].join(",")).join("\r\n");
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv" }));
-          a.download = "HSR_Part_Master.csv";
-          document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        document.getElementById("pmaster-export").addEventListener("click", async () => {
+          if (!(db.partMaster || []).length) return showToast("The Part Master list is empty");
+          try {
+            const rows = (db.partMaster || []).map((e) => ({ "ERP Part Code": e.erp, "SAP Part Code": e.sap, "Description": e.desc, "Make": e.make || "", "HSN": e.hsn || "", "Tax Rate %": e.tax || "" }));
+            const book = generateExcelWorkbookBase64({ customSheets: [{ key: "p", name: "Part Master", rows }] });
+            await saveOrShareExportFile({ fileName: "HSR_Part_Master.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", base64Data: book.base64, rawBytes: book.bytes });
+          } catch (err) { showToast("Could not create the Excel file: " + ((err && err.message) || "error")); }
         });
       })();
 
@@ -10588,7 +11007,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
               return;
             }
             if (!typedConfirm("Restoring replaces ALL current data on this device with the backup file.", "RESTORE")) return;
-            try { window.localStorage.setItem("HSR_PRE_RESTORE_SNAPSHOT", JSON.stringify(db)); } catch (e3) {}
+            try { window.localStorage.setItem("HSR_PRE_RESTORE_SNAPSHOT", lsJson(db)); } catch (e3) {}
             db = normalizeDb(candidateDb);
             if (parsed.userLayouts && typeof parsed.userLayouts === "object") {
               Object.keys(parsed.userLayouts).forEach((k) => { if (k.indexOf(REG_LAYOUT_STORAGE_KEY) === 0) safeSet(k, JSON.stringify(parsed.userLayouts[k])); });
@@ -10627,6 +11046,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           DELETE_RECORDS: true,
           UPLOAD_EXCEL: true,
           DOWNLOAD_EXPORT: true,
+          PART_MASTER: false,
           RECEIVE_NOTIFICATIONS: false,
           ADMIN_SETTINGS: false,
           CLOUD_CONFIG: false
@@ -10641,6 +11061,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           DELETE_RECORDS: false,
           UPLOAD_EXCEL: false,
           DOWNLOAD_EXPORT: true,
+          PART_MASTER: false,
           RECEIVE_NOTIFICATIONS: false,
           ADMIN_SETTINGS: false,
           CLOUD_CONFIG: false
@@ -10977,6 +11398,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
       });
 
       function renderAll() {
+        window.__hsrLastRenderSig = "";
         renderNotificationBellAndDrawer();
         renderKpis();
         renderRegisterTable();
@@ -10996,6 +11418,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           refreshBiometricUiState();
         }
         themeSel.value = safeGet(THEME_STORAGE_KEY) || "system";
+        window.__hsrLastRenderSig = hsrRenderSig();
       }
 
       function escapeHtml(s) {
@@ -11056,7 +11479,7 @@ ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.open
           }
         }
         db.cloud = { mode, url, key: "" };
-        safeSet(STORAGE_KEY, JSON.stringify(db));
+        saveDbLocal();
         if (mode === "REST" && url) {
           const pulled = await pullFromCloud(true, true);
           if (pulled) {
